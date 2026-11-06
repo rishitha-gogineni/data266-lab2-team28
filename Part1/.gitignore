@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+build/
+submission.csv
+submission.timings.json
+part1_runtime/
+data/*.pdf
+*.safetensors
+*.bin
+.env
