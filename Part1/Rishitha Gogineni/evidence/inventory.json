@@ -1,0 +1,24 @@
+{
+  "documents": [
+    {
+      "doc_id": "DOC1",
+      "pages": 37,
+      "file": "Document.pdf",
+      "sha256": "ffb663c2a7e93abd12f4e9e3f5d61782e949f5e63250920b77bfb1343a20bcda"
+    },
+    {
+      "doc_id": "DOC2",
+      "pages": 7,
+      "file": "Document2_Supplement_A_Outturns_2011-2013.pdf",
+      "sha256": "2220bbaed13e0931ab4a511f3c7d0ed62379e9aaea4dd02f2e2d6f659d69215f"
+    },
+    {
+      "doc_id": "DOC3",
+      "pages": 7,
+      "file": "Document3_Briefing_B_Labour_Prices_Policy.pdf",
+      "sha256": "16a0d8016180de2732c37cf4569b7b1b1ba310b298b665c7b8969c2c3dd74d9c"
+    }
+  ],
+  "chunks": 137,
+  "assets": 36
+}

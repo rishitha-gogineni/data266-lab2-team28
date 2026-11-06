@@ -101,9 +101,18 @@ question. Run it through `notebooks/p1_evaluation.ipynb` so the numbers appear a
 | Run | Public leaderboard | Notes |
 |---|---|---|
 | Run 8 | 0.850 | Before the answer completeness work |
-| Run 10 | 0.858 | Current best |
+| Run 10 | 0.858 | Answer completeness from the checked table values |
+| Run 11 | pending | Final run, from the notebook committed here |
 
-The index holds 137 text chunks and 36 figure and table crops, 173 records in total. On a Kaggle
-T4 the answering pass takes about 7 minutes for 40 questions, with a median of 10.3 seconds per
-question and a peak of 12.07 GB of GPU memory. `submissions/README.md` lists what each stored
-submission measures.
+The index holds 137 text chunks and 36 figure and table crops, 173 records in total. Measured on a
+Kaggle T4 for the final run, from the saved notebook outputs:
+
+| Stage | Time | Peak GPU |
+|---|---|---|
+| Build, from cold, including the Qwen descriptions and chart transcriptions | 711 s | 7.87 GB |
+| Answering 40 questions | 465 s | 12.23 GB |
+| Total | 19.6 min | within the 16 GB budget |
+
+Median 10.9 seconds per question, p95 16.2 seconds. The whole run fits well inside the 90 minute
+limit. `submissions/README.md` lists what each stored submission measures, and `evidence/` holds
+the build artefacts the safety record cites.
