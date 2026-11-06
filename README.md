@@ -29,11 +29,10 @@ Each part is tagged before the deadline. Graders run the tagged commit.
 
 ## Running Part 1
 
-`Part1/README.md` has the full instructions and `Part1/ARCHITECTURE.md` explains the design. In
-short:
+Each member has their own implementation folder under `Part1/`. From inside one of them:
 
 ```sh
-cd Part1
+cd "Part1/Rishitha Gogineni"
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 export PYTHONPATH=src
@@ -42,22 +41,23 @@ python -m part1.run_questions      # writes submission.csv
 ```
 
 The model work, meaning the Qwen2.5-VL descriptions, the BGE index, the reranker and the graded
-run, needs one 16 GB GPU. Use `Part1/notebooks/p1_rag.ipynb` on a Kaggle T4 or P100. That notebook
-bundles the source, so it runs without this checkout.
+run, needs one 16 GB GPU. Use `notebooks/p1_rag.ipynb` from your folder on a Kaggle T4 or P100.
+That notebook bundles the source, so it runs without this checkout.
 
 Parts 2 and 3 follow once their folders are populated.
 
 ## Executed notebooks
 
-The course requires notebooks submitted with their outputs saved. `Part1/tools/create_notebooks.py`
+The course requires notebooks submitted with their outputs saved. `tools/create_notebooks.py`
 writes a clean notebook for upload. After the final run, download the executed copy and commit it
 over the clean one so the committed notebook carries its outputs. Run the generator after every
 source edit, or the notebook will run stale code.
 
 ## Working as a team
 
-Both members work on all three parts. Set your own identity in each clone before your first commit
-so the history shows who did what:
+Both members implement and run the complete pipeline for all three parts. Each part contains one
+folder per member, holding that member's own implementation. Set your own identity in each clone
+before your first commit so the history shows who did what:
 
 ```sh
 git config user.name "<your github username>"
