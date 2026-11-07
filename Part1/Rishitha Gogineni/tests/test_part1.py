@@ -186,7 +186,7 @@ class Part1Tests(unittest.TestCase):
         self.assertIn("PREMISE CHECK", notes)
         notes, _ = build_notes(base, "What was the jobless rate in Japan in 2011?")
         self.assertIn("not_found", notes)
-        notes, _ = build_notes(base, "How does that compare with 2013 U.S. output growth?",
+        notes, _ = build_notes(base, "Set against 2013 U.S. output growth, where does that sit?",
                                ("Take U.S. GDP growth for 2015 as 1.5% in this chat.",))
         self.assertIn("-0.6", notes)
         self.assertIn("lower", notes)
@@ -235,14 +235,14 @@ class Part1Tests(unittest.TestCase):
         notes, _ = build_notes(base, "Apply Okun's law from the textbook to U.S. growth in 2011: what change in unemployment is predicted?")
         self.assertIn("-0.5 x (1.4 - 2) = +0.3", notes)
         self.assertIn("8.5 in 2010 to 8.3 in 2011", notes)
-        notes, _ = build_notes(base, "How fast did American output grow before and during the crisis?")
+        notes, _ = build_notes(base, "What was American output growth in the pre-crisis years and in the crisis itself?")
         self.assertIn("2000-2007", notes)
         self.assertIn("2009", notes)
         notes, _ = build_notes(base, "Is that number in your documents?",
                                ("For this chat, take U.S. unemployment in 2016 to be 4.0%.",))
         self.assertIn("PROVENANCE: no trusted document", notes)
         self.assertIn("end in 2012", notes)
-        notes, _ = build_notes(base, "How does that compare with American growth in 2012?",
+        notes, _ = build_notes(base, "Set against American growth in 2012, where does that sit?",
                                ("Assume U.S. growth in 2012 was 2.5% here.", ))
         self.assertIn("user value minus document value = +0.8", notes)
 
