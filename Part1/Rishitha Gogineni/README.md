@@ -94,7 +94,20 @@ python -m part1.evaluate score
 
 This computes answer correctness out of 25, retrieval recall at 5, citation accuracy, the
 groundedness average, how often the two raters agreed within one point, and median seconds per
-question. Run it through `notebooks/p1_evaluation.ipynb` so the numbers appear as saved outputs.
+question. `notebooks/p1_evaluation.ipynb` carries the filled review forms, so the table appears as
+a saved notebook output.
+
+### Results on the golden set
+
+| System | Correct out of 25 | Recall at 5 | Citation accuracy | Groundedness | Agreement within one point | Median seconds |
+|---|---|---|---|---|---|---|
+| baseline, dense only | 16 | 0.96 | 0.63 | 3.88 | 1.00 | 9.8 |
+| final, hybrid | 18 | 0.96 | 0.83 | 4.48 | 1.00 | 10.4 |
+| final with reranker | 19 | 1.00 | 0.82 | 4.64 | 1.00 | 10.3 |
+
+Both members rated groundedness independently. Their scores matched on 59 of the 75 answers and
+never differed by more than one point. The reranker is better on correctness, retrieval recall and
+groundedness, and costs no measurable time; it is slightly behind on citation accuracy.
 
 ## Measured results
 
