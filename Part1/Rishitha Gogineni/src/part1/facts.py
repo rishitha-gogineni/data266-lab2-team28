@@ -79,7 +79,7 @@ def find_all(patterns, text):
 VINTAGE = re.compile(r"\b(?:fall|autumn|spring|summer|winter|january|march|april|june|july|september|october|vintage|as of)[\s-]+((?:19|20)\d{2})\b", re.I)
 BEFORE_CRISIS = re.compile(r"\bbefore (?:and (?:during|after) )?the (?:\w+ )?(?:crisis|recession)\b|\bpre-?crisis\b", re.I)
 DURING_CRISIS = re.compile(r"\b(?:during|in|through) the (?:\w+ )?(?:crisis|recession|mess|downturn)\b|\band during\b", re.I)
-# "After the 2008 crisis", "since 2009": the named year and the years that follow it. A question about what
+# "Since 1997", "following 2003": the named year and the years that follow it. A question about what
 # happened after a year asks for the path, not one step, so the span covers the peak and the years after it.
 AFTER_YEAR = re.compile(r"\b(?:after|since|following|from)\b(?: the)?\s+((?:19|20)\d{2})\b", re.I)
 AFTER_SPAN = int(os.environ.get("AFTER_SPAN", "3"))

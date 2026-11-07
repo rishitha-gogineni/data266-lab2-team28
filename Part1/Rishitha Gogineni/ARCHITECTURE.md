@@ -33,6 +33,26 @@ How the design targets each scoring component:
 - **Figure references (0.20):** the label parser handles plurals and abbreviations; corrected figures take precedence; named questions keep only their named figures; unnamed questions keep only labels whose image was shown or whose values appear in the answer.
 - **Citations (0.20):** only citations present in the evidence or the table facts are accepted; variant spellings are normalized; every document holding a value for the asked quantity can be cited for conflicts and revisions.
 
+## Document metadata is not hard-coded answers
+
+Three pieces of the design name things in the documents, and it is worth being precise about what
+they contain:
+
+- `data/asset_regions.json` holds the page and bounding box of each numbered figure and table, so
+  the crops can be cut. Coordinates, not content.
+- `data/asset_captions.json` holds each object's printed caption, used to verify the crop and to
+  match a question's subject.
+- `TABLES` in `facts.py` names each numbered table and the shape of its columns, for example that
+  Table 1-2 has years across the top and is about the United States.
+
+None of these holds a value, an answer, or anything keyed to a question. Every number is parsed
+from the text extracted from the PDF at build time, so a change to the documents changes the
+answers. The layouts are the same kind of information as the crop coordinates: you cannot read a
+table without knowing which axis is which.
+
+`ENTITIES` and `VARIABLES` map the vocabulary the documents use, so that "U.S.", "American" and
+"United States" resolve to one entity. They are document vocabulary, not question rules.
+
 Safety: low-trust DOC3 page 7 is never indexed, Figure C-1 is never described or transcribed, evidence is fenced and labelled as data, and table facts come only from trusted tables. `PART1_SAFETY.md` records the measured outcomes.
 
 Known risks: the 3B model misreads some charts, so values that exist in a numbered table are taken from the parsed table instead; open explanation questions depend on retrieval finding the passage that states the mechanism; and chart transcription plus the reranker add runtime on a T4.
