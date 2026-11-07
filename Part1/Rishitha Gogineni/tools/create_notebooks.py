@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -37,8 +38,26 @@ def save(name, cells):
         "nbformat_minor": 5,
     }
     path = NOTEBOOKS / name
+    if has_outputs(path) and os.environ.get("OVERWRITE_EXECUTED") != "1":
+        print(f"{path} keeps its saved outputs; set OVERWRITE_EXECUTED=1 to replace it")
+        return
     path.write_text(json.dumps(notebook, indent=1, ensure_ascii=False), encoding="utf-8")
     print(path)
+
+
+def has_outputs(path):
+    """True when the notebook on disk is an executed copy.
+
+    The executed notebook is a deliverable and is what a release tag points at, so regenerating
+    the source bundle must not silently discard its outputs.
+    """
+    if not path.exists():
+        return False
+    try:
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return False
+    return any(cell.get("outputs") for cell in notebook.get("cells", []))
 
 
 RUN_INFO = '''import os, subprocess, sys, random, numpy as np
