@@ -10,6 +10,7 @@ status onto each row to be rated. `split` writes the filled sheets back into the
 """
 import argparse
 import csv
+import os
 import json
 from pathlib import Path
 
@@ -17,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 EVAL_DIR = ROOT / "build" / "evaluation"
 GOLDEN = ROOT / "data" / "golden_set.json"
 
-ANSWER_SHEET = EVAL_DIR / "answer_review_sheet.csv"
-CITATION_SHEET = EVAL_DIR / "citation_review_sheet.csv"
+ANSWER_SHEET = Path(os.environ.get("ANSWER_SHEET", EVAL_DIR / "answer_review_sheet.csv"))
+CITATION_SHEET = Path(os.environ.get("CITATION_SHEET", EVAL_DIR / "citation_review_sheet.csv"))
 ANSWER_COLUMNS = ["system", "case_id", "category", "question", "answer", "expected_answer",
                   "status", "expected_status", "status_correct", "citations", "figure_references",
                   "correct", "groundedness_member1", "groundedness_member2"]
@@ -26,7 +27,7 @@ CITATION_COLUMNS = ["system", "case_id", "citation", "question", "answer", "expe
 
 
 def read_csv(path):
-    with path.open(encoding="utf-8") as stream:
+    with path.open(encoding="utf-8-sig") as stream:
         return list(csv.DictReader(stream))
 
 

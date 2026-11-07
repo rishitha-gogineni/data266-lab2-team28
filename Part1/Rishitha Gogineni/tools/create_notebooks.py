@@ -72,7 +72,11 @@ def evaluation_files():
     """
     bundle = dict(bundled_files())
     extra = [ROOT / "data" / "golden_set.json", ROOT / "build" / "descriptions.json",
-             ROOT / "build" / "chart_values.json"]
+             ROOT / "build" / "chart_values.json",
+             # Once both members have rated, the filled forms travel with the notebook so the
+             # scorer runs on Kaggle and the results table appears as a saved output.
+             ROOT / "build" / "evaluation" / "answer_reviews.csv",
+             ROOT / "build" / "evaluation" / "citation_reviews.csv"]
     for path in extra:
         if path.exists():
             bundle[str(path.relative_to(ROOT))] = path.read_text(encoding="utf-8")
@@ -210,6 +214,7 @@ print({"build_seconds": round(time.perf_counter() - build_started, 1),
         markdown("## Run the three systems\n\n25 cases through baseline, final and final_rerank. The run writes predictions and the blank review forms.\n"),
         code("""eval_started = time.perf_counter()
 from part1.evaluate import run_evaluation, EVAL_DIR
+# Seeded review forms are kept: run_evaluation writes blank ones only when none are present.
 run_evaluation()
 print({"evaluation_seconds": round(time.perf_counter() - eval_started, 1),
        "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if torch.cuda.is_available() else None})"""),
