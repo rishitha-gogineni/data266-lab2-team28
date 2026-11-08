@@ -44,7 +44,43 @@ end to end on his own copy under `Part1/Dhruv Patel/`.
 
 ## Part 2: diffusion fine-tuning
 
-TODO: complete once Part 2 is under way.
+### Rishitha Gogineni
+
+- Built the pipeline under `Part2/Rishitha Gogineni/`: data preparation with perceptual
+  de-duplication and a seeded 90/10 split, the LoRA training loop over the UNet attention
+  projections, generation, and the evaluation module.
+- Froze the 20 evaluation prompts and their hash before either run started, so the measurements
+  could not be chosen to suit the results.
+- Trained both runs on a Colab T4 at float16, holding all eleven settings identical except the
+  LoRA rank, so the rank 4 and rank 32 comparison is controlled.
+- Measured the four required quantities on all three models: KID against the held-out test
+  images, CLIP score, LPIPS diversity between seeds, and GPU-hours with peak memory.
+- Found that the three models had different numbers of usable images after safety blocking, which
+  made the KID values not directly comparable, and recomputed KID over the 12 prompt/seed pairs
+  usable in every model.
+- Designed the blinded human evaluation: 25 pairs with randomised sides and the answer key in a
+  separate file, and rated one of the three sheets.
+- Published both adapters and the 120 generated images to Hugging Face and wrote the model cards.
+- Wrote the safety analysis covering the dataset licence, the safety-checker blocking counts and
+  the memorization check, and made every Part 2 commit and the `p2-v1.0` tag.
+
+### Dhruv Patel
+
+TODO: complete. Suggested areas to describe, so the split is visible rather than implied: the
+training loop and scheduler on his own copy under `Part2/Dhruv Patel/`, the metric
+implementations, running the pipeline end to end independently, and the review of the rank
+comparison.
+
+- Rated one of the three blinded human evaluation sheets, scoring 17 of 25 for domain style and 8
+  of 25 for prompt match.
+
+### Joint
+
+- Three raters judged the same 25 blinded pairs. The fine-tune won on domain style for 54 of the
+  75 judgements (72%) and on prompt match for 26 (34.67%), and the three raters agreed closely:
+  80%, 68% and 68% on style.
+- Run 2 at rank 32 was chosen as the final model by both members, on its lower KID and its higher
+  style preference.
 
 ## Part 3: multi-agent system
 
