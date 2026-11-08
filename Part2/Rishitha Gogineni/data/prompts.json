@@ -1,0 +1,102 @@
+[
+  {
+    "id": "in01",
+    "kind": "in_domain",
+    "text": "a man with long hair and a scarf around his neck"
+  },
+  {
+    "id": "in02",
+    "kind": "in_domain",
+    "text": "a man in a suit with a red dot on his face"
+  },
+  {
+    "id": "in03",
+    "kind": "in_domain",
+    "text": "a man in a yellow jacket with a black hair"
+  },
+  {
+    "id": "in04",
+    "kind": "in_domain",
+    "text": "an anime character with white hair and a black hat"
+  },
+  {
+    "id": "in05",
+    "kind": "in_domain",
+    "text": "two people in a room with one person looking at the camera"
+  },
+  {
+    "id": "in06",
+    "kind": "in_domain",
+    "text": "a man with glasses and a banda on his head"
+  },
+  {
+    "id": "in07",
+    "kind": "in_domain",
+    "text": "a woman in a blue dress standing in front of trees"
+  },
+  {
+    "id": "in08",
+    "kind": "in_domain",
+    "text": "a man with long white hair and a black shirt"
+  },
+  {
+    "id": "in09",
+    "kind": "in_domain",
+    "text": "a girl in a red coat sitting on the ground"
+  },
+  {
+    "id": "in10",
+    "kind": "in_domain",
+    "text": "a man with long hair and an angry look on his face"
+  },
+  {
+    "id": "ood01",
+    "kind": "out_of_domain",
+    "text": "a photograph of a rain-soaked city street at night, neon reflections on the pavement"
+  },
+  {
+    "id": "ood02",
+    "kind": "out_of_domain",
+    "text": "a wooden table with a bowl of fresh strawberries beside a folded newspaper"
+  },
+  {
+    "id": "ood03",
+    "kind": "out_of_domain",
+    "text": "an aerial view of a snow-covered mountain range under a clear sky"
+  },
+  {
+    "id": "ood04",
+    "kind": "out_of_domain",
+    "text": "a vintage typewriter on a desk next to an open notebook and a cup of coffee"
+  },
+  {
+    "id": "ood05",
+    "kind": "out_of_domain",
+    "text": "a close-up of a honeybee resting on a sunflower in bright daylight"
+  },
+  {
+    "id": "comp01",
+    "kind": "compositional",
+    "text": "two characters standing side by side, the one on the left in red and the one on the right in blue"
+  },
+  {
+    "id": "comp02",
+    "kind": "compositional",
+    "text": "a character holding a lantern in one hand and an open scroll in the other"
+  },
+  {
+    "id": "comp03",
+    "kind": "compositional",
+    "text": "three characters in a row, the tallest in the middle and the shortest on the right"
+  },
+  {
+    "id": "comp04",
+    "kind": "compositional",
+    "text": "a character sitting under a tree while another character stands on a bridge behind it"
+  },
+  {
+    "id": "comp05",
+    "kind": "compositional",
+    "text": "a character in a green cloak over orange clothing, turned away from the viewer"
+  }
+]
