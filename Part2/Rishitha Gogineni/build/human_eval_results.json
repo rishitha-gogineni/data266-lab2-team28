@@ -1,0 +1,29 @@
+{
+  "Rishitha": {
+    "domain_style_wins": 20,
+    "domain_style_win_rate": 0.8,
+    "prompt_match_wins": 9,
+    "prompt_match_win_rate": 0.36
+  },
+  "Dhruv": {
+    "domain_style_wins": 17,
+    "domain_style_win_rate": 0.68,
+    "prompt_match_wins": 8,
+    "prompt_match_win_rate": 0.32
+  },
+  "ThirdPerson": {
+    "domain_style_wins": 17,
+    "domain_style_win_rate": 0.68,
+    "prompt_match_wins": 9,
+    "prompt_match_win_rate": 0.36
+  },
+  "overall": {
+    "final_model": "run2",
+    "raters": 3,
+    "pairs_per_rater": 25,
+    "domain_style_wins": 54,
+    "domain_style_win_rate": 0.72,
+    "prompt_match_wins": 26,
+    "prompt_match_win_rate": 0.3467
+  }
+}

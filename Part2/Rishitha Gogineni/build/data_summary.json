@@ -1,0 +1,75 @@
+{
+  "dataset": "lambdalabs/naruto-blip-captions",
+  "loaded": 1221,
+  "removed_unreadable": 0,
+  "removed_duplicate": 0,
+  "removed_without_caption": 0,
+  "kept": 1221,
+  "train": 1099,
+  "test": 122,
+  "resolution": 512,
+  "seed": 266,
+  "caption_words_mean": 8.9,
+  "most_common_caption_words": [
+    [
+      "with",
+      905
+    ],
+    [
+      "hair",
+      464
+    ],
+    [
+      "shirt",
+      192
+    ],
+    [
+      "white",
+      192
+    ],
+    [
+      "eyes",
+      181
+    ],
+    [
+      "long",
+      181
+    ],
+    [
+      "black",
+      180
+    ],
+    [
+      "woman",
+      175
+    ],
+    [
+      "green",
+      142
+    ],
+    [
+      "blue",
+      137
+    ],
+    [
+      "brown",
+      95
+    ],
+    [
+      "sword",
+      86
+    ],
+    [
+      "person",
+      83
+    ],
+    [
+      "hand",
+      83
+    ],
+    [
+      "hoodie",
+      79
+    ]
+  ]
+}

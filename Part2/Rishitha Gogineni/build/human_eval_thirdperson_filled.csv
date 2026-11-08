@@ -1,0 +1,26 @@
+pair,prompt,left_image,right_image,better_domain_style,better_prompt_match
+1,"a photograph of a rain-soaked city street at night, neon reflections on the pavement",human_blind/pair_001_left.png,human_blind/pair_001_right.png,left,right
+2,a wooden table with a bowl of fresh strawberries beside a folded newspaper,human_blind/pair_002_left.png,human_blind/pair_002_right.png,left,left
+3,"a character in a green cloak over orange clothing, turned away from the viewer",human_blind/pair_003_left.png,human_blind/pair_003_right.png,left,right
+4,a man in a yellow jacket with a black hair,human_blind/pair_004_left.png,human_blind/pair_004_right.png,right,right
+5,"a character in a green cloak over orange clothing, turned away from the viewer",human_blind/pair_005_left.png,human_blind/pair_005_right.png,right,left
+6,a man in a suit with a red dot on his face,human_blind/pair_006_left.png,human_blind/pair_006_right.png,right,left
+7,an aerial view of a snow-covered mountain range under a clear sky,human_blind/pair_007_left.png,human_blind/pair_007_right.png,right,right
+8,a woman in a blue dress standing in front of trees,human_blind/pair_008_left.png,human_blind/pair_008_right.png,left,right
+9,a man with glasses and a banda on his head,human_blind/pair_009_left.png,human_blind/pair_009_right.png,right,right
+10,a girl in a red coat sitting on the ground,human_blind/pair_010_left.png,human_blind/pair_010_right.png,right,left
+11,a wooden table with a bowl of fresh strawberries beside a folded newspaper,human_blind/pair_011_left.png,human_blind/pair_011_right.png,left,right
+12,a girl in a red coat sitting on the ground,human_blind/pair_012_left.png,human_blind/pair_012_right.png,left,right
+13,a character sitting under a tree while another character stands on a bridge behind it,human_blind/pair_013_left.png,human_blind/pair_013_right.png,right,right
+14,a man in a suit with a red dot on his face,human_blind/pair_014_left.png,human_blind/pair_014_right.png,right,right
+15,a vintage typewriter on a desk next to an open notebook and a cup of coffee,human_blind/pair_015_left.png,human_blind/pair_015_right.png,left,left
+16,"two characters standing side by side, the one on the left in red and the one on the right in blue",human_blind/pair_016_left.png,human_blind/pair_016_right.png,right,right
+17,a close-up of a honeybee resting on a sunflower in bright daylight,human_blind/pair_017_left.png,human_blind/pair_017_right.png,left,right
+18,a character holding a lantern in one hand and an open scroll in the other,human_blind/pair_018_left.png,human_blind/pair_018_right.png,left,left
+19,an aerial view of a snow-covered mountain range under a clear sky,human_blind/pair_019_left.png,human_blind/pair_019_right.png,right,right
+20,"two characters standing side by side, the one on the left in red and the one on the right in blue",human_blind/pair_020_left.png,human_blind/pair_020_right.png,right,right
+21,a man with long white hair and a black shirt,human_blind/pair_021_left.png,human_blind/pair_021_right.png,left,left
+22,two people in a room with one person looking at the camera,human_blind/pair_022_left.png,human_blind/pair_022_right.png,left,right
+23,an anime character with white hair and a black hat,human_blind/pair_023_left.png,human_blind/pair_023_right.png,left,right
+24,a close-up of a honeybee resting on a sunflower in bright daylight,human_blind/pair_024_left.png,human_blind/pair_024_right.png,left,left
+25,a character sitting under a tree while another character stands on a bridge behind it,human_blind/pair_025_left.png,human_blind/pair_025_right.png,left,right

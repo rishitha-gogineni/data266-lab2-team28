@@ -1,0 +1,3 @@
+run,lora_rank,trainable_parameters,trainable_percent,learning_rate,steps,batch_size,effective_batch_size,epochs,peak_gpu_gb,training_seconds,gpu_hours,final_loss
+run1,4,797184,0.093,0.0001,4000,1,4,14.56,4.38,8527.1,2.369,0.0826
+run2,32,6377472,0.737,0.0001,4000,1,4,14.56,4.47,8284.1,2.301,0.0863
