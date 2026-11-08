@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+
+# The build folder holds the raw dataset, every generated image and the adapter
+# weights, which belong on Hugging Face rather than in Git. The small evidence
+# files underneath it are the results the report cites, so those are kept.
+build/*
+!build/*.json
+!build/*.csv
+!build/prompts.sha256
+!build/grids.png
+!build/memorization_pairs_run2.png
+!build/models/
+build/models/*
+!build/models/*.json
+!build/models/README.md
+
+*.safetensors
+*.bin
+*.ckpt

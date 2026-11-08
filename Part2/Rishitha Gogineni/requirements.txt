@@ -1,0 +1,21 @@
+# torch and torchvision come from the platform, because the CUDA build has to match the driver:
+# Colab preinstalls them, and the Windows laptop had 2.4.1+cu124 with driver 617.14. Reinstalling
+# them is what breaks a working GPU. The notebooks print the versions they actually ran on, so the
+# runtime is recorded rather than assumed.
+#
+# Everything below is installed on top and is pinned.
+diffusers==0.31.0
+transformers==4.44.2
+accelerate==0.34.2
+peft==0.13.2
+datasets==3.0.1
+huggingface_hub==0.25.2
+torchmetrics==1.4.1
+lpips==0.1.4
+scipy==1.14.1
+Pillow==10.4.0
+
+# Required by torchmetrics.image.kid for Inception features.
+torch-fidelity==0.3.0
+# Used for the results tables in the notebooks.
+pandas==2.2.3
