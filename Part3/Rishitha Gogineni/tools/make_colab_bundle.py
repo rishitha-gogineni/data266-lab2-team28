@@ -88,7 +88,13 @@ def main() -> int:
         return 1
 
     head = git("rev-parse", "--short", "HEAD") or None
-    dirty = bool(git("status", "--porcelain"))
+
+    # Scoped to this folder on purpose. A repository-wide check reports files that are
+    # untracked by intention elsewhere in the repo, which says nothing about whether the
+    # code being packed matches its commit, and would mark every bundle dirty forever.
+    changes = [line for line in git("status", "--porcelain", "--", str(ROOT)).splitlines()
+               if line.strip()]
+    dirty = bool(changes)
 
     hashes = {}
     for path in files:
@@ -122,9 +128,12 @@ def main() -> int:
     print(f"  sha256 {digest[:16]}")
     print(f"  commit {head}{' (dirty)' if dirty else ' (clean)'}")
     if dirty:
-        print("\n  The working tree has uncommitted changes. The zip records this, so the"
-              "\n  results will be honest either way, but committing first would let the"
-              "\n  commit hash alone identify what ran.")
+        print("\n  This folder has uncommitted changes, so the commit above names the last"
+              "\n  commit rather than exactly what is in the zip. Recorded as dirty, and the"
+              "\n  file hashes identify the real contents. Committing first would let the"
+              "\n  commit hash alone identify what ran:")
+        for line in changes[:10]:
+            print(f"    {line}")
     return 0
 
 
