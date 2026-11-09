@@ -1,0 +1,40 @@
+{
+  "why": "The three notebooks ran in Colab from a copy of this source held in Google Drive, not from a Git checkout, so their environment cell recorded commit \"no-git\". These hashes identify the source that actually produced the results, rather than a commit hash filled in by hand afterwards.",
+  "commit": "8f55170",
+  "tag": "p2-v1.0",
+  "checked": "src/part2/*.py",
+  "sha256_committed": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data.py": "a93a54dd7dbae34ad23d8d2c639d00008d1455d94aa41425eff5de750623df79",
+    "evaluate.py": "043ee4a35e2ffe6ed550ca1adec57aa3ef16ab25798a689479a011c00fa0a45b",
+    "generate.py": "6efb03d864d0d0a8a2ee55e8ba5e3f2d01dae64bed8ea2dcaacbea1bdae9b234",
+    "matched_kid.py": "6b25e417953403fa26e38115a5c1c6af7c46485fc0d53ab79e9be15fdde48af0",
+    "prompts.py": "eedd06798dce83e3d373f19993ab41b244b8e03603bd103499649c28dc235067",
+    "publish.py": "2ee8655bb10b129bf9c812ff08a57b50391da57abe7074e2ea7d7ba44e986739",
+    "train.py": "d7a463d96702561bc4de9978b148ea9e79783662d0ec23adc77c32ab6a5aca2f"
+  },
+  "sha256_as_run": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data.py": "a93a54dd7dbae34ad23d8d2c639d00008d1455d94aa41425eff5de750623df79",
+    "evaluate.py": "fb87babcc2dd5da4bce93211db277b5978679e8a48b6f40c847906ffd4feda36",
+    "generate.py": "6efb03d864d0d0a8a2ee55e8ba5e3f2d01dae64bed8ea2dcaacbea1bdae9b234",
+    "matched_kid.py": "6b25e417953403fa26e38115a5c1c6af7c46485fc0d53ab79e9be15fdde48af0",
+    "prompts.py": "eedd06798dce83e3d373f19993ab41b244b8e03603bd103499649c28dc235067",
+    "publish.py": "2ee8655bb10b129bf9c812ff08a57b50391da57abe7074e2ea7d7ba44e986739",
+    "train.py": "d7a463d96702561bc4de9978b148ea9e79783662d0ec23adc77c32ab6a5aca2f"
+  },
+  "identical": [
+    "__init__.py",
+    "data.py",
+    "generate.py",
+    "matched_kid.py",
+    "prompts.py",
+    "publish.py",
+    "train.py"
+  ],
+  "differing": [
+    "evaluate.py"
+  ],
+  "difference": "evaluate.py differs in three places, all of them a docstring or a comment: the docstrings of show_memorization_pairs and human_sheet, and the comment above the writable-copy line in the safety screen. The diff touches no executable line, so the committed file computes exactly what the recorded results contain. Verified with diff against the downloaded Drive copy on 2026-11-08.",
+  "unchanged_by_this_check": "No result file, image or weight was read or rewritten."
+}
