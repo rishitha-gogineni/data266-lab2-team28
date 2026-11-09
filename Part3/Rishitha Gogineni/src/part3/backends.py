@@ -141,6 +141,21 @@ class Backend:
         text_features = text_features / text_features.norm(dim=-1, keepdim=True)
         return round(float((image_features @ text_features.T)[0, 0]), 5)
 
+    def image_similarity(self, first, second):
+        """Cosine similarity between two images, as the measure of what survived.
+
+        The style rubric needs this and not the prompt score: a prompt score says whether
+        the output looks like the words, which is not the same question as whether the
+        composition of the input is still there. Part 2's smoke test measured 0.8741
+        between an image and its own edit, which is where the 0.80 floor comes from.
+        """
+        model, processor = self.clip
+        inputs = processor(images=[first, second], return_tensors="pt").to(self.device)
+        with self.torch.no_grad():
+            features = model.get_image_features(pixel_values=inputs["pixel_values"])
+        features = features / features.norm(dim=-1, keepdim=True)
+        return round(float(features[0] @ features[1]), 5)
+
     def restyle(self, image, prompt, seed, adapter=True):
         """Image-to-image. With adapter=True the Part 2 fine-tune is what draws."""
         pipe = self.img2img

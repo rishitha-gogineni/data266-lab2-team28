@@ -17,6 +17,21 @@ build/smoke_test/*
 build/traces/*
 !build/traces/*.json
 
+# Run evidence the report cites: the records, the summary, and the two rating sheets.
+# Without these three rules the directory rule above would exclude them, since the
+# un-ignore patterns at the top only reach files directly inside build/.
+!build/results/
+build/results/*
+!build/results/*.json
+!build/results/*.md
+!build/ratings/
+build/ratings/*
+!build/ratings/*.csv
+
+# Output images are kept out by default: roughly 40 of them at half a megabyte each.
+# Add the few the report actually shows with `git add -f`.
+build/results/images/
+
 *.safetensors
 *.bin
 *.ckpt
