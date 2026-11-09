@@ -1,0 +1,7 @@
+{
+  "original_prompt": "A young ninja wearing an orange outfit and a blue forehead protector, standing on a village rooftop at sunset, expressive anime illustration, clear character silhouette and detailed village background",
+  "qwen_raw_response": "STRENGTH: The character's expression is dynamic and expressive, adding to the overall appeal of the image.\nISSUE: The sky lacks detail, making it difficult to distinguish between different cloud shapes.\nEDIT: Add more vibrant colors to the sky to enhance the sunset effect and make the clouds more distinct.",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "edit_instruction": "Add more vibrant colors to the sky to enhance the sunset effect and make the clouds more distinct.",
+  "edit_override_used": false
+}

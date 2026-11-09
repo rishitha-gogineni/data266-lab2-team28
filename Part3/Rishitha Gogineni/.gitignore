@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+
+# The build folder holds generated images and the per-request traces. The small evidence
+# files the report cites are kept; the images belong on Hugging Face if they are published.
+build/*
+!build/*.json
+!build/*.txt
+!build/*.csv
+!build/smoke_test/
+build/smoke_test/*
+!build/smoke_test/*.json
+!build/traces/
+build/traces/*
+!build/traces/*.json
+
+*.safetensors
+*.bin
+*.ckpt
+.pytest_cache/
+
+# Commons originals: large, and re-fetchable with tools/download_photos.py
+Part3/**/data/images/_originals/
+data/images/_originals/

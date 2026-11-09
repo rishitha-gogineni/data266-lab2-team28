@@ -1,0 +1,72 @@
+{
+  "checked_at_utc": "2026-11-09T06:03:46.330636+00:00",
+  "purpose": "Sequential model-loading compatibility check (not a full inference test)",
+  "all_loaded": true,
+  "gpu": "NVIDIA L4",
+  "total_vram_gib": 22.034,
+  "dtype": "torch.bfloat16",
+  "python": "3.13.16",
+  "cuda_version": "13.0",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "transformers": "5.22.2",
+    "diffusers": "0.42.1",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "huggingface-hub": "1.33.0",
+    "qwen-vl-utils": "0.0.14",
+    "gradio": "6.31.0",
+    "pydantic": "2.14.3",
+    "safetensors": "0.8.0",
+    "sentencepiece": "0.2.3",
+    "Pillow": "11.3.0"
+  },
+  "model_ids": {
+    "vision": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "img2img_base": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "rank32_lora": "Rishitha05479/data266-lab2-sd15-lora-run2",
+    "editing": "timbrooks/instruct-pix2pix",
+    "clip": "openai/clip-vit-base-patch32"
+  },
+  "models": {
+    "Qwen2.5-VL": {
+      "loaded": true,
+      "elapsed_seconds": 10.8,
+      "allocated_gib_after_load": 6.994,
+      "allocated_gib_delta": 6.994,
+      "peak_allocated_gib": 6.994,
+      "processor_loaded": true,
+      "model_class": "Qwen2_5_VLForConditionalGeneration",
+      "allocated_gib_after_cleanup": 0.0
+    },
+    "SD1.5 img2img + Rank32 LoRA": {
+      "loaded": true,
+      "elapsed_seconds": 12.9,
+      "allocated_gib_after_load": 2.576,
+      "allocated_gib_delta": 2.576,
+      "peak_allocated_gib": 2.576,
+      "lora_parameters_found": 256,
+      "safety_checker_present": true,
+      "allocated_gib_after_cleanup": 0.0
+    },
+    "InstructPix2Pix": {
+      "loaded": true,
+      "elapsed_seconds": 2.5,
+      "allocated_gib_after_load": 2.552,
+      "allocated_gib_delta": 2.552,
+      "peak_allocated_gib": 2.552,
+      "safety_checker_present": true,
+      "allocated_gib_after_cleanup": 0.0
+    },
+    "CLIP": {
+      "loaded": true,
+      "elapsed_seconds": 2.0,
+      "allocated_gib_after_load": 0.282,
+      "allocated_gib_delta": 0.282,
+      "peak_allocated_gib": 0.282,
+      "processor_loaded": true,
+      "allocated_gib_after_cleanup": 0.0
+    }
+  }
+}

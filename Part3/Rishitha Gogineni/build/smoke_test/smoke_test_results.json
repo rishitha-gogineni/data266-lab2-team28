@@ -1,0 +1,74 @@
+{
+  "started_utc": "2026-11-09T06:22:24.421172+00:00",
+  "purpose": "One-example end-to-end inference smoke test; not a model-quality benchmark",
+  "gpu": "NVIDIA L4",
+  "dtype": "torch.bfloat16",
+  "source_environment": "/content/drive/MyDrive/DATA266_Part3_build/environment.json",
+  "model_ids": {
+    "vision": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "base": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "lora": "Rishitha05479/data266-lab2-sd15-lora-run2",
+    "editing": "timbrooks/instruct-pix2pix",
+    "clip": "openai/clip-vit-base-patch32"
+  },
+  "parameters": {
+    "prompt": "A young ninja wearing an orange outfit and a blue forehead protector, standing on a village rooftop at sunset, expressive anime illustration, clear character silhouette and detailed village background",
+    "seed": 266,
+    "generation_steps": 25,
+    "edit_steps": 20,
+    "generation_guidance": 7.5,
+    "image_guidance_scale": 1.5
+  },
+  "steps": {
+    "generation": {
+      "status": "pass",
+      "lora_parameter_tensors": 256,
+      "seconds": 11.0,
+      "peak_allocated_gib": 3.204,
+      "safety_checker_present": true,
+      "safety_blocked": false,
+      "file": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/original.png"
+    },
+    "critique": {
+      "status": "pass",
+      "seconds": 39.4,
+      "peak_allocated_gib": 7.067,
+      "file": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/qwen_feedback.json",
+      "edit_instruction": "Add more vibrant colors to the sky to enhance the sunset effect and make the clouds more distinct.",
+      "edit_override_used": false
+    },
+    "editing": {
+      "status": "pass",
+      "seconds": 23.8,
+      "peak_allocated_gib": 3.18,
+      "safety_checker_present": true,
+      "safety_blocked": false,
+      "file": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/edited.png",
+      "instruction": "Add more vibrant colors to the sky to enhance the sunset effect and make the clouds more distinct."
+    },
+    "clip": {
+      "status": "pass",
+      "seconds": 13.3,
+      "peak_allocated_gib": 0.307,
+      "file": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/clip_scores.json",
+      "scores": {
+        "model": "openai/clip-vit-base-patch32",
+        "prompt": "A young ninja wearing an orange outfit and a blue forehead protector, standing on a village rooftop at sunset, expressive anime illustration, clear character silhouette and detailed village background",
+        "original_prompt_cosine": 0.36364,
+        "edited_prompt_cosine": 0.34848,
+        "prompt_cosine_delta_edited_minus_original": -0.01515,
+        "original_edited_image_cosine": 0.8741,
+        "note": "One-example descriptive CLIP similarities, not percentages or human preference."
+      }
+    }
+  },
+  "all_steps_passed": true,
+  "completed_utc": "2026-11-09T06:24:42.038964+00:00",
+  "outputs": {
+    "original": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/original.png",
+    "feedback": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/qwen_feedback.json",
+    "edited": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/edited.png",
+    "comparison": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/comparison.png",
+    "clip_scores": "/content/drive/MyDrive/DATA266_Part3_build/smoke_test/clip_scores.json"
+  }
+}

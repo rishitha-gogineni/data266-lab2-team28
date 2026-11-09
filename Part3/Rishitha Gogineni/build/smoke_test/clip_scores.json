@@ -1,0 +1,9 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "prompt": "A young ninja wearing an orange outfit and a blue forehead protector, standing on a village rooftop at sunset, expressive anime illustration, clear character silhouette and detailed village background",
+  "original_prompt_cosine": 0.36364,
+  "edited_prompt_cosine": 0.34848,
+  "prompt_cosine_delta_edited_minus_original": -0.01515,
+  "original_edited_image_cosine": 0.8741,
+  "note": "One-example descriptive CLIP similarities, not percentages or human preference."
+}

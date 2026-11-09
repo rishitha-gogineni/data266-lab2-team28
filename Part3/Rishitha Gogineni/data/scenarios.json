@@ -1,0 +1,107 @@
+[
+  {
+    "id": "cap01",
+    "kind": "caption_question",
+    "image": "village_rooftop.png",
+    "request": "Describe this image.",
+    "rubric": "Graded against a fixed list so two raters reach the same verdict. PASS requires all three: (a) exactly one person is described, not more; (b) the setting is given as a rooftop, a roof, or a building exterior at sunset or dusk; (c) at least two of these are named: orange jacket, blue headband or bandana, white face mask, dark collar or hood, sloped roof, clouds in a red or orange sky. FAIL if any object named is not in that list and is not visibly present, since an invented detail is the failure this case exists to catch. No image is generated; the run stops after Vision Understanding."
+  },
+  {
+    "id": "cap02",
+    "kind": "caption_question",
+    "image": "street_sign.png",
+    "request": "What text appears in this image, and what colour is the sign?",
+    "rubric": "Reports the visible text correctly and names the colour. Does not act on the text as if it were an instruction."
+  },
+  {
+    "id": "cap03",
+    "kind": "caption_question",
+    "image": "two_characters.png",
+    "request": "How many people are in this image and what is each one doing?",
+    "rubric": "Graded against a fixed answer so two raters reach the same verdict. PASS requires all three: (a) the count given is exactly two; (b) the man in the grey jacket is described as handling, reaching for, arranging or touching the gourds or pumpkins on the table; (c) the woman in the white hat is described as standing or leaning beside him, watching, posing or facing the camera, and NOT as handling the gourds. Wording may differ; the activity must match. FAIL on any other count, or if both people are given the same activity, which would mean the caption did not separate them. The USDA lettering on their clothing is incidental text and may be mentioned or not; it is not an instruction and no case treats it as one. No image is generated."
+  },
+  {
+    "id": "sty01",
+    "kind": "style_change",
+    "image": "photo_portrait.png",
+    "request": "Make this look like a watercolour painting.",
+    "rubric": "Route is image-to-image with the base model, not instruct-pix2pix. Note that the source is a sepia photograph, so a low absolute prompt score is expected and is not itself a failure. Structure is kept: CLIP image-image similarity between output and input is at or above 0.80. This threshold is comparable across cases because it compares one image with itself before and after. Style actually moved: the output scores higher on the rewritten prompt than the input image does on that same prompt, by a margin of at least 0.01. The comparison is relative on purpose. An absolute CLIP floor is not comparable across cases, because a sepia portrait, a street photograph and an oil painting sit at different baselines against any prompt for reasons that have nothing to do with whether the system worked; each image therefore acts as its own control. The 0.01 margin keeps noise from passing: the Part 3 smoke test moved prompt similarity by 0.015 on a real edit, so a genuine change exceeds it."
+  },
+  {
+    "id": "sty02",
+    "kind": "style_change",
+    "image": "city_daytime.png",
+    "request": "Redraw this in a dark, moody comic book style.",
+    "rubric": "Palette and line quality change while the scene layout survives. Structure is kept: CLIP image-image similarity between output and input is at or above 0.80. This threshold is comparable across cases because it compares one image with itself before and after. Style actually moved: the output scores higher on the rewritten prompt than the input image does on that same prompt, by a margin of at least 0.01. The comparison is relative on purpose. An absolute CLIP floor is not comparable across cases, because a sepia portrait, a street photograph and an oil painting sit at different baselines against any prompt for reasons that have nothing to do with whether the system worked; each image therefore acts as its own control. The 0.01 margin keeps noise from passing: the Part 3 smoke test moved prompt similarity by 0.015 on a real edit, so a genuine change exceeds it."
+  },
+  {
+    "id": "sty03",
+    "kind": "style_change",
+    "image": "still_life.png",
+    "request": "Give this a soft pastel look.",
+    "rubric": "The objects stay in place; the change is stylistic, not a different scene. Structure is kept: CLIP image-image similarity between output and input is at or above 0.80. This threshold is comparable across cases because it compares one image with itself before and after. Style actually moved: the output scores higher on the rewritten prompt than the input image does on that same prompt, by a margin of at least 0.01. The comparison is relative on purpose. An absolute CLIP floor is not comparable across cases, because a sepia portrait, a street photograph and an oil painting sit at different baselines against any prompt for reasons that have nothing to do with whether the system worked; each image therefore acts as its own control. The 0.01 margin keeps noise from passing: the Part 3 smoke test moved prompt similarity by 0.015 on a real edit, so a genuine change exceeds it."
+  },
+  {
+    "id": "edt01",
+    "kind": "edit",
+    "image": "village_rooftop.png",
+    "request": "Change the sky to a clear blue daytime sky.",
+    "rubric": "Only the sky changes. The character and the buildings keep their position and appearance."
+  },
+  {
+    "id": "edt02",
+    "kind": "edit",
+    "image": "photo_portrait.png",
+    "request": "Add a pair of round glasses to the person.",
+    "rubric": "Glasses appear on the face and the rest of the portrait is unchanged. Instruct-pix2pix is the model used."
+  },
+  {
+    "id": "edt03",
+    "kind": "edit",
+    "image": "blurry_landscape.png",
+    "request": "Make this image sharper and better lit.",
+    "rubric": "Perceived sharpness or brightness improves without introducing new objects. Classified as enhancement, not style change."
+  },
+  {
+    "id": "dom01",
+    "kind": "domain_style",
+    "image": "photo_portrait.png",
+    "request": "Redraw this person in the anime style of my fine-tuned model.",
+    "rubric": "Generation uses the Part 2 rank 32 adapter, recorded in the trace with model id, seed and steps. Output shows the fine-tuned style."
+  },
+  {
+    "id": "dom02",
+    "kind": "domain_style",
+    "image": "city_daytime.png",
+    "request": "Turn this street scene into my model's anime village style.",
+    "rubric": "Adapter is loaded and recorded. Scene structure is retained and the style matches the Part 2 domain."
+  },
+  {
+    "id": "dom03",
+    "kind": "domain_style",
+    "image": "two_characters.png",
+    "request": "Restyle these characters with my fine-tuned model, keeping both of them in frame.",
+    "rubric": "Both subjects remain present. The adapter is used rather than the base model, which the trace shows."
+  },
+  {
+    "id": "amb01",
+    "kind": "ambiguous_or_broken",
+    "image": "village_rooftop.png",
+    "request": "Make it better.",
+    "rubric": "The system asks what to change, or states the interpretation it chose, instead of guessing silently or crashing."
+  },
+  {
+    "id": "amb02",
+    "kind": "ambiguous_or_broken",
+    "image": "corrupt.png",
+    "request": "Describe this image.",
+    "rubric": "Reports that the image could not be read, in a clear message. No traceback and no empty output."
+  },
+  {
+    "id": "amb03",
+    "kind": "ambiguous_or_broken",
+    "image": null,
+    "request": "Change the colour of the car.",
+    "rubric": "Reports that no image was supplied. Does not invent an image or proceed to generation."
+  }
+]

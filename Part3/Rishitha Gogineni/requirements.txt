@@ -1,0 +1,27 @@
+# torch and torchvision come from the platform, because the CUDA build has to match the driver.
+# Colab supplied 2.14.1+cu130 on an L4 under CUDA 13.0 and Python 3.13.16. Reinstalling torch is
+# what breaks a working GPU, so it is not pinned here. The notebook prints the versions it ran
+# on, and build/environment.json records them.
+#
+# Everything below was observed loading together on 2026-11-09. Part 1 pinned transformers 5.22.1
+# and Part 2 pinned 4.44.2; Part 3 is the first place both stacks share a process, and 5.22.2 is
+# the version where Qwen2.5-VL and diffusers both work.
+transformers==5.22.2
+diffusers==0.42.1
+peft==0.21.2
+accelerate==1.15.0
+qwen-vl-utils==0.0.14
+safetensors==0.8.0
+sentencepiece==0.2.3
+Pillow==11.3.0
+
+# Pinned below 2.0 because datasets 4.8.5, preinstalled on Colab, requires huggingface-hub<2.0.
+# Installing the latest pulls 2.4.0 and breaks that dependency.
+huggingface_hub==1.33.0
+
+# The demo app and the typed state passed between agents.
+gradio==6.31.0
+pydantic==2.14.3
+
+# Colab preinstalls torchao 0.10.0, which conflicts with this transformers version.
+# Remove it before loading the models:  pip uninstall -y torchao
