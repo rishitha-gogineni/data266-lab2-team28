@@ -1,14 +1,12 @@
 """Runs every frozen case and records what happened. Judges nothing.
 
-The split matters. This script measures: it runs each case, saves the output image and
-the trace, and computes the CLIP numbers the rubrics refer to. It does not decide whether
-a case passed. That decision is made by two people independently against the rubrics in
-data/scenarios.json, using the sheets written by tools/make_rating_sheets.py, because a
-measurement the system grades itself against is not evidence.
+It runs each case, saves the image and the trace, and computes the numbers the rubrics
+refer to. It does not decide whether a case passed: two people do that independently,
+using the sheets from tools/make_rating_sheets.py.
 
-Where a rubric states a condition in numbers, the number is computed and reported as a
-condition met or not met, alongside the raw value. That is still not a verdict: a case can
-meet every numeric condition and still fail on what the rubric asks a person to look at.
+Numeric conditions are reported as met or not met alongside the raw value. That is not a
+verdict either, since a case can meet every number and still fail what the rubric asks a
+person to look at.
 
     python tools/run_scenarios.py                 # everything
     python tools/run_scenarios.py --only sty01    # one case, while debugging

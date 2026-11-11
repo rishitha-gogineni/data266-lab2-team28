@@ -1,9 +1,8 @@
-"""Produces the image, in one of three modes, and records how it was produced.
+"""Produces the image and records how it was produced.
 
-Style change and domain-style both go through image-to-image on the same pipeline; the only
-difference is whether the Part 2 adapter is active, which keeps the comparison between them
-honest. Edits and enhancements go to instruct-pix2pix. Every result carries its model, prompt,
-seed and step count so any image in the report can be traced back to the call that made it.
+Style change and domain style share one image-to-image pipeline, differing only in whether
+the Part 2 adapter is active, which keeps that comparison honest. Edits go to
+instruct-pix2pix. Each result carries its model, prompt, seed and steps.
 """
 from __future__ import annotations
 

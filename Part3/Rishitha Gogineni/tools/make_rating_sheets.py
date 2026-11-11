@@ -1,17 +1,15 @@
-"""Writes one blank rating sheet per rater, so the two judgements are independent.
+"""Writes one blank sheet per rater, so the two judgements stay independent.
 
-C3 asks for both members to evaluate and for inter-rater agreement to be reported.
-Agreement measured after the raters have compared notes is not agreement, so each sheet
-is written separately, neither contains the other's column, and neither is filled in here.
+Agreement measured after the raters compare notes is not agreement, so each sheet is
+separate, neither carries the other's column, and nothing is filled in here.
 
     python tools/make_rating_sheets.py "Rishitha Gogineni" "Dhruv Patel"
 
-Each sheet is a CSV with the case, the request, the frozen rubric, and empty columns for
-the verdict and the reason. Fill in PASS or FAIL in `verdict`, and always a reason: the
-reason is what makes a disagreement resolvable rather than a coin toss.
+Each CSV holds the case, the request, the frozen rubric, and empty verdict and reason
+columns. Always give a reason, including for a PASS: the reason is what makes a
+disagreement resolvable.
 
-Sheets land in build/ratings. Do not commit a filled sheet until both are filled, so
-neither rater can be influenced by the other's file appearing in the repository first.
+Sheets go to build/ratings. Do not commit one filled sheet before the other is done.
 """
 from __future__ import annotations
 

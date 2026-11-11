@@ -1,20 +1,17 @@
-"""Packs everything the Colab run needs into one zip, with its provenance inside it.
+"""Packs what the Colab run needs into one zip, with its provenance inside it.
 
     python tools/make_colab_bundle.py
 
-The zip carries BUNDLE.json: the commit it was built from, whether the working tree was
-clean at that moment, and a SHA-256 for every file packed. tools/run_scenarios.py reads
-it when there is no git repository, so results produced on Colab still name the source
-that produced them.
+The zip carries BUNDLE.json: the commit it came from, whether the tree was clean, and a
+SHA-256 per file. tools/run_scenarios.py reads it when there is no git repository, so
+results produced on Colab still name their source.
 
-This is the Part 2 lesson. Those notebooks ran from a Drive copy, recorded the commit as
-"no-git", and the provenance had to be reconstructed afterwards by hashing files and
-diffing them against the repository. Recording it at build time instead costs nothing and
-cannot be forgotten.
+Part 2 ran from a Drive copy, recorded the commit as "no-git", and needed its provenance
+reconstructed afterwards by hashing files. Recording it at build time cannot be
+forgotten.
 
-A dirty tree is packed and recorded as dirty rather than refused. Refusing would invite
-committing hastily just to make the script run, and an honest "built from 959c2c3 with
-local modifications" is worth more than a tidy hash that is not the whole truth.
+A dirty tree is packed and recorded as dirty rather than refused, since refusing would
+only invite a hasty commit.
 """
 from __future__ import annotations
 

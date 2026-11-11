@@ -1,15 +1,13 @@
-"""Fetches the Commons originals that the photograph test inputs are cropped from.
+"""Fetches the Commons originals the photograph inputs are cropped from.
 
-Each entry's licence was read from the Commons API rather than assumed from the fact
-that the file is hosted there; Commons carries many licences, most of which require
-attribution and some of which forbid modification. Only public domain and CC0 files
-were kept, because the test inputs are cropped, resized and in one case deliberately
-degraded, and a no-derivatives licence would not allow that.
+Each licence was read from the Commons API, not assumed: Commons carries many, most
+needing attribution and some forbidding modification. Only public domain and CC0 files
+were kept, since these inputs are cropped, resized and in one case degraded.
 
     python tools/download_photos.py
 
-Originals land in data/images/_originals, which .gitignore excludes: they are large,
-and anyone can re-fetch them from the URLs below.
+Originals go to data/images/_originals, which .gitignore excludes as large and
+re-fetchable.
 """
 from __future__ import annotations
 

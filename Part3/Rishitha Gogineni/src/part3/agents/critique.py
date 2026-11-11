@@ -1,9 +1,8 @@
 """Scores the result, checks it is safe, and decides accept or revise.
 
-Two signals, as the lab asks: CLIP similarity between the prompt and the image, and a short
-judgement from the vision-language model. They disagree often enough to be worth having both.
-A revision instruction is only useful if it is concrete, so the model is asked for one line
-naming what to change, and the agent refuses to revise on a vague answer.
+Two signals: CLIP similarity to the prompt, and a short judgement from the vision model.
+They disagree often enough to be worth both. A revision needs something concrete to act
+on, so a vague fix is treated as no fix.
 """
 from __future__ import annotations
 

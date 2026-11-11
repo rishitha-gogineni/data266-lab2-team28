@@ -1,14 +1,13 @@
-"""Turns the downloaded Commons originals into the 512x512 inputs the tests use.
+"""Crops the Commons originals into the 512x512 inputs the tests use.
 
-Kept as a script rather than done by hand so the crop boxes are written down. A reader
-who downloads the same originals gets the same pixels, which is what makes a reported
-CLIP number checkable. Source URLs and licences are in data/images/MANIFEST.md.
+A script rather than hand work so the crop boxes are written down: the same originals
+give the same pixels, which is what makes a reported CLIP number checkable. Sources and
+licences are in data/images/MANIFEST.md.
 
-    python tools/download_photos.py     # fetches the originals
-    python tools/prepare_photos.py      # crops them to 512x512
+    python tools/download_photos.py     # fetch the originals
+    python tools/prepare_photos.py      # crop them to 512x512
 
-Crop boxes are fractions of the original, so they survive a re-download at a different
-resolution.
+Boxes are fractions, so they survive a re-download at another resolution.
 """
 from __future__ import annotations
 

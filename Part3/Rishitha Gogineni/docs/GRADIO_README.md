@@ -1,31 +1,41 @@
-# Part 3 Gradio Demo
+# Part 3 Gradio demo
 
-This app uses the five-agent pipeline. It does not train models or change the frozen scenarios. The app is an addition to the original `part3_colab.zip`; the CLIP embedding calls in `backends.py` have the same three compatibility fixes used in the corrected 41-case run.
+The app runs the same five-agent pipeline as the harness. It trains nothing and does not
+touch the frozen scenarios.
 
-## Run in Google Colab
+## Running it in Colab
 
-Open `notebooks/DATA266_Lab2_Part3_Gradio_Demo.ipynb`, use a T4 or L4 GPU, and run the cells in order. The notebook uploads the included ZIP, installs the pinned packages, checks the GPU, and starts Gradio.
+Open `../notebooks/DATA266_Lab2_Part3_Gradio_Demo.ipynb` on a T4 or L4 runtime and run
+the cells in order. It installs the pinned packages, checks the GPU and starts Gradio.
 
-The demo stores images and JSON traces under `MyDrive/DATA266_Part3_build/gradio_demo` so it cannot overwrite the corrected 41-case experiment.
+Demo output goes to a separate folder from the recorded run, so it cannot overwrite it.
 
-## Demo examples
+## From the command line
 
-Select a sample and click Load example, then Run agents. The app supports image captioning, style change, editing, and domain-style generation using the Part 2 Rank 32 LoRA. The safe-refusal example is rejected by the Planner before a generation model is loaded.
-
-The interface displays the Planner route, image description, answers to two vision questions, generated prompt, model information, critique decisions, run time, revision count, and JSON trace. A refusal displays a clear explanation and no output image.
-
-The model backend unloads other models before loading the next one to reduce peak GPU memory on a T4. This may increase latency. Live image inference has to be verified on Colab because the local smoke tests use a stub backend.
-
-`--share` creates a temporary public Gradio URL. Do not upload personal or confidential images to a publicly shared demo.
-
-## Command-line launch
-
-From the project root, after installation and removing any incompatible preinstalled `torchao`:
+From the project root, after installing and removing any preinstalled `torchao`:
 
 ```bash
 PYTHONPATH=src python app.py --share
 ```
 
-## Provenance
+## What it shows
 
-The original source snapshot reported Git commit `c01b638`. The existing notebook also records later patch steps that have already been merged into this package. Do not apply those patches again to the packaged source. The existing notebook also records later patch steps that have already been merged into this package. Do not apply those patches again to the packaged source. This derived package has a patched CLIP backend and an added Gradio app; it is not identical to that commit. Create a new Git commit for the finished app and tag that actual commit when preparing the submission.
+Pick a sample, press Load example, then Run agents. The app covers captioning, style
+change, editing and domain-style generation with the Part 2 Rank 32 LoRA. The refusal
+example is rejected by the Planner before any generation model loads.
+
+The interface shows the Planner route, the description, the two vision answers, the
+generated prompt, the model settings, the critique decisions, the run time, the revision
+count and the full JSON trace. A refusal shows the reason and no image.
+
+## Notes
+
+The backend unloads one model before loading the next to keep peak memory within a T4.
+That costs time. Live image quality can only be checked on a GPU, since the local tests
+use a stub backend.
+
+`--share` opens a temporary public URL, so personal or confidential images do not belong
+in it.
+
+The app and the patched CLIP backend are not the code that produced the recorded run. See
+`POST_EVALUATION_UPDATE.md`.

@@ -27,11 +27,9 @@ STRENGTH = float(os.environ.get("PART3_STRENGTH", "0.6"))
 
 # The critic accepts at or above this CLIP similarity, when it has no other objection.
 #
-# Deliberately left as an absolute threshold, which is a known weakness: CLIP prompt
-# scores are not comparable across images, so an input whose baseline is low, such as the
-# sepia photograph in sty01, will fall below this whatever the system does, and the critic
-# will revise until the cap stops it. The grading rubric in data/scenarios.json was changed
-# to a relative comparison for exactly this reason; this was not, so that the run measures
-# the effect rather than hiding it. See P1 in data/PREDICTIONS.md, recorded before the run.
-# Do not tune this value to make a case pass.
+# Left absolute on purpose, which is a known weakness: CLIP prompt scores are not
+# comparable across images, so a low-baseline input like sty01's sepia photograph falls
+# below this whatever the system does. The grading rubric was made relative for that
+# reason; this was not, so the run measures the effect. See P1 in data/PREDICTIONS.md.
+# Do not tune this to make a case pass.
 ACCEPT_CLIP = float(os.environ.get("PART3_ACCEPT_CLIP", "0.28"))

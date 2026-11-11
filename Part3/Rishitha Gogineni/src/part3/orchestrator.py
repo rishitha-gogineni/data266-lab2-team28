@@ -1,8 +1,8 @@
 """Runs the agents in order and holds the one loop.
 
-Written as an explicit route table and a while loop rather than as agents calling each other,
-so the graph is visible in one screen and the trace matches what the diagram claims. Every
-agent returns the state; a failed state carries a status other than OK and the loop stops.
+A route table and a while loop, rather than agents calling each other, so the graph fits
+on one screen and matches the diagram. Every agent returns the state; a failure carries a
+status other than OK and stops the loop.
 
     from part3.orchestrator import run
     state = run("Make this a watercolour", "photo.png", backend)
@@ -15,8 +15,8 @@ from . import config
 from .agents import critique, engineer, generate, plan, understand
 from .state import Kind, State, Status, Verdict
 
-# Which agents follow Vision Understanding for each kind of request. A caption or a question
-# needs nothing further, which is why its route is empty.
+# What follows Vision Understanding for each kind. A caption or question needs nothing
+# more, so its route is empty.
 ROUTES: dict[Kind, tuple] = {
     Kind.CAPTION_QUESTION: (),
     Kind.STYLE_CHANGE: (engineer, generate, critique),

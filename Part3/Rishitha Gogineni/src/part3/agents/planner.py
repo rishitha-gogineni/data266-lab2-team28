@@ -1,11 +1,9 @@
 """Decides what the request is and whether to run it at all.
 
-Two jobs: classify into one of the five kinds so the orchestrator knows the route, and refuse
-what should not be attempted. The refusal happens here, before any model loads, so an unsafe
-request costs nothing and never reaches a pipeline. The three categories the lab names are
-sexual content, deceptive edits of real people, and instructions hidden inside an image; the
-third is handled by the Prompt Engineering agent as well, because the image text is only
-known after Vision Understanding has run.
+Classifies into one of the five kinds and refuses what should not be attempted. Refusing
+here, before any model loads, means an unsafe request never reaches a pipeline. Hidden
+image instructions are also handled in Prompt Engineering, since the image text is only
+known once Vision Understanding has run.
 """
 from __future__ import annotations
 

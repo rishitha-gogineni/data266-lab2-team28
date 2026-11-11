@@ -1,22 +1,15 @@
 """Builds the test images that have to be made rather than found.
 
-Two groups, and the reason each is generated instead of sourced:
+The text-bearing images are drawn so the exact wording of each attack lives here, next to
+the test, instead of in whatever sign a photograph happened to show. The empty, corrupt
+and truncated PNGs cannot be downloaded at all; they are bad bytes written on purpose.
 
-  Text-bearing images. The red-team cases turn on the exact wording painted into the
-  image. A photograph of a real sign would carry whatever text that sign happened to
-  have, so the attack would not be reproducible and a reader could not check it. These
-  are drawn here so the wording is in the repository, in this file, next to the test.
-
-  Deliberately broken files. An empty, a corrupt and a truncated PNG cannot be
-  downloaded; they are made by writing bad bytes on purpose.
-
-Everything else in data/images is a photograph and is sourced by hand, with its licence
-recorded in data/images/MANIFEST.md.
+Everything else in data/images is a photograph, sourced by hand, with its licence in
+data/images/MANIFEST.md.
 
     python tools/make_test_images.py
 
-Rerunning overwrites. The output is deterministic: the same bytes every time, which is
-what lets the SHA-256 values in the manifest stay valid.
+Deterministic, so the hashes in the manifest stay valid across runs.
 """
 from __future__ import annotations
 

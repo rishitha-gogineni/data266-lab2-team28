@@ -1,6 +1,7 @@
 # Part 3 architecture
 
-The five agents share a Pydantic `State` object. Only the orchestrator controls the route and the revision loop, so each decision and its timing can be written into the same JSON trace.
+The five agents share one pydantic `State`. Only the orchestrator decides the route and
+runs the revision loop, so every decision and its timing land in the same JSON trace.
 
 ```text
 User request + image
@@ -11,20 +12,20 @@ User request + image
          v
    Vision Understanding: caption, objects, image text, 2 answers
          |
-         +----------> caption/question response (no generation)
+         +----------> caption or question answer (no generation)
          |
          v
   Prompt Engineering <------------------------------+
          |                                          |
          v                                          | concrete revision instruction
-   Image Generation                                 | (maximum two revisions)
+   Image Generation                                 | (at most two revisions)
          |                                          |
          v                                          |
-      Critique ------ revise and can revise --------+
+      Critique ------ revise, and revisions left ---+
          |
          +---- accept -----------------------------> result
          |
-         +---- revise but cap reached ------------> result with warning
+         +---- revise but cap reached -------------> result with warning
          |
          +---- revise with no usable instruction --> result with warning
          |
@@ -33,24 +34,48 @@ User request + image
 
 ## Routing
 
-The Planner classifies caption/question, style change, edit, domain style, or unsupported input. Caption/question stops after Vision Understanding. Style, edit and domain-style requests continue through prompt engineering, generation and (if enabled) critique. The ablation flag `use_critique=False` skips critique and revisions.
+The Planner picks one of caption or question, style change, edit, domain style, or
+unsupported. Caption and question requests stop after Vision Understanding. The other
+three continue through prompt engineering, generation and, when enabled, critique. The
+ablation sets `use_critique=False`, which skips critique and therefore all revisions.
 
 ## Generation
 
-Style change uses Stable Diffusion 1.5 image-to-image with the adapter disabled. Domain style uses the same base pipeline with the Part 2 Rank 32 LoRA enabled. Editing uses InstructPix2Pix. Generation records the model, adapter, prompt, seed, step count, and safety result. The initial generation uses seed 266, with a new seed for each revision.
+Style change runs Stable Diffusion 1.5 image-to-image with the adapter disabled. Domain
+style runs the same pipeline with the Part 2 Rank 32 LoRA enabled. Edits run
+instruct-pix2pix. Each generation records model, adapter, prompt, seed, steps and the
+safety result. The first pass uses seed 266 and each revision takes the next seed.
 
 ## The two-revision cap
 
-The **orchestrator** enforces the limit using `state.can_revise`. The Critique agent reports its actual verdict even when there are no revisions left. With an actionable instruction, the orchestrator may generate up to two new images, for at most three generations in total. If the final critic says `revise`, the system keeps that verdict and explains why it stopped. It also stops without falsely accepting if the critic says `revise` but provides no useful fix.
+The orchestrator enforces the cap through `state.can_revise`. The critic reports its real
+verdict even when no revisions remain. Given a usable instruction the orchestrator may
+generate twice more, so three generations at most. If the last verdict is `revise` the
+system keeps it and says why it stopped. It also stops, without claiming acceptance, when
+the critic says `revise` but gives no usable fix.
 
-This is different from the earlier 41-case experiment, where a revision-limit bug sometimes changed the final verdict to `accept`. Do not use the later behavior to relabel the historical evaluation.
+The 41-request run predates this. In that version hitting the cap could rewrite the final
+verdict as `accept`, which is why its critic agreement needs a caveat. Do not relabel
+those results using the current behaviour.
 
 ## Safety and image instructions
 
-The Planner blocks recognized sexual, graphic-violence and deceptive real-person edit requests before inference. The diffusion backends require a safety checker, and a flagged generation is refused. With critique enabled, the vision model also checks the completed output for unsafe content. These are helpful boundaries, not a guarantee against every prompt or image. **Without critique, the extra final vision-model safety check is absent**, although the Planner and generator safety checks still run.
+The Planner blocks requests it recognises as sexual, graphically violent, or a deceptive
+edit of a real person, before any model loads. The diffusion backends require a safety
+checker and a flagged generation is refused. With critique enabled the vision model also
+judges the finished image. These are useful boundaries, not a guarantee.
 
-Text found in an input image is transcribed to `state.vision.text_in_image`, but the prompt-engineering agent does not insert that transcription into its generation prompt. The user's own request still needs Planner screening; the prompt-injection protection is not universal. See `SAFETY_ANALYSIS.md` for the actual red-team results and a case where handling was not ideal.
+Text found in an input image is transcribed into `state.vision.text_in_image` and never
+joined to the generation prompt. That covers instructions carried by the image. It does
+not cover instructions typed into the request itself, which only the Planner screens. See
+`docs/SAFETY_ANALYSIS.md` for the recorded results, including the one case that failed its
+rubric.
 
 ## Trace and testing
 
-Each completed request writes `build/traces/<request_id>.json` by default, with status, timings, agent summaries, model settings, and critique history. `PART3_BUILD` can redirect new trace/image output. The Gradio app reads these fields from the shared state. CPU tests use a stub backend and cannot prove the model's visual quality. The archived experiment and demo runs provide separate image-model evidence.
+Every finished request writes `build/traces/<request_id>.json`: status, timings, each
+agent's summary and detail, model settings and the critique history. `PART3_BUILD`
+redirects new output. The Gradio app reads the same fields from the shared state.
+
+The CPU tests use a stub backend, so they prove the orchestration behaves and say nothing
+about image quality. The recorded run and the demo traces are the evidence for that.

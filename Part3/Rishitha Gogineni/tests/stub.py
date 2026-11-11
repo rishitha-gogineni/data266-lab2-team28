@@ -1,8 +1,8 @@
-"""A backend that answers instantly, so the routing and the loop can be tested on a laptop.
+"""A backend that answers instantly, so the loop can be tested on a laptop.
 
-The real backend needs about 12 GB of GPU memory and 90 seconds a request. Everything worth
-testing about the orchestration, the revise cap and the failure handling is independent of
-what the models actually say, so the tests drive this instead.
+The real one needs about 12 GB of GPU memory and 90 seconds a request. Nothing worth
+testing about routing, the revise cap or failure handling depends on what the models
+actually say.
 """
 from PIL import Image
 

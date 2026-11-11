@@ -1,9 +1,9 @@
 """Tests for the measurement harness.
 
 The harness decides nothing, so there is no verdict logic to test. What matters is that it
-records faithfully: that a crash is captured rather than lost, that the style measurement
-compares the output against its own input rather than against a constant, and that the two
-rating sheets are genuinely independent of each other.
+records faithfully: a crash is captured rather than lost, the style measurement compares
+the output against its own input and not a constant, and the two rating sheets are
+independent.
 """
 from __future__ import annotations
 

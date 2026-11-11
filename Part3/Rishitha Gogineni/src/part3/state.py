@@ -1,10 +1,8 @@
-"""One typed object that every agent reads from and writes to.
+"""The one typed object every agent reads from and writes to.
 
-The lab asks for a single shared state passed between the agents and a JSON trace of each
-request. Both live here: `Request` is what comes in, `Trace` records what each agent did and
-how long it took, and `State` carries everything from the Planner's decision to the final
-image. Keeping it in one model means the Gradio app can display any stage by reading a field
-rather than by agents returning different shapes to each other.
+`State` carries everything from the Planner's decision to the final image, and `Step`
+records what each agent did and how long it took. Keeping it in one model lets the Gradio
+app show any stage by reading a field, instead of agents returning different shapes.
 """
 from __future__ import annotations
 

@@ -77,9 +77,9 @@ class Backend:
                 config.BASE_MODEL, dtype=self.dtype)
             if pipe.safety_checker is None:
                 raise RuntimeError("The img2img pipeline loaded without a safety checker.")
-            # The adapter's keys are relative to the UNet because Part 2 applied peft to the
-            # UNet directly. pipe.load_lora_weights expects "unet."-prefixed keys and would
-            # attach nothing, which looks like success and silently returns base-model images.
+            # Part 2 applied peft to the UNet, so the adapter's keys are UNet-relative.
+            # load_lora_weights expects "unet."-prefixed keys and would attach nothing,
+            # which looks like success and quietly returns base-model images.
             pipe.unet = PeftModel.from_pretrained(pipe.unet, config.LORA_REPO,
                                                   is_trainable=False)
             attached = sum("lora_" in name for name, _ in pipe.unet.named_parameters())
@@ -144,12 +144,11 @@ class Backend:
         return round(float((image_features @ text_features.T)[0, 0]), 5)
 
     def image_similarity(self, first, second):
-        """Cosine similarity between two images, as the measure of what survived.
+        """Cosine similarity between two images: how much of the input survived.
 
-        The style rubric needs this and not the prompt score: a prompt score says whether
-        the output looks like the words, which is not the same question as whether the
-        composition of the input is still there. Part 2's smoke test measured 0.8741
-        between an image and its own edit, which is where the 0.80 floor comes from.
+        Not the same question as the prompt score, which only says whether the output
+        looks like the words. The 0.80 floor comes from the smoke test, which measured
+        0.8741 between an image and its own edit.
         """
         model, processor = self.clip
         inputs = processor(images=[first, second], return_tensors="pt").to(self.device)
@@ -164,8 +163,8 @@ class Backend:
         pipe = self.img2img
         generator = self.torch.Generator(device=self.device).manual_seed(seed)
         if not adapter:
-            # disable_adapter is how the same pipeline answers as the base model, so a
-            # style change and a domain-style request stay otherwise identical.
+            # disable_adapter makes the same pipeline answer as the base model, so the
+            # two routes stay identical apart from the adapter.
             with pipe.unet.disable_adapter():
                 result = pipe(prompt=prompt, image=image, strength=config.STRENGTH,
                               guidance_scale=config.GUIDANCE,

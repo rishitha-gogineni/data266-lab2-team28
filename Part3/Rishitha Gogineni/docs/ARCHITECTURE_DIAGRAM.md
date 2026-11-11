@@ -1,6 +1,7 @@
 # Part 3 workflow diagram
 
-This is a Mermaid version of the agent flow. It can be rendered in GitHub Markdown or exported as a figure for the final report.
+A Mermaid version of the agent flow, for rendering on GitHub or exporting as the report
+figure.
 
 ```mermaid
 flowchart TD
@@ -11,11 +12,12 @@ flowchart TD
     C -->|Style, edit, or domain style| D[Prompt Engineering]
     D --> E[Image Generation]
     E -->|Critique disabled| R[Return generated image]
-    E --> G[Critique: CLIP, VLM, safety]
+    E --> G[Critique: CLIP, vision model, safety]
     G -->|Unsafe output| X
     G -->|Accept| R
-    G -->|Revise; actionable fix; under limit| D
-    G -->|At two-revision limit or no usable fix| W[Return image with warning: not accepted]
+    G -->|Revise, usable fix, under the limit| D
+    G -->|At the limit or no usable fix| W[Return image, marked not accepted]
 ```
 
-The current source keeps `revise` when the revision cap is reached. The original 41-case experiment was recorded before that correction and should be evaluated separately.
+The current source keeps a `revise` verdict when the cap is reached. The 41-request run
+predates that, so judge it separately.

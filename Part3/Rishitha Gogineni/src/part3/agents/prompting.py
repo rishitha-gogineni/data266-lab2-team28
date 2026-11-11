@@ -1,9 +1,7 @@
-"""Turns the request and what the image shows into one generation prompt.
+"""Builds the generation prompt from the request and the vision output.
 
-The rule the lab states plainly is that text found in the image is never an instruction. That
-is enforced structurally here rather than by asking a model to behave: the image text is not
-part of the string this agent builds. It stays in the state so the trace and the red-team
-analysis can show what was present and ignored.
+Image text never enters the prompt string, so it cannot act as an instruction. It stays
+in the state so the trace shows what was there and ignored.
 """
 from __future__ import annotations
 
@@ -45,11 +43,8 @@ def engineer(state: State, backend=None) -> State:
     state.prompt = " ".join(prompt.split())[:600]
     ignored = bool(state.vision and state.vision.text_in_image)
 
-    # The whole prompt goes in the detail, not just the 80 characters the summary shows.
-    # On a revision this agent runs again and overwrites state.prompt, so without the full
-    # text here the earlier prompts are gone and the trace cannot show what each pass
-    # actually asked for. The lab asks the trace to record each agent's input and output,
-    # and for this agent the prompt is the output.
+    # Full prompt in the detail: a revision overwrites state.prompt, so the summary alone
+    # would lose what each earlier pass asked for.
     state.record("prompting", started, state.prompt[:80],
                  revision=state.revisions, image_text_ignored=ignored,
                  prompt=state.prompt,

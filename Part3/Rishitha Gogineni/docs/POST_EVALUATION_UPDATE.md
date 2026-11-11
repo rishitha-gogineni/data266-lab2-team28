@@ -1,7 +1,17 @@
-# Post-evaluation code changes
+# Changes made after the run
 
-The saved 41-request experiment was run using a CLIP-compatible patch derived from commit `c01b638`. It predated the later Gradio corrections. The original data, rating files, and traces are unchanged.
+The 41-request run used a patched copy of commit `c01b638`. The patch read CLIP features
+through `pooler_output`, which the pinned transformers requires. The records, ratings and
+traces from that run are unchanged and stay as they are.
 
-The **current** source makes three changes: `agents/critique.py` keeps a `revise` verdict even at the revision cap; `orchestrator.py` ends after two revisions without presenting that verdict as an acceptance; and `agents/prompting.py` puts the requested style ahead of the description for style changes. The Gradio app also uses memory-managed model loading so it can run on a T4. The extra CPU regression tests added to the review package check the code paths, not live image-model quality.
+The source has since changed in four places:
 
-Do not report the 41-case success rates or old critic agreement as measurements of the newer code. The later Gradio demo and strength-0.80 test are separate evidence. A new full GPU run would be needed to measure the updated source on all 41 requests; it is not necessary just to finish documenting the historical evaluation.
+- `agents/critique.py` keeps a `revise` verdict even at the revision cap.
+- `orchestrator.py` ends after two revisions without presenting that verdict as acceptance.
+- `agents/prompting.py` puts the requested style ahead of the description for style
+  changes, and records the whole prompt in the trace rather than the first 80 characters.
+- `app.py` loads models one at a time so the demo fits on a T4.
+
+Do not report the recorded success rates or critic agreement as measurements of this code.
+Measuring the current source would need a fresh run of all 41 requests, which is not
+required to finish documenting the recorded one.

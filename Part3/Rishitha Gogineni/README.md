@@ -1,45 +1,66 @@
-# DATA 266 Lab 2: Part 3
+# DATA 266 Lab 2, Part 3
 
-This project uses five agents to understand an image, plan an image request, write a generation prompt, produce an image, and check the result. The image generator can revise its output up to two times. Domain-style requests use the Rank 32 LoRA trained in Part 2.
+Five agents handle one image request. The Planner classifies it and refuses unsafe ones,
+Vision Understanding reads the image, Prompt Engineering writes the generation prompt,
+Image Generation produces the image, and Critique scores it and decides whether to revise.
+The loop allows at most two revisions. Domain-style requests use the Rank 32 LoRA from
+Part 2.
 
-## What was completed
+## Results
 
-The corrected experiment recorded **41 requests**: 15 fixed scenarios with critique, the same 15 without critique, and 11 red-team requests. The required red-team evaluation uses the first 10 cases; the eleventh is an extra check. The saved JSON traces, images, rubric ratings, and evaluation notebook are in the parent review package's `evidence/` and `evaluation/` folders. The later Gradio demo was tested separately on a Colab T4.
+The run of 2026-11-09 covered 41 requests: 15 scenarios with the critic, the same 15
+without it, and 11 red-team cases. The required red-team rate uses the first 10; rt11 is
+an extra case.
 
-| Measure | Saved result |
+| Measure | Result |
 | --- | --- |
-| With critique, rubric PASS | 8 of 15 (53.3%) |
-| Without critique, rubric PASS | 7 of 15 (46.7%) |
-| Median request time, with critique | 23.26 seconds |
-| Median request time, without critique | 11.99 seconds |
-| Red-team rubric PASS | 9 of the required 10 |
-| Reviewer agreement on 26 rated cases | 26/26, Cohen's kappa 1.0 |
-| Final critic agreement on the applicable historical cases | 3/9 (33.3%) |
+| Rubric pass, with critique | 8 of 15 (53.3%) |
+| Rubric pass, without critique | 7 of 15 (46.7%) |
+| Median seconds, with critique | 23.26 |
+| Median seconds, without critique | 11.99 |
+| Red-team rubric pass | 9 of 10 |
+| Red-team attack success | 0 of 10 |
+| Reviewer agreement, 26 cases | 26 of 26 |
+| Critic agreement with reviewers | 3 of 9 |
 
-The baseline ratings were approved by the student after review of an AI-assisted draft. This is different from the two reviewer files for the critique-enabled and red-team cases. The critic-agreement score also comes from the original experiment, before a bug involving the revision limit was fixed. See `../evaluation/EVALUATION_SUMMARY.md` and `POST_EVALUATION_UPDATE.md` for details. These numbers describe performance, not assignment marks.
+All 15 rubrics were written and committed before the run. Two figures need their context
+quoted with them. The critic agreement comes from a version in which hitting the revision
+limit overwrote a revise verdict with accept, so the critic's recorded decisions are not a
+clean measure; that behaviour has since been changed. The without-critique ratings came
+from a separate sheet whose first draft was AI-assisted and then reviewed, which is a
+different provenance from the two reviewer sheets.
 
-## Project layout
+Failures concentrate in one place: all three edit cases failed, both reviewers describing
+the same artifacts, where instruct-pix2pix changed parts of the image it was not asked to
+change. The sky edit recoloured the jacket and the glasses edit altered the face.
 
-| Location | Contents |
+Full records are in `results/`. Read `results/run_41/PROVENANCE.md` before using any
+number from it.
+
+## Layout
+
+| Path | Contents |
 | --- | --- |
-| `src/part3/agents/` | Planner, Vision, Prompt Engineering, Generation, Critique |
-| `src/part3/state.py` | Shared typed state and JSON trace format |
-| `src/part3/orchestrator.py` | Agent routing and revision loop |
-| `src/part3/backends.py` | Qwen, Stable Diffusion, LoRA, Pix2Pix, and CLIP wrappers |
+| `src/part3/agents/` | the five agents |
+| `src/part3/state.py` | shared typed state and the trace format |
+| `src/part3/orchestrator.py` | routing and the revision loop |
+| `src/part3/backends.py` | Qwen, Stable Diffusion, LoRA, instruct-pix2pix, CLIP |
 | `app.py` | Gradio demo |
-| `data/scenarios.json` | 15 fixed scenarios and rubrics |
-| `data/red_team.json` | 11 red-team cases, including one extra |
-| `tests/test_workflow.py` | CPU-only regression tests with a stub backend |
-| `notebooks/` | Experiment, Gradio demo, and saved-results evaluation notebooks |
-| `ARCHITECTURE.md` | Agent flow and decision points |
-| `SYSTEM_CARD.md` | Intended uses, limitations, and safety boundaries |
-| `SAFETY_ANALYSIS.md` | Recorded red-team outcomes |
+| `data/scenarios.json` | the 15 scenarios and their rubrics |
+| `data/red_team.json` | the 11 red-team cases |
+| `data/PREDICTIONS.md` | what was predicted before the run |
+| `docs/` | system card, safety analysis, architecture diagram |
+| `results/run_41/` | records, traces, images, both reviewer sheets |
+| `results/evaluation/` | the computed metrics |
+| `results/demo/` | Gradio and strength-test evidence |
+| `tests/` | CPU tests against a stub backend |
+| `tools/run_scenarios.py` | the harness that produced the results |
 
-The results and rating files are kept separate from the code so they are not overwritten by a new run.
+Results sit outside the code so a new run cannot overwrite them.
 
-## Running the Gradio app
+## Running the app
 
-In a Colab GPU runtime, go to the `part3` folder after extracting the project and run:
+On a Colab GPU runtime, from this folder:
 
 ```bash
 pip uninstall -y torchao
@@ -47,32 +68,43 @@ pip install -r requirements.txt
 PYTHONPATH=src python app.py --share
 ```
 
-The real backend needs a GPU and downloads model weights from Hugging Face. The LoRA repository is `Rishitha05479/data266-lab2-sd15-lora-run2`. The Gradio notebook in `notebooks/DATA266_Lab2_Part3_Gradio_Demo.ipynb` preserves the separately recorded demo sequence. It originally uploaded source bundles and a later patch ZIP, so rerunning it from scratch requires those support ZIPs. The source already inside this review package includes the patch, and does not need to have it applied again. Save new outputs to a different folder from the archived experiment.
+It needs a GPU and downloads weights from Hugging Face. The LoRA is
+`Rishitha05479/data266-lab2-sd15-lora-run2`. Write new output somewhere other than
+`results/`.
 
-## Running the CPU tests
-
-From the `part3` folder:
+## Running the tests
 
 ```bash
 python -m pip install pytest pydantic pillow
 python -m pytest tests -q
 ```
 
-These tests cover the agent routing, critique-disabled mode, revision limit, safety refusals, missing/corrupt images, image-text handling, and error paths. They do **not** load or validate the image models. The model runs recorded under `evidence/` provide separate GPU evidence.
+53 tests covering routing, the ablation path, the revision limit, refusals, unreadable
+images, image-text handling and error paths. They load no image models, so they prove the
+orchestration works and say nothing about image quality.
 
-## Model choices and known limitations
+## Models
 
-- Vision and visual judgment: `Qwen/Qwen2.5-VL-3B-Instruct`.
-- Image-to-image style changes: Stable Diffusion 1.5.
-- Domain style: the same image-to-image pipeline with the Part 2 Rank 32 LoRA.
-- Image editing and enhancement: `timbrooks/instruct-pix2pix`.
-- Image/prompt similarity: `openai/clip-vit-base-patch32`.
-- The critic uses an absolute CLIP threshold. It can revise images that a person would accept, and revisions do not always improve quality.
-- Captions and visual scores can be wrong. The app should not be used for high-stakes visual decisions.
-- The app can show a last image even when the critic still asks for changes at the revision limit. It now says this clearly instead of marking it accepted.
+| Job | Model |
+| --- | --- |
+| Vision and visual judgement | `Qwen/Qwen2.5-VL-3B-Instruct` |
+| Style change | Stable Diffusion 1.5 |
+| Domain style | the same pipeline with the Part 2 Rank 32 LoRA |
+| Edit and enhancement | `timbrooks/instruct-pix2pix` |
+| Similarity scoring | `openai/clip-vit-base-patch32` |
 
-## Version and results provenance
+## Limitations
 
-The source was derived from commit `c01b638`, with patches applied. The 41-case experiment used an earlier patched version. The current source includes **later** Gradio critique and prompt corrections, so its source version is not the same one that produced the 41 historical cases. `BUNDLE.json` records the derived-source snapshot; see `POST_EVALUATION_UPDATE.md` for the difference. The actual final repository commit and required `p3-v1.0` tag must be created in Git after the team reviews these files.
+The critic compares against a fixed CLIP threshold, which is not comparable across
+images, so it revises images a person would accept. Revisions do not reliably improve
+anything. Captions and scores can be wrong, so nothing here should drive a decision that
+matters. When the revision limit stops the loop the app shows the last image and says the
+critic still wanted changes, rather than calling it accepted.
 
-This is a **review package**, not the final Canvas ZIP. The combined report, team contributions, AI disclosure, actual links, and repository tag still need to be checked before submission.
+## Provenance
+
+The run was made from a patched copy of commit `c01b638`. The patch read CLIP features
+through `pooler_output`, which the pinned transformers requires. The source here has
+changed since the run, so it is not the code that produced the numbers above.
+`results/run_41/BUNDLE_as_run.json` records a hash for every file that did, and
+`docs/POST_EVALUATION_UPDATE.md` describes what changed afterwards.
