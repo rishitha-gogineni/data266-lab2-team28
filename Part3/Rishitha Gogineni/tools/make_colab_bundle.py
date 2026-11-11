@@ -40,7 +40,7 @@ INCLUDE_FILES = [
     # The stub lets --dry-run check the harness on Colab before the real models load,
     # which is two minutes well spent before a two hour run.
     "tests/stub.py",
-    "notebooks/p3_run.ipynb",
+    "notebooks/original_colab_runs/p3_run.ipynb",
 ]
 INCLUDE_GLOBS = ["data/images/*.png"]
 
