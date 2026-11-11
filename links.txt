@@ -5,9 +5,9 @@ GitHub repository (private, Read access granted to the instructor and ISAs)
   https://github.com/rishitha-gogineni/data266-lab2-team28
 
 Tags and the commit each one points to
-  p1-v1.0   e817e60
-  p2-v1.0   e817e60
-  p3-v1.0   5cb20f7
+  p1-v1.0   8540975
+  p2-v1.0   8540975
+  p3-v1.0   8540975
 
 Hugging Face, Part 2 models
   Run 1 adapter, LoRA rank 4
