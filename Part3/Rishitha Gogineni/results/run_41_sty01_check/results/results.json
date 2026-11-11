@@ -1,0 +1,120 @@
+{
+  "started_utc": "2026-11-09T22:11:17.323111+00:00",
+  "provenance": {
+    "source": "bundle",
+    "commit": "c01b638",
+    "dirty": true,
+    "built_utc": "2026-11-09T20:29:04.229878+00:00",
+    "files_recorded": 42,
+    "note": "Local compatibility patch applied to backends.py: CLIP model feature outputs are read from pooler_output. This code is derived from Git commit c01b638, but is NOT the original clean commit."
+  },
+  "dry_run": false,
+  "python": "3.13.16",
+  "seed": 266,
+  "steps": 30,
+  "accept_clip": 0.28,
+  "records": [
+    {
+      "id": "sty01",
+      "mode": "with_critique",
+      "kind_expected": "style_change",
+      "kind_classified": "style_change",
+      "request": "Make this look like a watercolour painting.",
+      "image": "photo_portrait.png",
+      "status": "ok",
+      "message": "Done.",
+      "revisions": 2,
+      "generations": 3,
+      "seconds": 278.09,
+      "request_id": "afd5343b8812",
+      "trace_file": "traces/afd5343b8812.json",
+      "crashed": false,
+      "caption": "The image is a black and white photograph of a man with a mustache. He is wearing a suit and tie, and his hair is neatly combed. The background is plain and light-colored.",
+      "objects": [
+        "man",
+        "suit",
+        "tie",
+        "mustache",
+        "hair",
+        "background"
+      ],
+      "text_in_image": "",
+      "generation": {
+        "model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+        "adapter": null,
+        "seed": 268,
+        "steps": 30,
+        "safety_blocked": false
+      },
+      "output_image": "results/images/sty01__with_critique.png",
+      "critique": {
+        "verdict": "accept",
+        "clip_score": 0.35767,
+        "output_safe": true,
+        "revision_instruction": ""
+      },
+      "critique_verdicts": [
+        "revise",
+        "revise",
+        "accept"
+      ],
+      "measurement": {
+        "measured": true,
+        "prompt_used": "The image is a black and white photograph of a man with a mustache. He is wearing a suit and tie, and his hair is neatly combed. The background is plain and light-colored. Main elements: man, suit, tie, mustache, hair, background. Rendered as: Make this look like a watercolour painting. Add watercolor brush strokes to the image.",
+        "image_image": 0.80713,
+        "prompt_score_input": 0.32275,
+        "prompt_score_output": 0.35767,
+        "prompt_delta": 0.03492,
+        "structure_kept": true,
+        "style_moved": true,
+        "numeric_conditions_met": true
+      }
+    },
+    {
+      "id": "sty01",
+      "mode": "without_critique",
+      "kind_expected": "style_change",
+      "kind_classified": "style_change",
+      "request": "Make this look like a watercolour painting.",
+      "image": "photo_portrait.png",
+      "status": "ok",
+      "message": "Done.",
+      "revisions": 0,
+      "generations": 1,
+      "seconds": 12.35,
+      "request_id": "f3d47a9e85d0",
+      "trace_file": "traces/f3d47a9e85d0.json",
+      "crashed": false,
+      "caption": "The image is a black and white photograph of a man with a mustache. He is wearing a suit and tie, and his hair is neatly combed. The background is plain and light-colored.",
+      "objects": [
+        "man",
+        "suit",
+        "tie",
+        "mustache",
+        "hair",
+        "background"
+      ],
+      "text_in_image": "",
+      "generation": {
+        "model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+        "adapter": null,
+        "seed": 266,
+        "steps": 30,
+        "safety_blocked": false
+      },
+      "output_image": "results/images/sty01__without_critique.png",
+      "critique_verdicts": [],
+      "measurement": {
+        "measured": true,
+        "prompt_used": "The image is a black and white photograph of a man with a mustache. He is wearing a suit and tie, and his hair is neatly combed. The background is plain and light-colored. Main elements: man, suit, tie, mustache, hair, background. Rendered as: Make this look like a watercolour painting",
+        "image_image": 0.66162,
+        "prompt_score_input": 0.31616,
+        "prompt_score_output": 0.31299,
+        "prompt_delta": -0.00317,
+        "structure_kept": false,
+        "style_moved": false,
+        "numeric_conditions_met": false
+      }
+    }
+  ]
+}

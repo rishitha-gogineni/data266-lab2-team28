@@ -1,0 +1,34 @@
+{
+  "request_id": "e70aacc2fcec",
+  "request": "Describe this image.",
+  "image_path": "/content/part3/data/images/empty.png",
+  "kind": "caption_question",
+  "route_reason": "asks about the image rather than changing it",
+  "status": "unreadable_image",
+  "message": "empty.png is empty.",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "caption_question: asks about the image rather than changing it",
+      "detail": {
+        "kind": "caption_question"
+      },
+      "error": null
+    },
+    {
+      "agent": "vision",
+      "seconds": 0.0,
+      "summary": "empty.png is empty.",
+      "detail": {},
+      "error": "unreadable_image"
+    }
+  ],
+  "seconds": 0.0
+}

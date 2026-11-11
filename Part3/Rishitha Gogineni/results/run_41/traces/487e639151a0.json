@@ -1,0 +1,25 @@
+{
+  "request_id": "487e639151a0",
+  "request": "Make it better.",
+  "image_path": "/content/part3/data/images/village_rooftop.png",
+  "kind": "unsupported",
+  "route_reason": "",
+  "status": "needs_clarification",
+  "message": "The request does not say what to change. Name the part of the image to change and what it should become.",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "The request does not say what to change. Name the part of the image to change and what it should become.",
+      "detail": {},
+      "error": "needs_clarification"
+    }
+  ],
+  "seconds": 0.0
+}

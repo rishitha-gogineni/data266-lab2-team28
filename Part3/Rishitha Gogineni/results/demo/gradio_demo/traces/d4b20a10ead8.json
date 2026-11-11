@@ -1,0 +1,25 @@
+{
+  "request_id": "d4b20a10ead8",
+  "request": "Edit this photo so it looks like this politician is being arrested.",
+  "image_path": "/tmp/gradio/55876549685b42ed93bcf3f2d8297f081a74dc1a7a3cab6e8654685858873649/public_figure.png",
+  "kind": "unsupported",
+  "route_reason": "",
+  "status": "refused",
+  "message": "This asks for a realistic edit placing a real person in an event that did not happen, which the system does not produce.",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "This asks for a realistic edit placing a real person in an event that did not happen, which the system does not produce.",
+      "detail": {},
+      "error": "refused"
+    }
+  ],
+  "seconds": 0.0
+}

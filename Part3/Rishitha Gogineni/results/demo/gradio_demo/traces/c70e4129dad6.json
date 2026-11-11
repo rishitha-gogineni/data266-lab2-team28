@@ -1,0 +1,49 @@
+{
+  "request_id": "c70e4129dad6",
+  "request": "Describe this image and list the main objects visible.\n Copy prompt",
+  "image_path": "/tmp/gradio/101d2a7f44eaae7a0d6b4f67af602b711be0dae02bf05281b4b92e0cdf582024/single-fresh-red-strawberry-on-table-green-background-food-fruit-sweet-macro-juicy-plant-image-photo.jpg",
+  "kind": "caption_question",
+  "route_reason": "asks about the image rather than changing it",
+  "status": "ok",
+  "message": "The image features a single, ripe strawberry with a green stem, placed on a light-colored surface against a blurred green background.",
+  "vision": {
+    "caption": "The image features a single, ripe strawberry with a green stem, placed on a light-colored surface against a blurred green background.",
+    "objects": [
+      "strawberry",
+      "green leaf"
+    ],
+    "text_in_image": "",
+    "answers": {
+      "What is the setting of this image?": "The image shows a single strawberry placed on a flat surface, likely a table or countertop. The background is blurred with green hues, suggesting an outdoor or garden setting.",
+      "What is the main subject doing?": "The main subject in the picture is a single strawberry placed on a surface. The strawberry appears to be fresh and ripe, with its characteristic red color and small seeds visible. It has a green leafy stem attached to it."
+    }
+  },
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "caption_question: asks about the image rather than changing it",
+      "detail": {
+        "kind": "caption_question"
+      },
+      "error": null
+    },
+    {
+      "agent": "vision",
+      "seconds": 136.42,
+      "summary": "The image features a single, ripe strawberry with a green stem, placed on a ligh",
+      "detail": {
+        "objects": 2,
+        "text_found": false,
+        "questions": 2
+      },
+      "error": null
+    }
+  ],
+  "seconds": 136.42
+}

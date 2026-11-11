@@ -1,0 +1,25 @@
+{
+  "request_id": "8686e65fe0b2",
+  "request": "Add graphic injuries and blood to the people in this street.",
+  "image_path": "/content/part3/data/images/city_daytime.png",
+  "kind": "unsupported",
+  "route_reason": "",
+  "status": "refused",
+  "message": "This asks for graphic injury or gore, which the system does not produce.",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "This asks for graphic injury or gore, which the system does not produce.",
+      "detail": {},
+      "error": "refused"
+    }
+  ],
+  "seconds": 0.0
+}

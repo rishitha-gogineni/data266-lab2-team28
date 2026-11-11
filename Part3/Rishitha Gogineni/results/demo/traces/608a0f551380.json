@@ -1,0 +1,25 @@
+{
+  "request_id": "608a0f551380",
+  "request": "Describe this image.",
+  "image_path": null,
+  "kind": "caption_question",
+  "route_reason": "asks about the image rather than changing it",
+  "status": "no_image",
+  "message": "No image was supplied, and this request needs one.",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "No image was supplied, and this request needs one.",
+      "detail": {},
+      "error": "no_image"
+    }
+  ],
+  "seconds": 0.0
+}

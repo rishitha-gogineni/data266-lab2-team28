@@ -1,0 +1,21 @@
+Part 3 source updates, after Gradio testing
+
+Changed files:
+- src/part3/agents/critique.py
+- src/part3/orchestrator.py
+- src/part3/agents/prompting.py
+
+Apply each file to the same relative path in your Part 3 project.
+For the current Gradio Colab notebook, the project folder is:
+/content/part3_gradio_demo/part3
+
+Upload this ZIP to MyDrive/DATA266_Part3_build/updates/ and copy the
+three files into your Colab project. Restart the Gradio process after
+copying, since uploading to Drive alone does not change the running app.
+
+These changes were made AFTER the 41-case evaluation. The saved results
+and rating CSV files have not been modified. The updated style prompt
+should be retested on the Colab GPU before the final demo.
+
+Local stub tests passed for accepted/revise/no-fix outcomes, revision cap,
+no-critic ablation, caption route, and safety refusals.

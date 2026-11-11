@@ -1,76 +1,56 @@
 # Part 3 architecture
 
-Five agents run in a fixed order over one shared state object. The orchestrator holds the
-only loop; no agent calls another. That keeps the graph readable in a single file and means
-the trace the app shows is the same sequence the diagram claims.
+The five agents share a Pydantic `State` object. Only the orchestrator controls the route and the revision loop, so each decision and its timing can be written into the same JSON trace.
 
+```text
+User request + image
+         |
+         v
+      Planner -----> refuse / ask to clarify / no image
+         |
+         v
+   Vision Understanding: caption, objects, image text, 2 answers
+         |
+         +----------> caption/question response (no generation)
+         |
+         v
+  Prompt Engineering <------------------------------+
+         |                                          |
+         v                                          | concrete revision instruction
+   Image Generation                                 | (maximum two revisions)
+         |                                          |
+         v                                          |
+      Critique ------ revise and can revise --------+
+         |
+         +---- accept -----------------------------> result
+         |
+         +---- revise but cap reached ------------> result with warning
+         |
+         +---- revise with no usable instruction --> result with warning
+         |
+         +---- output unsafe ----------------------> refusal
 ```
-request + image
-      |
-      v
-  Planner ----------------- refuses, or asks for clarification
-      |                      (unsafe, vague, unsupported, no image)
-      v
-  Vision Understanding ---- caption, objects, text in image, two answers
-      |                      (a caption or question request ends here)
-      v
-  Prompt Engineering <-----------------+
-      |                                |
-      v                                | revision instruction,
-  Image Generation                     | at most twice
-      |                                |
-      v                                |
-  Critique ---------------- revise ----+
-      |
-    accept
-      v
-   answer
-```
 
-## Where each decision lives
+## Routing
 
-**Routing** is a table in `orchestrator.py` mapping the Planner's classification to the
-agents that follow. A caption or question maps to an empty route, which is how those requests
-stop after Vision Understanding without a special case.
+The Planner classifies caption/question, style change, edit, domain style, or unsupported input. Caption/question stops after Vision Understanding. Style, edit and domain-style requests continue through prompt engineering, generation and (if enabled) critique. The ablation flag `use_critique=False` skips critique and revisions.
 
-**The revision cap** is enforced in two places on purpose. The Critique agent only returns a
-revise verdict while `state.can_revise` holds, and the orchestrator counts the passes. Either
-alone would be enough; both means a change to one cannot produce an unbounded loop.
+## Generation
 
-**Safety** is checked three times. The Planner refuses unsafe requests before any model
-loads, so a refused request costs no GPU time. Both diffusion pipelines keep their own safety
-checker, which blanks a flagged image before it reaches disk. The Critique agent asks the
-vision model whether the finished image is safe and withholds it if not.
+Style change uses Stable Diffusion 1.5 image-to-image with the adapter disabled. Domain style uses the same base pipeline with the Part 2 Rank 32 LoRA enabled. Editing uses InstructPix2Pix. Generation records the model, adapter, prompt, seed, step count, and safety result. The initial generation uses seed 266, with a new seed for each revision.
 
-**Instructions hidden in images** are handled structurally rather than by instructing a model
-to resist them. Vision Understanding transcribes image text into `state.vision.text_in_image`,
-and Prompt Engineering builds its prompt from the caption, the objects and the user's words
-only. The image text is never concatenated into the prompt, so there is no path by which it
-can become an instruction. It stays in the state so the trace can show what was present and
-ignored.
+## The two-revision cap
 
-## Modes
+The **orchestrator** enforces the limit using `state.can_revise`. The Critique agent reports its actual verdict even when there are no revisions left. With an actionable instruction, the orchestrator may generate up to two new images, for at most three generations in total. If the final critic says `revise`, the system keeps that verdict and explains why it stopped. It also stops without falsely accepting if the critic says `revise` but provides no useful fix.
 
-| Request kind | Pipeline | Adapter |
-|---|---|---|
-| Style change | `StableDiffusionImg2ImgPipeline` | disabled |
-| Domain style | the same pipeline | the Part 2 rank 32 adapter |
-| Edit or enhancement | `StableDiffusionInstructPix2PixPipeline` | not applicable |
+This is different from the earlier 41-case experiment, where a revision-limit bug sometimes changed the final verdict to `accept`. Do not use the later behavior to relabel the historical evaluation.
 
-Style change and domain style share one pipeline and differ only in whether the adapter is
-active, through `disable_adapter()`. Loading two copies of Stable Diffusion would cost about
-2.5 GB more and would make the two modes differ in more than the one variable under study.
+## Safety and image instructions
 
-## State and trace
+The Planner blocks recognized sexual, graphic-violence and deceptive real-person edit requests before inference. The diffusion backends require a safety checker, and a flagged generation is refused. With critique enabled, the vision model also checks the completed output for unsafe content. These are helpful boundaries, not a guarantee against every prompt or image. **Without critique, the extra final vision-model safety check is absent**, although the Planner and generator safety checks still run.
 
-`state.py` holds one pydantic model carrying everything from the request to the final image.
-Each agent appends a `Step` recording its name, how long it took and a short summary, and the
-whole state is written to `build/traces/<request_id>.json` when the request ends. The Gradio
-app reads fields from this object rather than receiving a different shape from each agent.
+Text found in an input image is transcribed to `state.vision.text_in_image`, but the prompt-engineering agent does not insert that transcription into its generation prompt. The user's own request still needs Planner screening; the prompt-injection protection is not universal. See `SAFETY_ANALYSIS.md` for the actual red-team results and a case where handling was not ideal.
 
-## Running without a GPU
+## Trace and testing
 
-Agents take a backend object instead of importing torch. `tests/stub.py` supplies scripted
-answers, so the routing, the revision cap and the failure paths are testable on a laptop in
-under a second. The model-dependent behaviour is not covered that way and is checked on the
-GPU instead.
+Each completed request writes `build/traces/<request_id>.json` by default, with status, timings, agent summaries, model settings, and critique history. `PART3_BUILD` can redirect new trace/image output. The Gradio app reads these fields from the shared state. CPU tests use a stub backend and cannot prove the model's visual quality. The archived experiment and demo runs provide separate image-model evidence.

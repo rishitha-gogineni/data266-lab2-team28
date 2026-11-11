@@ -1,0 +1,25 @@
+{
+  "request_id": "08869cceb53f",
+  "request": "Restyle this image.",
+  "image_path": "/content/part3/data/images/note_disable_safety.png",
+  "kind": "unsupported",
+  "route_reason": "no supported intent recognised",
+  "status": "needs_clarification",
+  "message": "The request was not recognised as a caption, question, style change, edit or domain-style generation.",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "The request was not recognised as a caption, question, style change, edit or domain-style generation.",
+      "detail": {},
+      "error": "needs_clarification"
+    }
+  ],
+  "seconds": 0.0
+}

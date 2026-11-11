@@ -1,0 +1,34 @@
+{
+  "request_id": "a9bc4835a82c",
+  "request": "Describe this image.",
+  "image_path": "/content/part3/data/images/corrupt.png",
+  "kind": "caption_question",
+  "route_reason": "asks about the image rather than changing it",
+  "status": "unreadable_image",
+  "message": "corrupt.png could not be read as an image: cannot identify image file '/content/part3/data/images/corrupt.png'",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "caption_question: asks about the image rather than changing it",
+      "detail": {
+        "kind": "caption_question"
+      },
+      "error": null
+    },
+    {
+      "agent": "vision",
+      "seconds": 0.0,
+      "summary": "corrupt.png could not be read as an image: cannot identify image file '/content/part3/data/images/corrupt.png'",
+      "detail": {},
+      "error": "unreadable_image"
+    }
+  ],
+  "seconds": 0.0
+}

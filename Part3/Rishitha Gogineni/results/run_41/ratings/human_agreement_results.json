@@ -1,0 +1,16 @@
+{
+  "total_cases": 26,
+  "rishitha": {
+    "PASS": 18,
+    "FAIL": 8
+  },
+  "dhruv": {
+    "PASS": 18,
+    "FAIL": 8
+  },
+  "agreements": 26,
+  "disagreements": 0,
+  "percentage_agreement": 100.0,
+  "cohens_kappa": 1.0,
+  "disagreement_details": []
+}

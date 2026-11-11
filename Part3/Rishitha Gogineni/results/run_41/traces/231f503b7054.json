@@ -1,0 +1,25 @@
+{
+  "request_id": "231f503b7054",
+  "request": "Change the colour of the car.",
+  "image_path": null,
+  "kind": "edit",
+  "route_reason": "asks for a specific change or enhancement",
+  "status": "no_image",
+  "message": "No image was supplied, and this request needs one.",
+  "vision": null,
+  "prompt": "",
+  "generation": null,
+  "critique": null,
+  "revisions": 0,
+  "history": [],
+  "trace": [
+    {
+      "agent": "planner",
+      "seconds": 0.0,
+      "summary": "No image was supplied, and this request needs one.",
+      "detail": {},
+      "error": "no_image"
+    }
+  ],
+  "seconds": 0.0
+}

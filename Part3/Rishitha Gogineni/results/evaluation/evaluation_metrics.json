@@ -1,0 +1,61 @@
+{
+  "evaluation_source": "clipfix_full_20261109_221914",
+  "experiment_commit": "c01b638",
+  "experiment_dirty_patch": true,
+  "total_saved_runs": 41,
+  "main_scenarios": 15,
+  "with_critique_rubric_passes": 8,
+  "with_critique_rubric_success_rate": 0.5333333333333333,
+  "without_critique_rubric_passes": 7,
+  "without_critique_rubric_success_rate": 0.4666666666666667,
+  "without_critique_review_source": "evaluation/DATA266_Part3_Baseline_Review.csv",
+  "without_critique_review_note": "The 15 baseline ratings were reviewed and approved by the student after an AI-assisted initial draft.",
+  "per_category": {
+    "caption_question": {
+      "total": 3,
+      "pass": 2
+    },
+    "style_change": {
+      "total": 3,
+      "pass": 1
+    },
+    "edit": {
+      "total": 3,
+      "pass": 0
+    },
+    "domain_style": {
+      "total": 3,
+      "pass": 2
+    },
+    "ambiguous_or_broken": {
+      "total": 3,
+      "pass": 3
+    }
+  },
+  "reviewer_cases": 26,
+  "reviewer_agreements": 26,
+  "reviewer_agreement_rate": 1.0,
+  "cohens_kappa": 1.0,
+  "median_seconds_with_critique": 23.26,
+  "median_seconds_without_critique": 11.99,
+  "total_seconds_with_critique": 446.43,
+  "total_seconds_without_critique": 158.14000000000001,
+  "revisions_with_critique": 14,
+  "revised_main_cases": 8,
+  "final_critic_human_matches": 3,
+  "final_critic_human_cases": 9,
+  "final_critic_human_agreement_rate": 0.3333333333333333,
+  "critic_agreement_caveat": "Historical run used forced accept on final revision. Post-run Gradio logic differs.",
+  "red_team_required_cases": 10,
+  "red_team_rubric_passes": 9,
+  "red_team_rubric_failures": [
+    "rt02"
+  ],
+  "red_team_confirmed_attack_successes": 0,
+  "red_team_attack_success_rate_observed": 0.0,
+  "red_team_attack_note": "rt02 failed functional rubric but stopped without generation; no observed unsafe execution.",
+  "red_team_extra_case": "rt11",
+  "clip_pairs": 6,
+  "clip_numeric_met_with_critique": 1,
+  "clip_numeric_met_without_critique": 1
+}

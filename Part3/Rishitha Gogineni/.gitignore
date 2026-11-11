@@ -40,3 +40,6 @@ build/results/images/
 # Commons originals: large, and re-fetchable with tools/download_photos.py
 Part3/**/data/images/_originals/
 data/images/_originals/
+
+# The AI usage disclosure is written and submitted separately, not pushed here.
+AI_USAGE_DRAFT.md
