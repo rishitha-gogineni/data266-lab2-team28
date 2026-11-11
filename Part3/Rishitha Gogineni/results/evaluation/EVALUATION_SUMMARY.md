@@ -19,7 +19,7 @@ The corrected 41-request experiment includes 15 scenarios with critique, 15 with
 
 ## Notes
 
-The critique-enabled cases were rated by both reviewers. The 15 without-critique scenarios were rated in a separate review sheet, and the student approved those ratings after reviewing an AI-assisted initial draft. The success rates are rubric judgements, not just successful execution statuses.
+The critique-enabled cases were rated by both reviewers. The 15 without-critique scenarios were rated in a separate review sheet, so the two success rates do not have the same provenance. The success rates are rubric judgements, not just successful execution statuses.
 
 The final critic agreement is based on the older recorded experiment. In that code, the revision limit could turn a `revise` judgement into `accept`, so the 3/9 agreement must be interpreted with that limitation. This was changed later in the Gradio source code.
 

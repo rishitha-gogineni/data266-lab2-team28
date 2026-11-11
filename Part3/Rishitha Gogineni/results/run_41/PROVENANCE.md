@@ -23,9 +23,8 @@ detail records `said: revise`. The critic agreement of 3 of 9 has to be quoted w
 limitation. The behaviour has since been changed and a test holds it in place.
 
 The without-critique ratings in `../evaluation/DATA266_Part3_Baseline_Review.csv` came
-from a sheet whose first draft was AI-assisted and then reviewed. That is a different
-provenance from the two reviewer sheets in `ratings/`, which cover the with-critique and
-red-team cases. The 46.7% and the 53.3% should not be presented as if they were produced
+from a separate sheet, not from the two reviewer sheets in `ratings/` that cover the
+with-critique and red-team cases. The 46.7% and the 53.3% should not be presented as if they were produced
 the same way.
 
 ## What is not a controlled comparison

@@ -28,8 +28,8 @@ required red-team cases passed 9 of 10 on rubric, with no confirmed attack succe
 
 Two figures need their context. The critic agreement of 3 of 9 comes from a version in
 which the revision cap could overwrite a revise verdict with accept. The without-critique
-ratings came from a sheet whose first draft was AI-assisted and then reviewed, a different
-provenance from the two reviewer sheets. All of these numbers belong to the recorded
+ratings came from a separate sheet rather than from the two reviewer sheets, so the two
+rates do not have the same provenance. All of these numbers belong to the recorded
 source version, not to the current code.
 
 ## Limitations

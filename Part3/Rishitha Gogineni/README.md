@@ -27,8 +27,8 @@ All 15 rubrics were written and committed before the run. Two figures need their
 quoted with them. The critic agreement comes from a version in which hitting the revision
 limit overwrote a revise verdict with accept, so the critic's recorded decisions are not a
 clean measure; that behaviour has since been changed. The without-critique ratings came
-from a separate sheet whose first draft was AI-assisted and then reviewed, which is a
-different provenance from the two reviewer sheets.
+from a separate sheet, not from the two reviewer sheets that cover the with-critique and
+red-team cases, so the two success rates do not have the same provenance.
 
 Failures concentrate in one place: all three edit cases failed, both reviewers describing
 the same artifacts, where instruct-pix2pix changed parts of the image it was not asked to

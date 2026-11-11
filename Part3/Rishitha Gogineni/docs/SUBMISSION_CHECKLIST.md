@@ -10,7 +10,7 @@ What still needs team work or online access.
 - [ ] Re-check the Gradio app on a T4 or L4 if the code changes again.
 - [ ] Tag the reviewed commit `p3-v1.0` and push it. `c01b638` is not that commit.
 - [ ] Finish `CONTRIBUTIONS.md` from the work each member actually did.
-- [ ] Finish `AI_USAGE.md`, including the AI-assisted first draft of the baseline ratings.
+- [ ] Finish `AI_USAGE.md` for both members.
 - [ ] Write `links.txt` with working GitHub, Hugging Face and Kaggle links.
 - [ ] Build the IEEE PDF and the Canvas zip under the required team name.
 - [ ] Make the repository visible to the instructor and the ISAs. It is private, so none

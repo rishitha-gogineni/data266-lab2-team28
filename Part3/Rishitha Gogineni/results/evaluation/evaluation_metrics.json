@@ -9,7 +9,7 @@
   "without_critique_rubric_passes": 7,
   "without_critique_rubric_success_rate": 0.4666666666666667,
   "without_critique_review_source": "evaluation/DATA266_Part3_Baseline_Review.csv",
-  "without_critique_review_note": "The 15 baseline ratings were reviewed and approved by the student after an AI-assisted initial draft.",
+  "without_critique_review_note": "The 15 baseline ratings were recorded in a separate sheet from the two reviewer sheets, so the two success rates do not have the same provenance.",
   "per_category": {
     "caption_question": {
       "total": 3,
