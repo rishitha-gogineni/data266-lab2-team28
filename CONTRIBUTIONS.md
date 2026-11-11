@@ -84,7 +84,52 @@ comparison.
 
 ## Part 3: multi-agent system
 
-TODO: complete once Part 3 is under way.
+### Rishitha Gogineni
+
+- Built the system under `Part3/Rishitha Gogineni/`: the five agents, the pydantic shared state
+  and JSON trace, the orchestrator holding the single revision loop, and the model backends.
+- Checked model compatibility on Colab before writing the pipeline, confirming that Qwen2.5-VL-3B,
+  Stable Diffusion 1.5 with the Part 2 rank 32 adapter, instruct-pix2pix and CLIP all load inside
+  12.40 GiB of the 22.03 GiB available, and that 256 LoRA tensors attach.
+- Ran the single-image smoke test through generate, critique, edit and score, which produced the
+  finding the evaluation was then designed around: the critic's edit lowered prompt alignment from
+  0.36364 to 0.34848 while leaving structure intact at 0.8741, so a revision can make a result
+  worse.
+- Wrote the 15 scenarios and the 11 red-team cases with their pass rubrics, and committed them
+  with the test images before any case was run, so the Git timestamp shows the rubrics were not
+  fitted to the results.
+- Recorded four predictions before the run with the observation that would falsify each one. P4
+  held and P1 was falsified by its own stated criterion, and both are reported as found.
+- Sourced the test images, checking each licence through the Commons API rather than assuming it,
+  and recorded every source and hash.
+- Ran the 41-request experiment on Colab: 15 scenarios with the critic, the same 15 without, and
+  the 11 red-team cases.
+- Diagnosed the CLIP incompatibility that the run hit, where the pinned transformers returns
+  wrapped feature objects, and patched the backend so the scores were correct.
+- Rated all 26 judged cases against the frozen rubrics.
+- Found and fixed the revision-cap behaviour, where reaching the limit overwrote the critic's
+  revise verdict with accept, which is why the recorded critic agreement is reported with a
+  caveat.
+- Built the Gradio demo app and tested it on a T4, loading one model at a time to stay inside its
+  memory.
+- Wrote the system card, the red-team safety analysis and the architecture documentation, and made
+  every Part 3 commit and the `p3-v1.0` tag.
+
+### Dhruv Patel
+
+TODO: complete. Suggested areas to describe, so the split is visible rather than implied: running
+the pipeline end to end on his own copy under `Part3/Dhruv Patel/`, the agents or routes he
+implemented there, his independent rating of the 26 cases, and his review of the orchestration and
+the safety boundaries.
+
+### Joint
+
+- Both members judged all 26 rated cases independently against the rubrics committed before the
+  run, and agreed on every case. The rubrics were written to be decidable, with closed object
+  lists for the caption cases and numeric thresholds for the style cases, which is why agreement
+  is high.
+- TODO: how the two of you resolved the cases where you disagreed, or a statement that there were
+  none and why.
 
 ## Meeting recordings
 
