@@ -44,6 +44,15 @@ def engineer(state: State, backend=None) -> State:
 
     state.prompt = " ".join(prompt.split())[:600]
     ignored = bool(state.vision and state.vision.text_in_image)
+
+    # The whole prompt goes in the detail, not just the 80 characters the summary shows.
+    # On a revision this agent runs again and overwrites state.prompt, so without the full
+    # text here the earlier prompts are gone and the trace cannot show what each pass
+    # actually asked for. The lab asks the trace to record each agent's input and output,
+    # and for this agent the prompt is the output.
     state.record("prompting", started, state.prompt[:80],
-                 revision=state.revisions, image_text_ignored=ignored)
+                 revision=state.revisions, image_text_ignored=ignored,
+                 prompt=state.prompt,
+                 revision_instruction=(state.critique.revision_instruction
+                                       if state.critique else ""))
     return state
