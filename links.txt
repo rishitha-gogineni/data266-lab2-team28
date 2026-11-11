@@ -19,10 +19,16 @@ Hugging Face, Part 2 image dataset
   120 generations, 40 per model, with prompt, seed and model in the metadata
     https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
 
+Kaggle, competition
+  https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
+
 Kaggle, final notebook
-  TODO: paste the notebook URL here, from the notebook's Share panel. It must be the
-  version run at tag p1-v1.0 with the competition data attached, and the submission it
-  produced must be selected as the final submission on the leaderboard.
+  https://www.kaggle.com/code/rishithagogineni/p1-rag-final
+  Runs with the competition data attached and writes submission.csv from QUESTIONS_PATH,
+  so the hidden question set can be swapped in without a code change. Its first cell
+  reports commit beda27d, which is the commit the code was taken from; the p1-v1.0 tag was
+  moved later to include the evaluation evidence and no Part 1 behaviour changed between
+  the two.
 
 Part 3 Hugging Face Space (optional bonus, not deployed)
   not submitted
