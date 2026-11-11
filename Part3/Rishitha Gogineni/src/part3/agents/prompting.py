@@ -33,7 +33,8 @@ def engineer(state: State, backend=None) -> State:
     if state.kind is Kind.DOMAIN_STYLE:
         prompt = f"{subject} {request}, {DOMAIN_HINT}"
     elif state.kind is Kind.STYLE_CHANGE:
-        prompt = f"{subject} Rendered as: {request}"
+        prompt = (f"{request}. Keep the main subject and composition recognizable: "
+                  f"{subject}. Make the requested style clearly visible.")
     else:
         # Edits go to instruct-pix2pix, which wants the instruction itself, not a description.
         prompt = request

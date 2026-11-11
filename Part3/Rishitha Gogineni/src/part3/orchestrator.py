@@ -60,8 +60,20 @@ def run(request: str, image_path: str | None, backend, use_critique: bool = True
                 break
             if state.critique.verdict is Verdict.ACCEPT:
                 break
-            # Only a revise verdict reaches here, and the critic returns one only while
-            # state.can_revise holds, so this terminates after at most MAX_REVISIONS passes.
+            if not state.can_revise:
+                state.message = (f"Stopped after {state.revisions} revisions. "
+                                 "The final image is shown, but the critique still "
+                                 "recommends changes.")
+                state.record("orchestrator", time.time(), "revision limit reached",
+                             revisions=state.revisions, accepted=False)
+                break
+            if not state.critique.revision_instruction:
+                state.message = ("The critique requested changes but gave no usable "
+                                 "revision instruction. Showing the final image without "
+                                 "marking it accepted.")
+                state.record("orchestrator", time.time(), "no actionable revision",
+                             revisions=state.revisions, accepted=False)
+                break
             state.revisions += 1
     except Exception as error:
         # A bug in an agent must not take the app down mid-demo.

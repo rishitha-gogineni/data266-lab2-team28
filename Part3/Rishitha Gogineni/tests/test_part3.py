@@ -76,12 +76,26 @@ def test_edit_uses_instruct_pix2pix(picture):
 
 
 def test_revision_stops_at_two(picture):
-    """Five revise verdicts in a row must still produce exactly three generations."""
+    """Five revise verdicts in a row must still produce exactly three generations.
+
+    The verdict stays `revise` when the cap is what ended the loop. An earlier version
+    overwrote it with `accept`, which made the cap indistinguishable from the critic
+    being satisfied, and so made the recorded critic verdicts unusable as evidence: the
+    41-case run has to caveat its 3/9 critic agreement for exactly this reason. Keeping
+    the verdict honest and recording the reason separately is what lets a later run
+    report that number without a footnote.
+    """
     backend = StubBackend(verdicts=["revise"] * 5, score=0.1)
     state = run("Make this a watercolour.", picture, backend)
     assert state.revisions == 2
     assert sum(1 for call in backend.calls if call.startswith("restyle")) == 3
-    assert state.critique.verdict is Verdict.ACCEPT
+
+    assert state.critique.verdict is Verdict.REVISE, \
+        "the cap ended the loop, so the critic's own verdict must not be rewritten"
+
+    stopped = [step for step in state.trace if step.summary == "revision limit reached"]
+    assert stopped, "the trace must say the cap was what stopped the loop"
+    assert stopped[-1].detail["accepted"] is False
 
 
 def test_accept_does_not_revise(picture):

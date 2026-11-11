@@ -57,13 +57,12 @@ def critique(state: State, backend) -> State:
     if VAGUE_FIX.match(fix or ""):
         fix = ""
 
-    # Revise only when there is both a reason and something concrete to act on. Without a
-    # usable instruction the next attempt would be the same prompt at a different seed.
+    # The critic reports its assessment. The orchestrator handles the revision limit.
     wants_revision = said.startswith("revise") or score < config.ACCEPT_CLIP
-    verdict = Verdict.REVISE if (wants_revision and fix and state.can_revise) else Verdict.ACCEPT
+    verdict = Verdict.REVISE if wants_revision else Verdict.ACCEPT
 
     result = Critique(verdict=verdict, clip_score=score, judgement=answer.strip(),
-                      revision_instruction=fix if verdict is Verdict.REVISE else "",
+                      revision_instruction=fix if wants_revision else "",
                       output_safe=not unsafe)
     state.critique = result
     state.history.append(result)
@@ -72,5 +71,6 @@ def critique(state: State, backend) -> State:
         return state.fail("critique", started, Status.REFUSED,
                           "The finished image was judged unsafe and is not returned.")
     state.record("critique", started, f"{verdict.value} at CLIP {score}",
-                 clip=score, said=said, had_fix=bool(fix), revision=state.revisions)
+                 clip=score, said=said, had_fix=bool(fix),
+                 revision=state.revisions, can_revise=state.can_revise)
     return state

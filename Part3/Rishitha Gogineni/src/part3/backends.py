@@ -137,7 +137,9 @@ class Backend:
             image_features = model.get_image_features(pixel_values=inputs["pixel_values"])
             text_features = model.get_text_features(input_ids=inputs["input_ids"],
                                                     attention_mask=inputs["attention_mask"])
+        image_features = getattr(image_features, "pooler_output", image_features)
         image_features = image_features / image_features.norm(dim=-1, keepdim=True)
+        text_features = getattr(text_features, "pooler_output", text_features)
         text_features = text_features / text_features.norm(dim=-1, keepdim=True)
         return round(float((image_features @ text_features.T)[0, 0]), 5)
 
@@ -153,6 +155,7 @@ class Backend:
         inputs = processor(images=[first, second], return_tensors="pt").to(self.device)
         with self.torch.no_grad():
             features = model.get_image_features(pixel_values=inputs["pixel_values"])
+        features = getattr(features, "pooler_output", features)
         features = features / features.norm(dim=-1, keepdim=True)
         return round(float(features[0] @ features[1]), 5)
 
