@@ -14,7 +14,11 @@ what and lists the meeting recordings. `AI_USAGE.md` declares the AI coding assi
 
 ## Part 1 results
 
-Public leaderboard 0.879, third place. Measured on the 25-case golden set, held out from tuning:
+Public leaderboard score 0.879, the selected final submission, standing seventh of the
+class on 11 November. That board is computed on about 48% of the test data and moves as
+other teams submit, so it is not the final standing; Tasks 1.3 and 1.5 are marked from a
+hidden set run after the deadline. Measured on the 25-case golden set, held out from
+tuning:
 
 | System | Correct out of 25 | Recall at 5 | Citation accuracy | Groundedness |
 |---|---|---|---|---|

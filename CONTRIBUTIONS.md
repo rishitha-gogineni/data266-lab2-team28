@@ -20,8 +20,11 @@ each can explain code written by the other.
   values, informative answers for missing values, scoping conflict wording to the years a question
   names, keeping figure labels out of answers that named none, definition-aware retrieval, and the
   figure label and caption added to bare answers.
-- Selected the final Kaggle submission, which scored 0.879 and placed third on the public
-  leaderboard.
+- Selected the final Kaggle submission, `submission (11).csv`, which scored 0.879 against a
+  previous best of 0.858. It is ticked as the final submission on the competition page. The
+  team stood seventh on the public leaderboard on 11 November, having been third when the
+  run was made; that board uses about 48% of the test data and changes as other teams
+  submit.
 - Verified the chart answers against the figure crops, confirming that Figures A-4, A-5, A-6, A-7,
   B-4 and B-5 (corrected) are read correctly despite errors in the machine-read transcriptions.
 - Ran the golden-set evaluation on Kaggle, rated all 75 answers for groundedness, decided the
