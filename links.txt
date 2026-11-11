@@ -1,0 +1,28 @@
+DATA 266 Lab 2 - Pair_Programming_Team_28
+Rishitha Gogineni, Dhruv Patel
+
+GitHub repository (private, Read access granted to the instructor and ISAs)
+  https://github.com/rishitha-gogineni/data266-lab2-team28
+
+Tags and the commit each one points to
+  p1-v1.0   470b974
+  p2-v1.0   8feddec
+  p3-v1.0   5cb20f7
+
+Hugging Face, Part 2 models
+  Run 1 adapter, LoRA rank 4
+    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
+  Run 2 adapter, LoRA rank 32, selected as final
+    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
+
+Hugging Face, Part 2 image dataset
+  120 generations, 40 per model, with prompt, seed and model in the metadata
+    https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
+
+Kaggle, final notebook
+  TODO: paste the notebook URL here, from the notebook's Share panel. It must be the
+  version run at tag p1-v1.0 with the competition data attached, and the submission it
+  produced must be selected as the final submission on the leaderboard.
+
+Part 3 Hugging Face Space (optional bonus, not deployed)
+  not submitted

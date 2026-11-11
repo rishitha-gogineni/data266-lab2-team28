@@ -1,4 +1,4 @@
-model,kid,clip_score,diversity_lpips,gpu_hours,peak_gpu_gb
-base,0.11804,0.3218,0.6993,,
-run1,0.02722,0.2999,0.6941,2.369,4.38
-run2,0.01256,0.3041,0.682,2.301,4.47
+model,kid,clip_score,diversity_lpips,human_domain_style_win_rate,human_prompt_match_win_rate,gpu_hours,peak_gpu_gb
+base,0.11804,0.3218,0.6993,,,,
+run1,0.02722,0.2999,0.6941,,,2.369,4.38
+run2,0.01256,0.3041,0.682,0.72,0.3467,2.301,4.47
