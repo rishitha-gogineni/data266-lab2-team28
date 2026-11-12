@@ -115,7 +115,7 @@ groundedness, and costs no measurable time; it is slightly behind on citation ac
 |---|---|---|
 | Run 8 | 0.850 | Before the answer completeness work |
 | Run 10 | 0.858 | Answer completeness from the checked table values |
-| Run 11 | pending | Final run, from the notebook committed here |
+| Run 11 | 0.879 | Final run, from the notebook committed here, selected as the final submission |
 
 The index holds 137 text chunks and 36 figure and table crops, 173 records in total. Measured on a
 Kaggle T4 for the final run, from the saved notebook outputs:
