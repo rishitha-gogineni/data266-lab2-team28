@@ -1,0 +1,188 @@
+"""Local open-weight models, loaded lazily and shared within one process.
+
+Settings (environment variables):
+  P1_DEVICE      cuda | cpu (default: cuda if available)
+  P1_DTYPE       auto | bfloat16 | float16 | float32 (auto: bf16 when the GPU supports it, else fp16)
+  P1_VLM_QUANT   none | 8bit | 4bit (bitsandbytes; default none)
+  P1_VLM_MAX_SIDE  longest image side in pixels sent to the VLM (default 1280)
+No model here calls a hosted API.
+"""
+from __future__ import annotations
+
+import os
+import threading
+from typing import Optional
+
+from .contracts import EMBED_MODEL, RERANK_MODEL, VLM_MODEL, SEED
+from .guard import block_hosted_apis
+
+block_hosted_apis()
+_lock = threading.Lock()
+_cache: dict = {}
+
+
+def device() -> str:
+    import torch
+
+    d = os.environ.get("P1_DEVICE")
+    if d:
+        return d
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def dtype():
+    import torch
+
+    name = os.environ.get("P1_DTYPE", "auto")
+    if name == "auto":
+        if device() == "cuda":
+            return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        return torch.float32
+    return getattr(torch, name)
+
+
+def seed_everything(seed: int = SEED) -> None:
+    import random
+
+    import numpy as np
+    import torch
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+# ----------------------------------------------------------------------------- embeddings
+EMBED_QUERY_INSTRUCTION = ("Instruct: Given a question about three economics documents, retrieve the text "
+                           "passage, table or figure that answers it\nQuery: ")
+
+
+def llama_embedding():
+    """LlamaIndex embedding wrapper around Qwen3-Embedding (sentence-transformers backend)."""
+    with _lock:
+        if "embed" not in _cache:
+            from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+
+            _cache["embed"] = HuggingFaceEmbedding(
+                model_name=EMBED_MODEL, device=device(), query_instruction=EMBED_QUERY_INSTRUCTION,
+                text_instruction="", normalize=True, embed_batch_size=16,
+                model_kwargs={"torch_dtype": dtype()} if device() == "cuda" else {},
+            )
+        return _cache["embed"]
+
+
+# ----------------------------------------------------------------------------- reranker
+class QwenReranker:
+    """Qwen3-Reranker: relevance = P("yes") for (instruction, query, document)."""
+
+    INSTRUCTION = ("Given a question about economics documents, judge whether the document (a text passage, "
+                   "a table, or a figure with its description) contains the information needed to answer it")
+
+    def __init__(self, model_name: str = RERANK_MODEL):
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.tok = AutoTokenizer.from_pretrained(model_name, padding_side="left")
+        self.model = AutoModelForCausalLM.from_pretrained(model_name, dtype=dtype()).to(device()).eval()
+        self.yes = self.tok.convert_tokens_to_ids("yes")
+        self.no = self.tok.convert_tokens_to_ids("no")
+        self.prefix = ("<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and "
+                       "the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n"
+                       "<|im_start|>user\n")
+        self.suffix = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+        self.torch = torch
+
+    @staticmethod
+    def max_doc_chars() -> int:
+        return 2500
+
+    def score(self, query: str, docs: list[str], batch: int = 8) -> list[float]:
+        out = []
+        for i in range(0, len(docs), batch):
+            texts = [f"{self.prefix}<Instruct>: {self.INSTRUCTION}\n<Query>: {query}\n<Document>: "
+                     f"{d[:self.max_doc_chars()]}{self.suffix}" for d in docs[i:i + batch]]
+            enc = self.tok(texts, padding=True, truncation=True, max_length=1536, return_tensors="pt").to(device())
+            with self.torch.no_grad():
+                logits = self.model(**enc).logits[:, -1, :]
+            pair = self.torch.stack([logits[:, self.no], logits[:, self.yes]], dim=1).float()
+            out += self.torch.softmax(pair, dim=1)[:, 1].tolist()
+        return out
+
+
+def reranker() -> QwenReranker:
+    with _lock:
+        if "rerank" not in _cache:
+            _cache["rerank"] = QwenReranker()
+        return _cache["rerank"]
+
+
+# ----------------------------------------------------------------------------- vision-language model
+class QwenVL:
+    """Qwen3-VL Instruct for figure reading and answer writing (greedy decoding)."""
+
+    def __init__(self, model_name: str = VLM_MODEL):
+        import torch
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+
+        quant = os.environ.get("P1_VLM_QUANT", "none")
+        kw = {"dtype": dtype()}
+        if quant in ("4bit", "8bit"):
+            from transformers import BitsAndBytesConfig
+
+            kw["quantization_config"] = (BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=dtype(),
+                                                            bnb_4bit_quant_type="nf4")
+                                         if quant == "4bit" else BitsAndBytesConfig(load_in_8bit=True))
+            kw["device_map"] = {"": 0}
+        self.model = AutoModelForImageTextToText.from_pretrained(model_name, **kw)
+        if quant not in ("4bit", "8bit"):
+            self.model = self.model.to(device())
+        self.model.eval()
+        self.processor = AutoProcessor.from_pretrained(model_name)
+        self.max_side = int(os.environ.get("P1_VLM_MAX_SIDE", "1280"))
+        self.torch = torch
+
+    def _image(self, path):
+        from PIL import Image
+
+        im = Image.open(path).convert("RGB")
+        w, h = im.size
+        s = self.max_side / max(w, h)
+        if s < 1:
+            im = im.resize((max(28, int(w * s)), max(28, int(h * s))))
+        return im
+
+    def generate(self, prompt: str, images: Optional[list] = None, system: Optional[str] = None,
+                 max_new_tokens: int = 400) -> str:
+        content = []
+        for p in images or []:
+            content.append({"type": "image", "image": self._image(p)})
+        content.append({"type": "text", "text": prompt})
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": [{"type": "text", "text": system}]})
+        messages.append({"role": "user", "content": content})
+        inputs = self.processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                                                    return_dict=True, return_tensors="pt").to(self.model.device)
+        with self.torch.no_grad():
+            out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                                      repetition_penalty=1.05)
+        new = out[:, inputs["input_ids"].shape[1]:]
+        return self.processor.batch_decode(new, skip_special_tokens=True)[0].strip()
+
+
+def vlm() -> QwenVL:
+    with _lock:
+        if "vlm" not in _cache:
+            _cache["vlm"] = QwenVL()
+        return _cache["vlm"]
+
+
+def peak_gpu_gb() -> float:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            return round(torch.cuda.max_memory_allocated() / 2**30, 2)
+    except Exception:
+        pass
+    return 0.0

@@ -1,0 +1,24 @@
+# Part 1 (Dhruv Patel), Track A. Python 3.11. Pinned from the working environment
+# (RTX 5080 laptop, Windows 11, 2026-11-14).
+# PyTorch for CUDA 12.8 (needed for RTX 50-series):
+#   pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
+# On Kaggle keep the preinstalled torch build; the code does not depend on a specific CUDA version.
+torch==2.9.1
+torchvision==0.24.1
+transformers==5.23.0
+accelerate==1.15.0
+sentence-transformers==6.3.0
+bitsandbytes==0.50.2
+llama-index-core==0.14.26
+llama-index-retrievers-bm25==0.9.0
+llama-index-vector-stores-chroma==0.7.0
+llama-index-embeddings-huggingface==0.9.0
+chromadb==1.5.9
+langgraph==1.2.22
+pymupdf==2.1
+pdfplumber==0.11.10
+pandas==3.1.1
+numpy==2.4.6
+pillow==13.0.0
+qwen-vl-utils==0.0.14
+pytest==9.2.0
