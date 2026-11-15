@@ -19,7 +19,7 @@ MEASURE_WORDS = {
     "output growth": ("output growth", "gdp growth", "growth rate of output", "growth of output", "growth", "grew",
                       "grow", "gdp", "contract", "recession", "expand"),
     "unemployment": ("unemployment rate", "rate of unemployment", "unemployment", "jobless"),
-    "inflation": ("inflation", "price level", "deflator"),
+    "inflation": ("inflation", "price level", "deflator", "consumer price", "cpi"),
     "revenues": ("revenue",),
     "spending": ("spending", "expenditure", "outlays"),
     "budget balance": ("budget balance", "deficit", "surplus", "budget"),
@@ -35,6 +35,8 @@ def question_keys(text: str) -> tuple[set, set, set]:
         ents.add("United States")
     if re.search(r"\beuro ?(area|zone)\b|eurozone", low):
         ents.add("Euro area")
+    if "chinese" in low:
+        ents.add("China")
     if "world" in low or "global" in low:
         ents.add("World")
     if "advanced" in low:

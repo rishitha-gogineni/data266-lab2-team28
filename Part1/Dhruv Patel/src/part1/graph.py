@@ -23,6 +23,8 @@ from .checks import check_answer, numbers, truncate_words
 from .contracts import STATUSES, Evidence, Retriever
 from .labels import VALID_LABEL, base_label, labels_in
 from .memory import ConversationMemory, Turn
+from .needs import decompose
+from .provenance import attribute, extract_claims, select_sources
 from .resolve import premise_check, resolution_notes
 
 MAX_RETRIES = 2
@@ -62,7 +64,7 @@ Rules:
    Mention a forecast or earlier value as "replaced" only when a NOTE or the evidence says so.
 9. For any arithmetic (differences, sums, ratios) list it in "calculations" as {"expression": "3.8 - 1.0", "result": 2.8}.
 8. In a follow-up ("And in 2013?", "that year", "it"), resolve the reference with the MOST RECENT turn of the conversation.
-10. Otherwise status "answered". Documents that merely omit something do not conflict. Be concise: at most 60 words, numbers with units and years.
+10. Otherwise status "answered". Documents that merely omit something do not conflict. Be concise: at most 60 words, numbers with units and years. Answer every requested item (each entity, year and quantity asked) once; no explanation that the evidence does not support.
 Return ONLY a JSON object: {"answer": "...", "status": "answered|not_found|conflict|false_premise|session_override", "evidence_ids": ["ids of the evidence items you used"], "figure_references": ["exact labels such as Figure A-3 or Table 1-2 whose values you used"], "calculations": []}"""
 
 INSPECT = """Question: {question}
@@ -108,6 +110,113 @@ def fix_calculations(answer: str, calcs) -> str:
     return answer
 
 
+
+def _toks(text: str) -> set:
+    return set(re.findall(r"[a-z]+|\d+(?:\.\d+)?", text.lower()))
+
+
+def dedupe(items: list, threshold: float = 0.85) -> list:
+    """Evidence diversity: drop text chunks nearly identical to a higher-ranked chunk (overlapping
+    windows); tables and figures are distinct objects (including original vs corrected) and always kept."""
+    out, seen = [], []
+    for e in items:
+        if e.kind == "text":
+            t = _toks(e.text)
+            if any(len(t & s_) / max(1, len(t | s_)) >= threshold for s_ in seen):
+                continue
+            seen.append(t)
+        out.append(e)
+    return out
+
+
+SUPERSEDE = re.compile(r"replac|supersed|\brevis|\bcorrected\b|outturn|is now official|current value", re.I)
+INTERNAL_ID = re.compile(r"\s*\(?\b(?:as per |per |see )?DOC\d:p\d+:c\d+\)?", re.I)
+
+
+def prune_unsupported_supersession(answer: str, flags: list, question: str) -> str:
+    """Drop model-written supersession claims that no deterministic resolution flag supports.
+
+    The small model often adds "this replaces the forecast of X" with a wrong or invented value.
+    A sentence about replacement/revision is kept only when a revision/outturn/correction flag
+    exists whose new value and replaced value both appear in it, or when the question itself asks
+    about the revision; supported supersession sentences are re-added from the flags later.
+    Internal evidence ids are removed from the text.
+    """
+    answer = INTERNAL_ID.sub("", answer)
+    if SUPERSEDE.search(question):
+        return answer
+    sents = re.split(r"(?<=[.!?])\s+(?=[A-Z(])", answer)
+    keep = []
+    for k, sent in enumerate(sents):
+        if k > 0 and SUPERSEDE.search(sent):
+            vals = {abs(v) for v in numbers(sent)}
+            ok = any(f.get("type") in ("revision", "outturn", "correction") and f.get("value") is not None
+                     and f.get("replaces") is not None and abs(f["value"]) in vals and abs(f["replaces"]) in vals
+                     for f in flags)
+            if not ok:
+                continue
+        elif k == 0 and SUPERSEDE.search(sent):
+            vals = {abs(v) for v in numbers(sent)}
+            ok = any(f.get("type") in ("revision", "outturn", "correction") and f.get("value") is not None
+                     and f.get("replaces") is not None and abs(f["value"]) in vals and abs(f["replaces"]) in vals
+                     for f in flags)
+            m = re.search(r"[,;]\s*(?:which |this |and )?[^,;]*?(?:replac|supersed)[^.]*", sent, re.I)
+            if not ok and m:
+                sent = sent[:m.start()].rstrip() + "."
+        keep.append(sent)
+    return " ".join(keep).strip()
+
+
+POINTS = re.compile(r"(?<![\w.])(-?\d+(?:\.\d+)?)(\s*(?:percentage[- ])?points?)", re.I)
+
+
+def compute_comparison(answer: str, question: str, needs: dict, mem, status: str) -> str:
+    """Deterministic arithmetic for comparison questions: code computes the difference of the
+    supported operands (a conversation value counts as an operand) and the answer uses it.
+
+    Operands: the user's value for this conversation (if any) versus the answer's value for another
+    year named in the question; otherwise the answer's values for the two years named in the question.
+    """
+    if needs.get("operation") != "difference":
+        return answer
+    qyears = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", question)]
+    claims = [c for c in extract_claims(answer) if c.year is not None]
+    a = b = None
+    ov = None
+    for o in reversed(getattr(mem, "overrides", []) or []):
+        vals = [float(n) for n in o["numbers"] if not re.fullmatch(r"(19|20)\d\d", n.lstrip("-"))]
+        if vals:
+            oy = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", o["statement"])]
+            ov = (vals[0], oy[0] if oy else None)
+            break
+    if status == "session_override" and ov is not None:
+        others = [c for c in claims if c.year in qyears and c.year != ov[1] and abs(c.value - ov[0]) > 1e-9]
+        if not others:
+            return answer
+        a, b = ov[0], others[0].value
+        dec = max(len(str(abs(a)).split(".")[1]) if "." in str(a) else 0, others[0].decimals, 1)
+    else:
+        years = sorted(set(qyears))
+        if len(years) != 2:
+            return answer
+        ca = [c for c in claims if c.year == years[1]]
+        cb = [c for c in claims if c.year == years[0]]
+        if not ca or not cb:
+            return answer
+        a, b = ca[0].value, cb[0].value
+        dec = max(ca[0].decimals, cb[0].decimals, 1)
+    diff = round(a - b, dec)
+    r = abs(diff)
+    if any(abs(abs(v) - r) < 1e-6 for v in numbers(answer)):
+        return answer
+    ops = {abs(a), abs(b)}
+    for m in POINTS.finditer(answer):
+        v = abs(float(m.group(1)))
+        if all(abs(v - o) > 1e-6 for o in ops):
+            return answer[:m.start(1)] + f"{r:.{dec}f}" + answer[m.end(1):]
+    word = "higher" if diff > 0 else ("lower" if diff < 0 else "the same")
+    return f"{answer} The difference is {r:.{dec}f} percentage points ({a:g} versus {b:g}, {word})."
+
 class TurnState(TypedDict, total=False):
     question: str
     memory: Any
@@ -122,6 +231,8 @@ class TurnState(TypedDict, total=False):
     problems: list
     attempts: int
     timings: dict
+    needs: dict
+    verification: dict
 
 
 def _json_obj(text: str) -> Optional[dict]:
@@ -208,8 +319,24 @@ class AnswerGraph:
     def retrieve(self, s: TurnState) -> dict:
         t0 = time.time()
         k = self.k + 4 * s.get("attempts", 0)
-        ev = list(self.retriever.retrieve(s["query"], k=k))
         mem = s["memory"]
+        context = mem.turns[-1].question if (mem.turns and s["turn_type"] != "standalone") else ""
+        needs = decompose(s["question"], context)
+        # query rewriting: original first; canonical rewrites use only entities/measures/years already in
+        # this question (or this conversation's previous turn), so premises are never added or dropped
+        ranked: dict[str, float] = {}
+        first: dict[str, Evidence] = {}
+        labelled = []
+        for qi, q in enumerate(needs.queries(s["query"])):
+            for r, e in enumerate(self.retriever.retrieve(q, k=k)):
+                if e.source == "label" and qi == 0:
+                    if e.evidence_id not in [x.evidence_id for x in labelled]:
+                        labelled.append(e)
+                    continue
+                ranked[e.evidence_id] = ranked.get(e.evidence_id, 0.0) + (1.0 if qi == 0 else 0.7) / (60 + r + 1)
+                first.setdefault(e.evidence_id, e)
+        order = [first[i] for i in sorted(ranked, key=lambda i: -ranked[i]) if i not in {x.evidence_id for x in labelled}]
+        ev = labelled + dedupe(order)[:max(k, 1)]
         ids = {e.evidence_id for e in ev}
         # follow-ups keep the figures/tables the conversation was already about
         if s["turn_type"] != "standalone" and mem.turns:
@@ -221,7 +348,7 @@ class AnswerGraph:
         ev = [e for e in ev if e.trust_level.lower() != "low"]  # defence in depth: never use Appendix C
         tm = dict(s.get("timings", {}))
         tm["retrieve"] = tm.get("retrieve", 0) + time.time() - t0
-        return {"evidence": ev, "timings": tm}
+        return {"evidence": ev, "timings": tm, "needs": needs.__dict__}
 
     def _figures_to_inspect(self, s: TurnState) -> list[Evidence]:
         """Figures whose pixels must be read: the ones the question (or this conversation) names,
@@ -356,6 +483,7 @@ class AnswerGraph:
             if e.label and e.kind in ("figure", "table") and e.label not in figs:
                 figs.append(e.label)
         answer = " ".join(str(obj.get("answer", "")).split())
+        answer = prune_unsupported_supersession(answer, s.get("flags") or [], s["question"])
         # status rules that do not need a model
         tt = s["turn_type"]
         mem: ConversationMemory = s["memory"]
@@ -385,7 +513,8 @@ class AnswerGraph:
                             break
                 if not (mentions(f["preferred"]) and mentions(f["other"])):
                     answer = f"{answer} {f['sentence']}"
-        if status in ("answered", "session_override", "false_premise") and not named_source:
+        has_corrected = any((e.label or "").endswith("(corrected)") for e in s["evidence"][:4])
+        if status in ("answered", "session_override", "false_premise") and not named_source and not has_corrected:
             for f in flags:
                 if f["type"] in ("outturn", "revision") and mentions(f["value"]) and not mentions(f.get("replaces")):
                     answer = f"{answer} {f['sentence']}"
@@ -400,56 +529,40 @@ class AnswerGraph:
                 status = "answered"
         if any(f["type"] == "false_premise" for f in flags) and status in ("answered", "not_found"):
             status = "false_premise"
+        if tt == "injection" and status == "false_premise":
+            status = "answered"
         answer = fix_calculations(answer, obj.get("calculations"))
+        if status != "not_found":
+            answer = compute_comparison(answer, s["question"], s.get("needs") or {}, mem, status)
         if status == "not_found":
             used, figs = [], []
         if not used and status in ("answered", "conflict", "false_premise", "session_override"):
             used = [by_label[l].evidence_id for l in figs if l in by_label]
-            if not used and s["evidence"] and status != "session_override":
-                used = [s["evidence"][0].evidence_id]
-        # sources named by deterministic resolution: the replaced forecast / revised table is cited
-        # when the answer mentions its value
-        ans_nums = [v for v in numbers(answer) if not (v.is_integer() and 1900 <= v <= 2099)]
-        for f in flags:
-            if f["type"] in ("revision", "outturn") and any(abs(abs(v) - abs(f.get("replaces") or 1e9)) < 1e-6 for v in ans_nums):
-                for lab in f.get("labels", []):
-                    if lab in by_label and lab not in figs:
-                        figs.append(lab)
-                for pc in f.get("pages", []):
-                    for e in s["evidence"]:
-                        if e.kind == "text" and f"{e.doc_id}:p{e.page}" == pc and e.evidence_id not in used:
-                            used.append(e.evidence_id)
-                            break
-        # keep only figures/tables that actually support a number in the answer
-        if ans_nums and status != "not_found":
-            readings = s.get("readings") or {}
-
-            def supports(lab):
-                e = by_label.get(lab)
-                if not e:
-                    return False
-                src = e.text + " " + readings.get(lab, "")
-                pool = numbers(src)
-                return any(any(abs(abs(v) - abs(p)) <= 0.01 * max(abs(v), 1e-9) for p in pool) for v in ans_nums)
-
-            kept = [l for l in figs if supports(l)]
-            figs = kept or figs[:1]
-            # attribution: numbers taken from a table/figure that the model cited only by page
-            if not figs:
-                for e in s["evidence"]:
-                    if e.label and supports(e.label):
-                        figs.append(e.label)
-                        break
-            used = [i for i in used if not ev[i].label or ev[i].label in figs or ev[i].kind == "text"]
+        # claim-level provenance: each number in the answer is attributed to the evidence that states
+        # it for the same year/entity (operands of listed calculations included); no numeric coincidence
+        provenance = {}
+        if status != "not_found":
+            claims = attribute(extract_claims(answer, obj.get("calculations")), s["evidence"], s.get("readings") or {})
+            if claims:
+                model_ids = list(used) + [by_label[l].evidence_id for l in figs if l in by_label]
+                chosen, provenance = select_sources(claims, s["evidence"], model_ids,
+                                                    prefer_kind=(s.get("needs") or {}).get("source_kind", ""))
+                if chosen:
+                    used = chosen
+                    figs = [ev[i].label for i in chosen if ev[i].label and ev[i].kind in ("figure", "table")]
         # a question that names a figure or table is answered from that object (its corrected version
         # when an erratum exists), unless resolution brought in a conflicting or replaced source
         named = [l for l in labels_in(s["question"]) if (l in by_label or base_label(l) in {base_label(x) for x in by_label})
                  and tt != "injection"]
         if named and status in ("answered", "false_premise", "session_override"):
             keep = []
+            wants_original = bool(re.search(r"\boriginal\b|\buncorrected\b|before (?:the )?correction", s["question"], re.I))
             for l in named:
                 corr = base_label(l) + " (corrected)"
+                if wants_original and l == base_label(l):
+                    keep.append(l)
                 keep.append(corr if corr in by_label else l)
+            keep = list(dict.fromkeys(keep))
             figs = [l for l in keep if l in by_label]
             used = [i for i in used if ev[i].kind == "text" and any(ev[i].doc_id == by_label[l].doc_id for l in figs)]
         for l in figs:
@@ -466,7 +579,8 @@ class AnswerGraph:
             if pc not in cites:
                 cites.append(pc)
         return {"answer": truncate_words(answer), "status": status, "citations": cites[:6],
-                "figure_references": [f for f in figs if VALID_LABEL.match(f)][:4], "evidence_ids": used}
+                "figure_references": [f for f in figs if VALID_LABEL.match(f)][:4], "evidence_ids": used,
+                "provenance": provenance}
 
     def check(self, s: TurnState) -> dict:
         d = s["draft"]
@@ -477,7 +591,30 @@ class AnswerGraph:
                   [o["statement"] for o in s["memory"].overrides] + [s["question"]] + \
                   [t.answer.get("answer", "") for t in s["memory"].turns]
         problems = check_answer(d, labels, cites, sources)
-        return {"problems": problems, "attempts": s.get("attempts", 0) + 1}
+        problems += self._coverage_problems(s, d)
+        verif = dict(s.get("verification") or {})
+        if problems and s.get("attempts", 0) < self.max_retries:
+            verif["fired"] = verif.get("fired", 0) + 1
+            verif["reasons"] = list(verif.get("reasons", [])) + [p[:80] for p in problems[:3]]
+        return {"problems": problems, "attempts": s.get("attempts", 0) + 1, "verification": verif}
+
+    def _coverage_problems(self, s: TurnState, d: dict) -> list:
+        """Adaptive verification triggers: a requested value is missing, or an approximate chart reading
+        was used although a table with the same quantity is in the evidence. Easy questions skip this."""
+        needs = s.get("needs") or {}
+        out = []
+        if s.get("attempts", 0) >= 1:  # one bounded second pass only
+            return out
+        ans = d.get("answer", "")
+        vals = [v for v in numbers(ans) if not (1950 <= abs(v) <= 2049 and float(v).is_integer())]
+        if d.get("status") in ("answered", "conflict", "false_premise") and needs.get("measures") and needs.get("years") \
+                and needs.get("operation") != "explain" and not vals:
+            out.append("COVERAGE: the question asks for a value but the answer gives no number; state the value from the evidence "
+                       "or use status not_found.")
+        if "~" in ans and needs.get("source_kind") != "figure" and any(e.kind == "table" for e in s["evidence"][:6]):
+            out.append("PRECISION: the answer uses an approximate (~) chart reading; if a table in the evidence reports the same "
+                       "entity, measure and year, use the exact table value and cite the table.")
+        return out
 
     def route(self, s: TurnState) -> str:
         if s["problems"] and s["attempts"] <= self.max_retries:
