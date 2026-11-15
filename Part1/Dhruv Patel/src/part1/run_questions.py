@@ -31,6 +31,13 @@ def build_system(retriever_name: str = "hybrid_rerank", describe: bool = True):
     t0 = time.time()
     if not (WORK_DIR / "registry.jsonl").exists():
         ingest(DATA_DIR, WORK_DIR)
+    if retriever_name == "nvidia_blog":
+        # comparison variant: charts grounded to text with DePlot, dense top-5, single answer call
+        from .blog_rag import BlogGraph
+
+        retr = get_retriever(retriever_name)
+        retr.build(DATA_DIR, WORK_DIR)
+        return BlogGraph(retr, facts=[]), time.time() - t0
     if describe:
         describe_all(WORK_DIR)
     retr = get_retriever(retriever_name)

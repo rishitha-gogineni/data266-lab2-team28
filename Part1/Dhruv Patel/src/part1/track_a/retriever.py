@@ -155,8 +155,8 @@ class TrackARetriever:
         from ..models import embed_model_name
 
         fp = hashlib.sha256(json.dumps([embed_model_name()] + [(n.id_, n.get_content(metadata_mode="embed")) for n in nodes]).encode()).hexdigest()[:16]
-        client = chromadb.PersistentClient(path=str(self.work_dir / "chroma_track_a"))
-        name = f"track_a_{fp}"
+        client = chromadb.PersistentClient(path=str(self.work_dir / getattr(self, "chroma_dir", "chroma_track_a")))
+        name = f"{getattr(self, 'chroma_dir', 'chroma_track_a')[7:]}_{fp}"
         existing = [c.name if hasattr(c, "name") else c for c in client.list_collections()]
         coll = client.get_or_create_collection(name, metadata={"hnsw:space": "cosine"})
         store = ChromaVectorStore(chroma_collection=coll)

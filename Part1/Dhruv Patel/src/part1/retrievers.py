@@ -17,6 +17,10 @@ def get_retriever(name: str) -> Retriever:
         from .track_a import TrackARetriever
 
         return TrackARetriever("hybrid_rerank")
+    if name == "nvidia_blog":
+        from .blog_rag import BlogRetriever  # NVIDIA-blog variant: DePlot-grounded charts, dense top 5
+
+        return BlogRetriever()
     if name == "track_b":
         from .track_b.retriever import TrackBRetriever  # owned by Track B; imported lazily
 
@@ -24,4 +28,4 @@ def get_retriever(name: str) -> Retriever:
     raise ValueError(f"unknown retriever {name!r}")
 
 
-NAMES = ("dense", "hybrid", "hybrid_rerank", "track_b")
+NAMES = ("dense", "hybrid", "hybrid_rerank", "nvidia_blog", "track_b")
