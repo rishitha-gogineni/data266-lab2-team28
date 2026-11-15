@@ -67,7 +67,7 @@ Rules:
 9. If arithmetic is needed and no CALCULATOR note is given, list it in "calculations" as {"expression": "3.8 - 1.0", "result": 2.8}.
 8. In a follow-up ("And in 2013?", "that year", "it"), resolve the reference with the MOST RECENT turn of the conversation.
 10. Otherwise status "answered". Documents that merely omit something do not conflict.
-11. Write a complete answer of about 30-60 words (never more than 100): one or two full sentences that name the entity, the measure, the year and the value with its unit, and the table or figure label it comes from. When an actual replaces a forecast, give both values; when sources conflict, give both values with their documents; next to a user-assumed value, give the documented value. Never answer with a bare number. For explanation questions, explain in your own words from the evidence text and add the key numbers it gives.
+11. Write a complete answer of about 30-60 words (never more than 100): one or two full sentences that name the entity, the measure, the year and the value with its unit, and the table or figure label it comes from. When an actual replaces a forecast, give both values; when sources conflict, give both values with their documents; next to a user-assumed value, give the documented value. Never answer with a bare number. For explanation questions, explain in your own words from the evidence text and add the key numbers it gives. When the answer uses a figure or table, name it and state the vintage, base date or year its caption gives.
 12. Never do arithmetic yourself: when a CALCULATOR note is given, use its result and show its working exactly.
 Return ONLY a JSON object: {"answer": "...", "status": "answered|not_found|conflict|false_premise|session_override", "evidence_ids": ["ids of the evidence items you used"], "figure_references": ["exact labels such as Figure A-3 or Table 1-2 whose values you used"], "calculations": []}"""
 
@@ -514,7 +514,7 @@ class AnswerGraph:
                                 images=None, system=PLAN_SYSTEM, max_new_tokens=320)
         plan = plan_json(raw)
         texts = [e.text for e in s["evidence"]] + list((s.get("readings") or {}).values()) + list(s.get("notes") or [])
-        calcs = run_calculations(plan, self.facts, texts, mem.overrides, yctx) if plan.get("needed") else []
+        calcs = run_calculations(plan, self.facts, texts, mem.overrides, yctx, s["question"]) if plan.get("needed") else []
         tm = dict(s.get("timings", {}))
         tm["calculate"] = tm.get("calculate", 0) + time.time() - t0
         return {"calcs": calcs, "timings": tm, "notes": list(s.get("notes") or []) + calculator_note(calcs)}

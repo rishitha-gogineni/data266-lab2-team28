@@ -83,3 +83,30 @@ def test_formula_constants_must_appear_in_evidence():
 def test_unsafe_expressions_rejected():
     with pytest.raises(Exception):
         safe_eval("__import__('os').system('x')", {})
+
+
+def _okun_plan(slope_source):
+    return {"needed": True, "calculations": [{"description": "law", "expression": "s*(g-t)", "operands": [
+        {"name": "s", "entity": "United States", "metric": "slope", "value": -0.4, "source": slope_source},
+        {"name": "t", "entity": "United States", "metric": "growth needed to keep unemployment constant", "value": 3, "source": "DOC1:p29"},
+        {"name": "g", "entity": "United States", "metric": "output growth outturn", "year": "2012", "value": 1.8, "source": "DOC2:Table A-2"}]}]}
+
+
+_FACTS = [dict(entity="United States", measure="output growth", year=2012, value=2.3, kind="outturn", trust="high", doc_id="DOC2", label="Table A-2", page=3),
+          dict(entity="United States", measure="output growth", year=2012, value=1.8, kind="forecast", trust="high", doc_id="DOC2", label="Table A-2", page=3)]
+_Q = "Using the law as stated in Document 1 and the 2012 outturn, what change would you predict?"
+
+
+def test_formula_constants_come_from_the_named_document_and_outturn_replaces_bracketed_forecast():
+    from part1.mathtool import run_calculations
+    out = run_calculations(_okun_plan("DOC1:p29"), _FACTS, ["slope -0.4", "growth of about 3%"], [], "2012", _Q)
+    assert len(out) == 1 and abs(out[0]["result"] - 0.28) < 1e-9
+    assert run_calculations(_okun_plan("DOC3:Table B-1"), _FACTS, ["-0.4", "3"], [], "2012", _Q) == []
+
+
+def test_same_value_for_two_quantities_is_rejected():
+    from part1.mathtool import run_calculations
+    plan = {"needed": True, "calculations": [{"description": "gap", "expression": "a - b", "operands": [
+        {"name": "a", "entity": "United States", "metric": "x", "year": "2013", "value": 2.2, "source": "DOC2:Table A-3"},
+        {"name": "b", "entity": "United States", "metric": "y", "year": "2013", "value": 2.2, "source": "DOC2:Table A-3"}]}]}
+    assert run_calculations(plan, [], ["2.2"], [], "2013", "which was larger") == []

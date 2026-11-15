@@ -43,6 +43,11 @@ Rules:
 - An actual (outturn) replaces a forecast unless the question asks for the forecast or the forecast error.
 - Signs: a fall or deficit is a negative value. A change is later minus earlier; a forecast error is outturn minus forecast.
 - Units: differences of rates are "percentage points".
+- In a table, a value in brackets after another value is the forecast; the value before the brackets is the outturn.
+- Each operand is a different quantity; never reuse one value for two different quantities.
+- A law or formula "as stated in Document N" takes its constants only from Document N. Apply its full stated form:
+  when a document gives a slope and the level of growth needed to keep a rate constant, the predicted change is
+  slope * (growth - that level).
 
 Return {{"needed": true|false, "calculations": [{{"description": "...", "operands": [{{"name": "a", "entity": "...",
 "metric": "...", "year": "2012", "value": -0.7, "unit": "%", "source": "DOC2:Table A-2"}}], "expression": "a - b",
@@ -113,7 +118,12 @@ def _fact_kind_wanted(metric: str) -> Optional[str]:
     return None
 
 
-def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year_ctx: str) -> tuple[Optional[float], str]:
+CONSTANT = re.compile(r"slope|intercept|threshold|coefficient|constant|needed to keep|normal|elasticit", re.I)
+NAMED_DOC = re.compile(r"(?:as stated in|according to|stated in|from|in|using)\s+(?:Document\s*|DOC)([123])\b", re.I)
+
+
+def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year_ctx: str,
+                  question: str = "") -> tuple[Optional[float], str]:
     """Returns (value, provenance note) or (None, reason) when the operand cannot be verified."""
     src = str(op.get("source", "")).strip()
     v = _num(op.get("value"))
@@ -125,6 +135,10 @@ def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year
         if v is not None and any(abs(abs(v) - n) < 1e-9 for n in nums):
             return v, "user assumption (this conversation only)"
         return None, "user value not supplied in this conversation"
+    m_doc = NAMED_DOC.search(question or "")
+    if m_doc and CONSTANT.search(f"{op.get('metric', '')} {op.get('entity', '')} {op.get('name', '')}") \
+            and not src.upper().startswith(f"DOC{m_doc.group(1)}"):
+        return None, f"constant {op.get('name')} must come from Document {m_doc.group(1)}"
     ent = find_entity(str(op.get("entity", ""))) or ""
     _, meas, _ = question_keys(f"{op.get('metric', '')}")
     if ent and len(meas) == 1 and YEAR.search(year):
@@ -137,6 +151,12 @@ def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year
             best = next((f for f in cand if f["kind"] == "forecast"), cand[0] if cand else None)
         else:
             best = _best(facts, ent, mea, yr)
+        if best is not None and v is not None and abs(float(best["value"]) - v) > max(0.011 * abs(v), 1e-6):
+            same_key = [f for f in facts if f["entity"] == ent and f["measure"] == mea and f["year"] == yr]
+            if not any(abs(float(f["value"]) - v) <= max(0.011 * abs(v), 1e-6) for f in same_key) and _appears(v, texts):
+                # the model copied a real evidence value that is no vintage of this quantity:
+                # the metric mapping is unreliable, so keep the model's evidence value instead of the registry's
+                best = None
         if best is not None:
             where = f"{best['doc_id']}:{best['label']}" if best.get("label") else f"{best['doc_id']}:p{best['page']}"
             return float(best["value"]), f"{ent} {mea} {yr} = {best['value']:g} ({where}, {best['kind']})"
@@ -151,7 +171,8 @@ def fmt(x: float) -> str:
     return "0" if s in ("-0", "") else s
 
 
-def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list, year_ctx: str) -> list[dict]:
+def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list, year_ctx: str,
+                     question: str = "") -> list[dict]:
     """Verify operands and compute every planned calculation; unverifiable calculations are dropped."""
     out = []
     for c in (plan or {}).get("calculations", [])[:3]:
@@ -162,7 +183,7 @@ def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list,
             if not isinstance(op, dict) or not re.fullmatch(r"[A-Za-z_]\w*", str(op.get("name", ""))):
                 ok = False
                 break
-            v, why = check_operand(op, facts, texts, overrides, year_ctx)
+            v, why = check_operand(op, facts, texts, overrides, year_ctx, question)
             if v is None:
                 ok = False
                 break
@@ -170,6 +191,8 @@ def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list,
             notes.append(f"{op['name']} = {fmt(v)}: {why}")
         if not ok or not env:
             continue
+        if len(env) > 1 and len({round(x, 9) for x in env.values()}) == 1:
+            continue  # the same value used for two different quantities: the plan is wrong
         try:
             res = safe_eval(str(c.get("expression", "")), env)
         except Exception:

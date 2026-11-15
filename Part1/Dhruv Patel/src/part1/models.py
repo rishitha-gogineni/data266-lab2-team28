@@ -122,7 +122,11 @@ class QwenReranker:
 
         model_name = local_model_path(model_name)
         self.tok = AutoTokenizer.from_pretrained(model_name, padding_side="left")
-        self.model = AutoModelForCausalLM.from_pretrained(model_name, dtype=dtype()).to(device()).eval()
+        # P1_RERANK_OFFLOAD=1 (default): weights stay in CPU memory and visit the GPU only while scoring,
+        # so the reranker does not add to the answer model's peak GPU memory
+        self.offload = os.environ.get("P1_RERANK_OFFLOAD", "1") == "1" and device() == "cuda"
+        self.model = AutoModelForCausalLM.from_pretrained(model_name, dtype=dtype()).to(
+            "cpu" if self.offload else device()).eval()
         self.yes = self.tok.convert_tokens_to_ids("yes")
         self.no = self.tok.convert_tokens_to_ids("no")
         self.prefix = ("<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and "
@@ -136,6 +140,17 @@ class QwenReranker:
         return int(os.environ.get("P1_RERANK_DOC_CHARS", "1200"))
 
     def score(self, query: str, docs: list[str], batch: int = 4) -> list[float]:
+        if self.offload:
+            self.model.to(device())
+        try:
+            return self._score(query, docs, batch)
+        finally:
+            if self.offload:
+                self.model.to("cpu")
+            if device() == "cuda":
+                self.torch.cuda.empty_cache()
+
+    def _score(self, query: str, docs: list[str], batch: int = 4) -> list[float]:
         out = []
         for i in range(0, len(docs), batch):
             texts = [f"{self.prefix}<Instruct>: {self.INSTRUCTION}\n<Query>: {query}\n<Document>: "
