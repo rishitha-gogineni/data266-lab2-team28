@@ -21,6 +21,26 @@ _lock = threading.Lock()
 _cache: dict = {}
 
 
+def local_model_path(repo_id: str) -> str:
+    """Resolve a model to a local directory so offline runs (Kaggle without internet) work.
+
+    Order: $P1_MODEL_DIR/<model name> (e.g. an attached Kaggle dataset), then the Hugging Face hub
+    cache (no network), then the repo id (downloads when online). LlamaIndex otherwise looks in its
+    own cache directory and does not find a model that is present in the hub cache.
+    """
+    base = os.environ.get("P1_MODEL_DIR")
+    if base:
+        for cand in (os.path.join(base, repo_id.split("/")[-1]), os.path.join(base, repo_id.replace("/", "--"))):
+            if os.path.isdir(cand):
+                return cand
+    try:
+        from huggingface_hub import snapshot_download
+
+        return snapshot_download(repo_id, local_files_only=True)
+    except Exception:
+        return repo_id
+
+
 def device() -> str:
     import torch
 
@@ -64,7 +84,7 @@ def llama_embedding():
             from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
             _cache["embed"] = HuggingFaceEmbedding(
-                model_name=EMBED_MODEL, device=device(), query_instruction=EMBED_QUERY_INSTRUCTION,
+                model_name=local_model_path(EMBED_MODEL), device=device(), query_instruction=EMBED_QUERY_INSTRUCTION,
                 text_instruction="", normalize=True, embed_batch_size=16,
                 model_kwargs={"dtype": dtype()} if device() == "cuda" else {"dtype": __import__("torch").float32},
             )
@@ -82,6 +102,7 @@ class QwenReranker:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
+        model_name = local_model_path(model_name)
         self.tok = AutoTokenizer.from_pretrained(model_name, padding_side="left")
         self.model = AutoModelForCausalLM.from_pretrained(model_name, dtype=dtype()).to(device()).eval()
         self.yes = self.tok.convert_tokens_to_ids("yes")
@@ -156,6 +177,7 @@ class QwenVL:
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
+        model_name = local_model_path(model_name)
         quant = os.environ.get("P1_VLM_QUANT", "none")
         kw = {"dtype": dtype()}
         if quant in ("4bit", "8bit"):
