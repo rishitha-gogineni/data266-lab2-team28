@@ -161,3 +161,11 @@ def test_a_law_stated_with_slope_and_zero_level_is_applied_in_its_stated_form():
     assert any("level_for_no_change = 3" in o and "DOC1:p29" in o for o in c[0]["operands"])
     plain = run_calculations(plan, [], [LAW_TEXT, "growth was 2.3"], [], "2012", "What is the slope times growth of 2.3%?", [("DOC1:p29", LAW_TEXT)])
     assert plain[0]["working"] == "(-0.4) * (2.3) = -0.92"                               # no named document: the plan is left alone
+
+
+def test_span_question_without_a_year_reports_the_whole_series():
+    a = "Growth was 9.3% in 2009."
+    q = "How did U.S. unemployment move yearly before and during the crisis?"
+    out = complete_answer(q, a, ["Table X-2"], EV, FACTS)
+    assert "5.8% in 2008, 9.3% in 2009, 9.6% in 2010, 9.1% (forecast) in 2011" in out
+    assert complete_answer("What does the table say about U.S. unemployment?", "It was 9.3%.", ["Table X-2"], EV, FACTS) == "It was 9.3%."

@@ -35,6 +35,10 @@ SPAN = re.compile(r"\b(?:between|from)\s+" + _YEAR + r"\s+(?:and|to|through|unti
 FROM = re.compile(r"\b(?:after|since|following|from|starting in)\s+(?:the\s+)?" + _YEAR + r"\b", re.I)
 UNTIL = re.compile(r"\b(?:before|until|up to|prior to|through|leading up to)\s+(?:the\s+)?" + _YEAR + r"\b", re.I)
 
+# a question about a stretch of time that names no year ("before and during the crisis", "yearly", "over time")
+SPAN_WORDS = re.compile(r"\b(before and during|during and after|before and after|yearly|each year|every year|year by year|"
+                        r"over time|over the years|over the period|trend)\b", re.I)
+
 _LABELS = re.compile(r"\b(?:Figure|Table)\s+(?:[12]|[A-C])-\d+(?:\s*\(corrected\))?|\bDOC[123](?::p\d+(?::c\d+)?)?|"
                      r"\bp(?:age)?\.?\s?\d+\b", re.I)
 _SIGNED = re.compile(r"(?<![\w.])([-\u2212]?)(\d+(?:,\d{3})*(?:\.\d+)?)(?!\d)")
@@ -116,7 +120,7 @@ def _superseded(f: dict, facts: list) -> bool:
 
 
 def table_cells(label: str, doc_id: str, facts: list, ents: set, meas: set, want_year, has_years: bool,
-                stated: list[float]) -> list[dict]:
+                stated: list[float], all_years: bool = False) -> list[dict]:
     """The cells of one referenced table that the question asks about. A dimension the question leaves open
     (entity, measure or year) is limited to the values the answer already uses, so nothing unrelated is added."""
     rows = [f for f in facts if f.get("label") == label and f["doc_id"] == doc_id and f["kind"] != "forecast_reported"]
@@ -133,7 +137,7 @@ def table_cells(label: str, doc_id: str, facts: list, ents: set, meas: set, want
                 return []
     if has_years:
         rows = [f for f in rows if want_year(f["year"])]
-    for dim, given in (("entity", bool(ents)), ("measure", bool(meas)), ("year", has_years)):
+    for dim, given in (("entity", bool(ents)), ("measure", bool(meas)), ("year", has_years or all_years)):
         if not given:
             used = {f[dim] for f in rows if said(f)}
             rows = [f for f in rows if f[dim] in used]
@@ -212,7 +216,8 @@ def complete_answer(question: str, answer: str, figs: list, evidence: list, fact
         if e is None or e.kind != "table":
             continue
         stated = signed_numbers(answer + " " + " ".join(extra))
-        cells = table_cells(label, e.doc_id, facts, ents, meas, want_year, has_years, stated)
+        cells = table_cells(label, e.doc_id, facts, ents, meas, want_year, has_years, stated,
+                            all_years=not has_years and bool(SPAN_WORDS.search(question)))
         must = [f for f in cells if not f["kind"].startswith("forecast") and not _superseded(f, facts)]
         if not cells or all(any(abs(v - float(f["value"])) < 1e-9 for v in stated) for f in must):
             continue
