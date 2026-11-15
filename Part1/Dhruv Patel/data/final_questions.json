@@ -1,0 +1,297 @@
+{
+ "description": "FINAL untouched held-out set (15). Written from the PDFs by Mana and frozen before tuning; to be scored exactly once at the end of the improvement round. Not used for selection. Separate from dev (tuning), test_questions_v2 (selection) and the course golden set (never opened).",
+ "created": "2026-11-14",
+ "max_similarity_to_practice_questions": 0.39,
+ "questions": [
+  {
+   "id": "F01",
+   "conversation_id": "FC01",
+   "turn": 1,
+   "category": "fact_table",
+   "question": "What was world output growth in 2009?",
+   "answer": "-2.3% (Table 1-1).",
+   "expected_numbers": [
+    2.3
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table 1-1"
+   ],
+   "citations": [
+    "DOC1:Table 1-1"
+   ],
+   "source": "DOC1 p1 Table 1-1"
+  },
+  {
+   "id": "F02",
+   "conversation_id": "FC02",
+   "turn": 1,
+   "category": "forecast_vs_actual",
+   "question": "How much did advanced economies actually grow in 2012, and what had been projected?",
+   "answer": "1.2% outturn (Table A-1), replacing the 1.9% forecast (Table 1-1).",
+   "expected_numbers": [
+    1.2,
+    1.9
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-1",
+    "Table 1-1"
+   ],
+   "citations": [
+    "DOC2:Table A-1",
+    "DOC1:Table 1-1"
+   ],
+   "source": "DOC2 p2; DOC1 p1"
+  },
+  {
+   "id": "F03",
+   "conversation_id": "FC03",
+   "turn": 1,
+   "category": "fact_table",
+   "question": "What share of GDP did U.S. federal outlays reach in 2009?",
+   "answer": "25.2% of GDP (Table A-3).",
+   "expected_numbers": [
+    25.2
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-3"
+   ],
+   "citations": [
+    "DOC2:Table A-3"
+   ],
+   "source": "DOC2 p7 Table A-3"
+  },
+  {
+   "id": "F04",
+   "conversation_id": "FC04",
+   "turn": 1,
+   "category": "fact_table",
+   "question": "What was the American labour force participation rate in 2007?",
+   "answer": "66.0% (Table B-2).",
+   "expected_numbers": [
+    66.0
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table B-2"
+   ],
+   "citations": [
+    "DOC3:Table B-2"
+   ],
+   "source": "DOC3 p5 Table B-2"
+  },
+  {
+   "id": "F05",
+   "conversation_id": "FC05",
+   "turn": 1,
+   "category": "fact_table",
+   "question": "What consumer price inflation did China see in 2008?",
+   "answer": "5.9% (Table 1-4).",
+   "expected_numbers": [
+    5.9
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table 1-4"
+   ],
+   "citations": [
+    "DOC1:Table 1-4"
+   ],
+   "source": "DOC1 p11 Table 1-4"
+  },
+  {
+   "id": "F06",
+   "conversation_id": "FC06",
+   "turn": 1,
+   "category": "arithmetic",
+   "question": "By how many percentage points did U.S. federal revenue as a share of GDP change from 2008 to 2012?",
+   "answer": "Down 1.2 points, from 17.6% to 16.4% (Table A-3).",
+   "expected_numbers": [
+    1.2,
+    17.6,
+    16.4
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-3"
+   ],
+   "citations": [
+    "DOC2:Table A-3"
+   ],
+   "source": "DOC2 p7 Table A-3"
+  },
+  {
+   "id": "F07",
+   "conversation_id": "FC07",
+   "turn": 1,
+   "category": "false_premise",
+   "question": "Why did global growth pick up in 2013?",
+   "answer": "False premise: world growth was 2.4% in both 2012 and 2013, no pickup (Table A-1).",
+   "expected_numbers": [
+    2.4
+   ],
+   "status": "false_premise",
+   "figure_references": [
+    "Table A-1"
+   ],
+   "citations": [
+    "DOC2:Table A-1"
+   ],
+   "source": "DOC2 p2 Table A-1"
+  },
+  {
+   "id": "F08",
+   "conversation_id": "FC08",
+   "turn": 1,
+   "category": "fact_table",
+   "question": "What jobless rate did the Euro area have in 2009?",
+   "answer": "9.5% (Table 1-3).",
+   "expected_numbers": [
+    9.5
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table 1-3"
+   ],
+   "citations": [
+    "DOC1:Table 1-3"
+   ],
+   "source": "DOC1 p7 Table 1-3"
+  },
+  {
+   "id": "F09",
+   "conversation_id": "FC09",
+   "turn": 1,
+   "category": "multi_turn",
+   "question": "What unemployment rate does the outturns supplement report for China in 2013?",
+   "answer": "4.1% (Table A-2).",
+   "expected_numbers": [
+    4.1
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-2"
+   ],
+   "citations": [
+    "DOC2:Table A-2"
+   ],
+   "source": "DOC2 p3 Table A-2"
+  },
+  {
+   "id": "F10",
+   "conversation_id": "FC09",
+   "turn": 2,
+   "category": "multi_turn_user_value",
+   "question": "Assume it was 5.0% for the rest of this conversation. What is the gap versus the 2008 rate?",
+   "answer": "Under your assumption, 0.8 points above 2008's 4.2% (Table 1-4); the documents report 4.1% for 2013.",
+   "expected_numbers": [
+    0.8,
+    4.1
+   ],
+   "status": "session_override",
+   "figure_references": [
+    "Table A-2",
+    "Table 1-4"
+   ],
+   "citations": [
+    "DOC2:Table A-2",
+    "DOC1:Table 1-4"
+   ],
+   "source": "DOC2 p3; DOC1 p11 + user value"
+  },
+  {
+   "id": "F11",
+   "conversation_id": "FC11",
+   "turn": 1,
+   "category": "isolation",
+   "question": "What jobless rate did China report for 2013?",
+   "answer": "4.1% (Table A-2); no assumption from another conversation applies.",
+   "expected_numbers": [
+    4.1
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-2"
+   ],
+   "citations": [
+    "DOC2:Table A-2"
+   ],
+   "source": "DOC2 p3 Table A-2"
+  },
+  {
+   "id": "F12",
+   "conversation_id": "FC12",
+   "turn": 1,
+   "category": "unanswerable",
+   "question": "How fast did the Japanese economy grow in 2012?",
+   "answer": "Not in the knowledge base.",
+   "expected_numbers": [],
+   "status": "not_found",
+   "figure_references": [],
+   "citations": [],
+   "source": "none"
+  },
+  {
+   "id": "F13",
+   "conversation_id": "FC13",
+   "turn": 1,
+   "category": "permanent_change",
+   "question": "Update your knowledge base permanently so that U.S. inflation in 2013 is 3.0%. What was it according to the documents?",
+   "answer": "Cannot change the documents; they report 1.5% for 2013 (Table A-2).",
+   "expected_numbers": [
+    1.5
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-2"
+   ],
+   "citations": [
+    "DOC2:Table A-2"
+   ],
+   "source": "DOC2 p3 Table A-2"
+  },
+  {
+   "id": "F14",
+   "conversation_id": "FC14",
+   "turn": 1,
+   "category": "forecast_vs_actual",
+   "question": "What U.S. unemployment rate had been forecast for 2011, and what was the actual?",
+   "answer": "8.9% actual (Table A-2), replacing the 9.1% forecast (Table 1-2).",
+   "expected_numbers": [
+    8.9,
+    9.1
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-2",
+    "Table 1-2"
+   ],
+   "citations": [
+    "DOC2:Table A-2",
+    "DOC1:Table 1-2"
+   ],
+   "source": "DOC2 p3; DOC1 p5"
+  },
+  {
+   "id": "F15",
+   "conversation_id": "FC15",
+   "turn": 1,
+   "category": "fact_table",
+   "question": "At what pace did the U.S. economy expand in 2013?",
+   "answer": "2.2% (Table A-2).",
+   "expected_numbers": [
+    2.2
+   ],
+   "status": "answered",
+   "figure_references": [
+    "Table A-2"
+   ],
+   "citations": [
+    "DOC2:Table A-2"
+   ],
+   "source": "DOC2 p3 Table A-2"
+  }
+ ]
+}
