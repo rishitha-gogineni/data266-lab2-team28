@@ -1,0 +1,20 @@
+{
+  "status": "published",
+  "version": "v2.1",
+  "final_run": "lora_r64_a64",
+  "model_repo": "https://huggingface.co/dhruv1672/data266-pokemon-lora",
+  "model_commit": "0d788ddd0838be7dc4a122436b256b3deb51e5ea",
+  "dataset_repo": "https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations",
+  "dataset_commit": "61b26c873196b0f2143bef5370c74a7f4ef38617",
+  "model_tags": [
+    "v2.0",
+    "v2.1"
+  ],
+  "dataset_tags": [
+    "v1.0",
+    "v2.0",
+    "v2.1"
+  ],
+  "final_adapter_matches_local": true,
+  "images_in_tagged_dataset": 120
+}

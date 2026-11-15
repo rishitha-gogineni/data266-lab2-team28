@@ -1,0 +1,53 @@
+{
+  "status": "published-and-verified",
+  "repositories": [
+    {
+      "repo": "dhruv1672/data266-pokemon-lora-r4",
+      "type": "model",
+      "url": "https://huggingface.co/dhruv1672/data266-pokemon-lora-r4",
+      "commit": "8529099b031bb2f8e082f1ff1994ca38d72bb229",
+      "commit_url": "https://huggingface.co/dhruv1672/data266-pokemon-lora-r4/commit/8529099b031bb2f8e082f1ff1994ca38d72bb229",
+      "status": "uploaded"
+    },
+    {
+      "repo": "dhruv1672/data266-pokemon-lora-r16",
+      "type": "model",
+      "url": "https://huggingface.co/dhruv1672/data266-pokemon-lora-r16",
+      "commit": "354b0036860c52d5e29714208645e724d302866f",
+      "commit_url": "https://huggingface.co/dhruv1672/data266-pokemon-lora-r16/commit/354b0036860c52d5e29714208645e724d302866f",
+      "status": "uploaded"
+    },
+    {
+      "repo": "dhruv1672/data266-pokemon-generations",
+      "type": "dataset",
+      "url": "https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations",
+      "commit": "6ebe0b604019f076aafdb6c4c62e5888e738d53a",
+      "commit_url": "https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations/commit/6ebe0b604019f076aafdb6c4c62e5888e738d53a",
+      "status": "uploaded"
+    }
+  ],
+  "verification": [
+    {
+      "repo": "dhruv1672/data266-pokemon-lora-r4",
+      "public": true,
+      "anonymousWeightDownload": true,
+      "weight_sha256": "4a060c8f421a87de0204518bac4712dbc1ee41da218c775ee5ee97c40f2a402a",
+      "modelCardPresent": true
+    },
+    {
+      "repo": "dhruv1672/data266-pokemon-lora-r16",
+      "public": true,
+      "anonymousWeightDownload": true,
+      "weight_sha256": "4165fd58a9147290fe2ef39231d6fb3ee8c2342494f611bddc01b33a87e85090",
+      "modelCardPresent": true
+    },
+    {
+      "repo": "dhruv1672/data266-pokemon-generations",
+      "public": true,
+      "anonymousMetadataDownload": true,
+      "imageFiles": 120,
+      "metadataRows": 120,
+      "parquetPresent": true
+    }
+  ]
+}

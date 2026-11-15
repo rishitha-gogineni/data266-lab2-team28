@@ -1,0 +1,18 @@
+{
+  "frozen_at": "2026-11-15T00:13:03.506677+00:00",
+  "source_count": 833,
+  "exact_pixel_duplicates": 0,
+  "corrupted_images": 0,
+  "train_count": 749,
+  "test_count": 84,
+  "seed": 266,
+  "split_algorithm": "Shuffle dHash connected components with seed266; deterministic subset-sum chooses ceil10percent test images without splitting a group. Remaining images train. No semantic tuning or results used.",
+  "dhash_threshold": 4,
+  "similarity_edges": 21,
+  "similarity_groups": 816,
+  "caveat": "dHash is a conservative similarity heuristic, not proof of identity. Six inspected preliminary cross-split pairs were recolored same-outline butterfly/deer variants, not exact duplicates. Grouping prevents their split leakage; distinct variants retained. Other near duplicates may remain.",
+  "evaluation_prompts_sha256": "f5c23d07f14132d5a91b3f966e9bb5758f06d89e6707bf239260ef85fd27a9e9",
+  "license": "Dataset card declares CC-BY-NC-SA-4.0; underlying Pokemon character rights remain. Noncommercial research only.",
+  "audit_image_description": "Six white-background paired rows: butterflies726 vs727/716 share outlines but yellow/blue vs brown/orange patterns; deer607 vs605/608/606 share pose but green/orange/brown/pink coats; butterflies715 vs711 green vs orange/red. Distinct color variants, same silhouette.",
+  "training_started": false
+}

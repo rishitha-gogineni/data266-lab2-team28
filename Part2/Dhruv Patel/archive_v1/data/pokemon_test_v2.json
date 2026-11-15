@@ -1,0 +1,842 @@
+[
+  {
+    "source_row": 785,
+    "image_path": "images/000785.png",
+    "caption": "a cartoon character with a green leaf on his head",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "080d903f56cb7f0f027df8d5e9e09fc3b6481db473b8dcf4b8e53504a65fb831",
+    "source_sha256": "80dfd60adc7456b376b7533edef5f7bf879fa83f92555552736f4020411552a7",
+    "dhash": "30e5ccccd8787038"
+  },
+  {
+    "source_row": 600,
+    "image_path": "images/000600.png",
+    "caption": "a blue bird with yellow feet and a yellow beak",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "8bbef33e10db2e5d0b8f765fe00e4f72606677fb184070becf5697eeaa0afec1",
+    "source_sha256": "1e4223d8a90138efc7f0af4f1b75fa703ecd84fdecb35196767e81dafc0b814c",
+    "dhash": "e0e0b0e8e4d0c44c"
+  },
+  {
+    "source_row": 591,
+    "image_path": "images/000591.png",
+    "caption": "a cartoon of a white and gray animal",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "8c483041042ce22129c1b1c89c624c58278a1048b2874049cac9707b83aca4f4",
+    "source_sha256": "88d31fd4d761be5584a5b1a088989bf4e35ee793f03e454d25a84298f768160b",
+    "dhash": "74c49c346666e642"
+  },
+  {
+    "source_row": 674,
+    "image_path": "images/000674.png",
+    "caption": "a cartoon character with a fork and spoon in his hand",
+    "width": 1029,
+    "height": 1029,
+    "pixel_sha256": "6715b3b57d7f2c49378af460872aeff273a8b09109fcf2431f4885120307b02c",
+    "source_sha256": "88d00fcfed8dcacf5b9976030ad8e7d9e537f7a01c06965c50b53ca761e6dbaa",
+    "dhash": "98d27470e8b83878"
+  },
+  {
+    "source_row": 513,
+    "image_path": "images/000513.png",
+    "caption": "a drawing of a blue and yellow pokemon",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "67181aa2690a3db2bc3d8dd483e37e45543107d9e9661979d8fd141dc301162b",
+    "source_sha256": "557b569daa4f03537c64b52df8ce35adfd5fabae3cb02d8c24bddb5f88ea88c1",
+    "dhash": "c2a4dcd0905c381b"
+  },
+  {
+    "source_row": 542,
+    "image_path": "images/000542.png",
+    "caption": "a drawing of a cat with red eyes",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "7eb853e5cae4f4afb21b1ade9c1a2a6025a514362d2fb8726ef80055027be924",
+    "source_sha256": "94998b3dbbaf12c5cc2aaa3debda8b2f184b1bd62678de6fc43a48cad53ce7c8",
+    "dhash": "643498d1c3c0a0a0"
+  },
+  {
+    "source_row": 564,
+    "image_path": "images/000564.png",
+    "caption": "a cartoon character with a crown on his head",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "ddfc291b0f7cc18471ae9cdcd8ef150e84840d292a8347f018433b001370ee40",
+    "source_sha256": "0d3464aa8e4e5d02efb81118b31d4629de68069ac72fafc225bc67e6170c76a4",
+    "dhash": "b0cccce8e8e0f0e8"
+  },
+  {
+    "source_row": 223,
+    "image_path": "images/000223.png",
+    "caption": "a drawing of a cartoon character wearing a green hat",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "0a7140833e1343deac8735d4b7529d1b3416b464522a371a72666678e30fd39a",
+    "source_sha256": "bc36ffad4d983ef10bc3740b480a8d3438cbceae40b0ac939d2f51a8ea49553e",
+    "dhash": "e8f0187060686828"
+  },
+  {
+    "source_row": 236,
+    "image_path": "images/000236.png",
+    "caption": "a cartoon character flying through the air",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "393dab58bf49380e88de86bba5b9489731565f3960363765145765d437eebaff",
+    "source_sha256": "41182e5e1321256932ae25d369406016155a1a8c795c33795ace0d3a7d82a56d",
+    "dhash": "0038f8f48c070300"
+  },
+  {
+    "source_row": 716,
+    "image_path": "images/000716.png",
+    "caption": "a picture of a butterfly that is orange and green",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "9a54213973d9e200e43bd471ffb163ecefd636c297d10f86718feacd3117ae2b",
+    "source_sha256": "09c7aa3296171f82ced6025ed323d88f33b3032b4ab8c8c5c0eec654f8621429",
+    "dhash": "ccccc4714d0f9682"
+  },
+  {
+    "source_row": 298,
+    "image_path": "images/000298.png",
+    "caption": "a cartoon character with a toothbrush in his mouth",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "206cc4ef9e392b8d35df31562749121bd9857dc223ccb7a64e6e88d28a53d5a8",
+    "source_sha256": "d0c91c4ae36b3668499d937078d8c80f9ba8576ac8e9752e4a2ab24805bf5849",
+    "dhash": "00c04272b2350200"
+  },
+  {
+    "source_row": 505,
+    "image_path": "images/000505.png",
+    "caption": "a drawing of a green and yellow lizard",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "94b36b2b8cde2a6d9517a386e01f47a999a148462931d3e9c747c51fc35e16a6",
+    "source_sha256": "f28a0d4595598f65ef251b8d5b73c004b654f9af60fbfce5f7feabef98c3084a",
+    "dhash": "70c0b8a4c62c3838"
+  },
+  {
+    "source_row": 14,
+    "image_path": "images/000014.png",
+    "caption": "a drawing of a gray and black dragon",
+    "width": 910,
+    "height": 910,
+    "pixel_sha256": "4870e69ae2888e1506e19d4f38ef289e8ae2e4eebac8eace32b6a753e0fbc0a0",
+    "source_sha256": "0b406668fe514e5086708c3508af3473edc4e0a915c9cba792e320e178d9783e",
+    "dhash": "e69292a4acccf030"
+  },
+  {
+    "source_row": 452,
+    "image_path": "images/000452.png",
+    "caption": "a black and white fish with pink eyes",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "89e65dd8f81af98d27295d6cecf19f3e9ee93a9528e47a8a90f799bad53eb299",
+    "source_sha256": "4801f42766298c2057408c4c563fe8e9622337aaa9265aad9a70d515de992192",
+    "dhash": "2c3c78d8f066e686"
+  },
+  {
+    "source_row": 813,
+    "image_path": "images/000813.png",
+    "caption": "a bird with a scarf around its neck",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "a4caaaa7d06cc4d727f18a6bd1b0b0b256812f77b9d13d4c2762491fa52a0cca",
+    "source_sha256": "bb32d4a79beb3e93826132836af6ba6e905e108fe53af8de922a90fb71f34849",
+    "dhash": "d0e0e0d068746666"
+  },
+  {
+    "source_row": 306,
+    "image_path": "images/000306.png",
+    "caption": "a green cartoon character with a big smile",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "d45ab2cad9fabe9807f07e2c0e7df35038bbc70ed827bf30d163bf7c9dfb7ab4",
+    "source_sha256": "a11bf050ce653c9d511650d1e809640292b2e418769b3bbf251ce1afd26d3ee0",
+    "dhash": "c0e060f8f4e0f06c"
+  },
+  {
+    "source_row": 756,
+    "image_path": "images/000756.png",
+    "caption": "a white cloud with pink eyes and a pink nose",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "951215ea1e4eab9916456bd86f52f50bc04163f7f78605fd3fa09497db1283a1",
+    "source_sha256": "bc10a675e6e79b11fa9d37098312d2288b7697a71cc7e222438dd324f02ced26",
+    "dhash": "3030f0cc9094cc64"
+  },
+  {
+    "source_row": 749,
+    "image_path": "images/000749.png",
+    "caption": "a cartoon of a man with his arms in the air",
+    "width": 980,
+    "height": 980,
+    "pixel_sha256": "f2f0e81953004f97a1070a4abfbe209498443d36aa3ebbf57cf9af8d55cd6bb4",
+    "source_sha256": "bbaa7f92e53a5ff366276e8d6fe6b7ba84faf397cb892de5a98c3e98e85ee5ad",
+    "dhash": "6664b0f4e4d4c6c6"
+  },
+  {
+    "source_row": 757,
+    "image_path": "images/000757.png",
+    "caption": "a cartoon character with pink hair and a pom pom on top of it",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "5b18dfd953e4a3b0fc787b4d6de0ebc368e35014a12598f8282ada96f12b1435",
+    "source_sha256": "a4ad5a8b0248f01e1c6651c7460da495991be07cb3d5c6842e8e50c0ef891e4b",
+    "dhash": "e8e0e0e6e8f06060"
+  },
+  {
+    "source_row": 783,
+    "image_path": "images/000783.png",
+    "caption": "a cartoon character with a weird look on his face",
+    "width": 414,
+    "height": 414,
+    "pixel_sha256": "d0fb1c2cfb88de59f35000467c5b7727a847b3879fe28ff0ec2168fcdfbf198a",
+    "source_sha256": "6901cadce72e37c237ed280f854d892ad976b7544976b473274e4f5cc94f0bf4",
+    "dhash": "10706060f0eabb99"
+  },
+  {
+    "source_row": 789,
+    "image_path": "images/000789.png",
+    "caption": "a picture of a piece of clothing with a scarf on top of it",
+    "width": 834,
+    "height": 834,
+    "pixel_sha256": "bf7b29bede605c1e88415a0e1c8587f09840b6c09ac73875e9f29d66cdd97554",
+    "source_sha256": "015cbae8de37719591f8c24920e1914c8a2cf25902e34fc1dee0ebe3f792cf3c",
+    "dhash": "606c62baacf8e164"
+  },
+  {
+    "source_row": 197,
+    "image_path": "images/000197.png",
+    "caption": "a blue and orange cartoon character holding a stuffed animal",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "b07a5766095ccff67ec83072838664037e7657d7b99b64e65dc1f963d776b534",
+    "source_sha256": "02de838762dbc607dbefe0a9f91eca10e8c168228ae0983cb1a8cc7108ba6f6f",
+    "dhash": "3860607078703808"
+  },
+  {
+    "source_row": 99,
+    "image_path": "images/000099.png",
+    "caption": "a yellow and white pokemon pokemon character",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "3d17031e23e2925170c678cc674270ae07f213b227eff1e9ed42a1ca4590ad3a",
+    "source_sha256": "f07b475c80976a7b9111ad4e204127c0a09a5fd0550e34f6df3b2f152d6d6bde",
+    "dhash": "56c49a9a78fc6c38"
+  },
+  {
+    "source_row": 9,
+    "image_path": "images/000009.png",
+    "caption": "a drawing of a girl with a boxing glove",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "a9a038b88a47ed6a943f142db91ccf5ec295f935f49eb5327794c5913ee3d870",
+    "source_sha256": "e0ff031362c09c366bf6b06de8d923da9ca765ab897245f79252cf12176b1d73",
+    "dhash": "606070e0c0d0c4e4"
+  },
+  {
+    "source_row": 437,
+    "image_path": "images/000437.png",
+    "caption": "a drawing of a blue and orange pokemon",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "7dc7601683c7312a0978713a43d169bdabedfa9c937a316408b0ee6c7a4f5009",
+    "source_sha256": "fc84ade9962db2ed173717e3aa038d1bef5a8bc814d78bd55809fd2ba97aa9c5",
+    "dhash": "2264a4b163f27000"
+  },
+  {
+    "source_row": 669,
+    "image_path": "images/000669.png",
+    "caption": "a very cute looking pokemon with big wings",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "092ce04a97d05eec079023222db83736aac2b1e61f7163c1e9a102445718aa26",
+    "source_sha256": "6e499e9e7da4ef00225be31282c98b82fc82cb1d78b7edf3ae83961b5a2bec2b",
+    "dhash": "20706272f8e4ccc6"
+  },
+  {
+    "source_row": 213,
+    "image_path": "images/000213.png",
+    "caption": "a green bird with a hat on its head",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "2625b3bec1ab3e342e17a5493807a8c3986b514a217f5bfa40d8d71b151d04c0",
+    "source_sha256": "f47611e24d31c7aa517282b252df752775f756163399032c217d28bf1a628391",
+    "dhash": "aab8f0706c686060"
+  },
+  {
+    "source_row": 217,
+    "image_path": "images/000217.png",
+    "caption": "a picture of a pokemon with a leaf on its back",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "387dafb05ed3c921e7403f89aa32c5adf7f4a787fbc8b15fde0ea7868396bc29",
+    "source_sha256": "65d9ca1918a5b1b9055347862aea55aebe29fd7b4322198be2f8ce3d7bf9caca",
+    "dhash": "70b4f4e4747a3606"
+  },
+  {
+    "source_row": 617,
+    "image_path": "images/000617.png",
+    "caption": "a mushroom with a pink nose and a brown cap",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "702aec6c260977b25f481892b22fd4ee683eecd46bd26e854848bc49de4c117a",
+    "source_sha256": "32dc838a3269a2ffbc8ca4dd656d6da7f48c6eb0b9f063b866b39168353619e9",
+    "dhash": "706878c88795c8e8"
+  },
+  {
+    "source_row": 367,
+    "image_path": "images/000367.png",
+    "caption": "a drawing of a pink cat with big blue eyes",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "57d9392164b41bb7708f68d8871c398d6f94f221fe5719add7580af29f8445cc",
+    "source_sha256": "5065c008ee0c0748f0d6bd16d65dacafaffa6baa8be99be1583405e442456a13",
+    "dhash": "64f4e2e4acac6c2c"
+  },
+  {
+    "source_row": 74,
+    "image_path": "images/000074.png",
+    "caption": "a drawing of a bird with its mouth open",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "b213774dcaa388c8eaf2cbfca051eeb6fc0903e93b6417160ad1b6a0fdf8ad84",
+    "source_sha256": "8cf06dc344e34d22cb1db5570b947caace0244c896a0bed876503ce463fa86a8",
+    "dhash": "3878f0a1b8181c1c"
+  },
+  {
+    "source_row": 309,
+    "image_path": "images/000309.png",
+    "caption": "a drawing of a fish with a long tongue",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "8005888f192ceb1aa39ce7401f04322a55ae3589ea06dda80a789f3b9de21804",
+    "source_sha256": "289d0fa0c49cba5a366f80a7701c7c23b014d351fe3fc7af46011bd03981e9b8",
+    "dhash": "e4f0f0d0b0b03030"
+  },
+  {
+    "source_row": 645,
+    "image_path": "images/000645.png",
+    "caption": "a cartoon elephant with a sad look on its face",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "f1ee6e537988cd65c220e53163ec10020466bc364301d29f5bb61691ec634024",
+    "source_sha256": "2cbfc55121b4cf1e63c548cb5658408347a5b1861e9060fafcd70271a9f12665",
+    "dhash": "66da9864f4f4ecf4"
+  },
+  {
+    "source_row": 413,
+    "image_path": "images/000413.png",
+    "caption": "a cartoon monkey with two hands up in the air",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "b95c53b07777b5cb5546574f01218f43bc14a1510edf6358c852b978d176bb4a",
+    "source_sha256": "ba765d57595dd11df8010b7a796961b0a18ff2eff0dd4f08ad9b323be4413c93",
+    "dhash": "2860f0a48cb48680"
+  },
+  {
+    "source_row": 629,
+    "image_path": "images/000629.png",
+    "caption": "a cartoon of a fire breathing dragon",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "f81e94d1ee5006e4279fd02762af7f585568354a495a1aebf5bc75459b0661a6",
+    "source_sha256": "b8a1451455f70a0fb2c666be70b8162074183084f3670eb300410fa2844d9a94",
+    "dhash": "44ccec69c996b018"
+  },
+  {
+    "source_row": 730,
+    "image_path": "images/000730.png",
+    "caption": "a blue butterfly with white dots on its wings",
+    "width": 272,
+    "height": 272,
+    "pixel_sha256": "ec0261e568e59012c500ed659dc460c90f09fa00e903a827d2a27a3bcbff051f",
+    "source_sha256": "b558f29da19a565ae2f6c12eb0b8a99787f4ea1d809e3f7161ffdaa5a000451b",
+    "dhash": "ccaaf07133179682"
+  },
+  {
+    "source_row": 35,
+    "image_path": "images/000035.png",
+    "caption": "a red fish with a gold crown on its head",
+    "width": 984,
+    "height": 984,
+    "pixel_sha256": "f5184eaf1d20c75970a8c5779807f9a6d48711f6a1010b2f6ff184f4f6f63c41",
+    "source_sha256": "f8a0d77bf516b25f3f18686a2785f173e9c71ecd47ab7f1f6a8d58e8bf6d7e08",
+    "dhash": "5ad8f8e4ba383830"
+  },
+  {
+    "source_row": 393,
+    "image_path": "images/000393.png",
+    "caption": "a cartoon of a green tree with leaves",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "fb2a8827112e8fb1ebe04eae71b6575788e44f842d7f727771eeede3f0675cea",
+    "source_sha256": "f95642b1c58ff806c78118b84c2df34a71fdcf61ce82aa48482411d808590524",
+    "dhash": "7070e87878703020"
+  },
+  {
+    "source_row": 467,
+    "image_path": "images/000467.png",
+    "caption": "a cartoon picture of a crab wearing a hat",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "410ae474a96fbd020ff99489a0624b53ff981ccbbc59bea6dd85405dbbdf0f60",
+    "source_sha256": "091902be46678a842efff53f4204c2ddb09f15e0a1c5f93a8ddab56a843be218",
+    "dhash": "a125d6a4c4c8d0e0"
+  },
+  {
+    "source_row": 450,
+    "image_path": "images/000450.png",
+    "caption": "a drawing of a green creature with a long tail",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "8b0e7bf6b40eb70dddfed06c6141d39767988b647bf8ae165172022b4dd03d01",
+    "source_sha256": "306760011c308020c7f596e38857a877debf6b4978ecd625b445eef22d07157d",
+    "dhash": "18383076fba46860"
+  },
+  {
+    "source_row": 394,
+    "image_path": "images/000394.png",
+    "caption": "a cartoon character with a black cat on it's back",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "76434d88dd3974a3fdfc58e157fd22ee299d1fadafe360b4dce93d6bec466cb9",
+    "source_sha256": "dbf83f905a31bcaad2150d5933da5af6a158af6edae1dab87260307621f9c7c3",
+    "dhash": "7078e8f870703020"
+  },
+  {
+    "source_row": 22,
+    "image_path": "images/000022.png",
+    "caption": "a drawing of a fish with a horn on it's head",
+    "width": 864,
+    "height": 864,
+    "pixel_sha256": "688f5749488111d988db1e4e862751d91005d96485880526b8fc2e209b1dd1ae",
+    "source_sha256": "17e0680868eac40a7816c3da47cfeefdee1a7691ea7b783136bb291ed5fa503a",
+    "dhash": "00289498f8500800"
+  },
+  {
+    "source_row": 119,
+    "image_path": "images/000119.png",
+    "caption": "a cartoon character with a crown on his head",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "b8c054999a270f72389eb78286434f5f87ee4c9f218796f96dc46273e2749d1b",
+    "source_sha256": "c461de4e47bd55c79480c22034ac99bed13a367e8e3fdba632942c35aa549810",
+    "dhash": "78f0b07030707030"
+  },
+  {
+    "source_row": 395,
+    "image_path": "images/000395.png",
+    "caption": "a cartoon of a pink creature with yellow eyes",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "87d7fbc027a9b2fcfc4f7b1956530c6b186856ab1ff04655aecafcd6be851e5b",
+    "source_sha256": "18e25e7aa1f7dfaa826248e4d640785468a9164c089624d30459109eb973514f",
+    "dhash": "707068e8f0606060"
+  },
+  {
+    "source_row": 369,
+    "image_path": "images/000369.png",
+    "caption": "a cartoon monkey with a blue mask on",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "52a11c7e5eef048289bdc4bee5361958187a47021c5bbb64f7409990e07093af",
+    "source_sha256": "8923e3427cf8361cbcbe3046d40a717dc2dda431603deca9dd1d90c362dba2b2",
+    "dhash": "3272d8d8bc98da83"
+  },
+  {
+    "source_row": 759,
+    "image_path": "images/000759.png",
+    "caption": "a drawing of a cartoon character with blue hair",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "3dcc6c957585d94dc6ced0c443500f0a94ffa3fc7c9953d4dda368adfb070af7",
+    "source_sha256": "2e00d815172f636e78b34d2768aff7cf80c77054ea64189cff37aceccb878046",
+    "dhash": "b3f270e0b0c0c0c0"
+  },
+  {
+    "source_row": 259,
+    "image_path": "images/000259.png",
+    "caption": "a drawing of a person on a ball with wings",
+    "width": 850,
+    "height": 850,
+    "pixel_sha256": "bb4cc847b2802a6e98388f1b678f1e528ba121acc714978d7bde98f371d60e25",
+    "source_sha256": "30e6d8806ef9ae411854d1a88229fef654beb055a7f0d6ea9add6f702b1911e7",
+    "dhash": "10383030f078d813"
+  },
+  {
+    "source_row": 707,
+    "image_path": "images/000707.png",
+    "caption": "a small bird with a black and white tail",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "5cbbb7c8039aab6eb2422b865be0f6bae8645a6581c0918b421e7507ef7dc3a1",
+    "source_sha256": "29377f2a01cb636ab2d23aa563a2bf7bcda71d896795c0b65ec3983837ff6fad",
+    "dhash": "303470f2c4cc8880"
+  },
+  {
+    "source_row": 601,
+    "image_path": "images/000601.png",
+    "caption": "a white and blue bird with a yellow beak",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "c4fb46ba1f24b8c0ae53a89c7e923524fcefaaaa2b1f832bc8e83f4e0df76321",
+    "source_sha256": "4004c0362355d0aff8a338b75bcd45f8020774e895d752fc74b7868f0ea171c7",
+    "dhash": "70d8ecb0c82a1c1c"
+  },
+  {
+    "source_row": 695,
+    "image_path": "images/000695.png",
+    "caption": "a cartoon character flying through the air",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "6087b208160d0bca8ed5e8aac0702b7c019e5d88d58d5ebe7d18c8df300ddff7",
+    "source_sha256": "9d0e353bc83131334c8481e79f70e09d504d064f9d840fae7d3b10d15efe7da6",
+    "dhash": "60307078d8e2f1b4"
+  },
+  {
+    "source_row": 155,
+    "image_path": "images/000155.png",
+    "caption": "a cartoon dog is standing in a pose",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "1d5288ace2f569b050d163cd9cee5a88c3ef3be456cccffc69f6e0e888ec47dd",
+    "source_sha256": "2e9bbf508d7ec6cd4e96e7ab720e8415b2f64de0828e5e3370aee3556835d467",
+    "dhash": "b0b0e8c0b8381818"
+  },
+  {
+    "source_row": 370,
+    "image_path": "images/000370.png",
+    "caption": "a very cute looking pokemon character with a fire on it's face",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "3b2ea395bcfdf63a2a3144cdfbb8659f84514310e1f70143c9fae2b3b17bd95b",
+    "source_sha256": "2481147a9a73af1c5ab88bd0db7a1b1d9f83ef569a007fe194b5b3c126697b2c",
+    "dhash": "c0c929cad834f0d0"
+  },
+  {
+    "source_row": 523,
+    "image_path": "images/000523.png",
+    "caption": "a green and yellow pokemon character",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "d83e613fd7f43758e3c59b00355a64ada502791de914dca753c064d1a66c2c49",
+    "source_sha256": "1fde5719348fccd9af0e0e63885ef826e2882ef5c9b82f9769637ad1846d9c20",
+    "dhash": "66f0dccce878180c"
+  },
+  {
+    "source_row": 806,
+    "image_path": "images/000806.png",
+    "caption": "a picture of a white horse with orange and yellow flames",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "32e284ac1be0bbdb3f9c84862a141a5e3f3fdfcf489f0b4f36196910f0a0fff7",
+    "source_sha256": "11da08e3379bb6bae15f7862abbbf79b13506574039def82e81853695cb7d70e",
+    "dhash": "68b490dc74d0c8c0"
+  },
+  {
+    "source_row": 253,
+    "image_path": "images/000253.png",
+    "caption": "a drawing of a woman standing next to a giant animal",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "10fbc1b48499c87f1ba04bb31434aeb21db82f2f81a986af1b259ba3dd1870a7",
+    "source_sha256": "3897c3b5b75d16487701d4e31ba864371e1a57e33f9d2a2a6aea182895ff3921",
+    "dhash": "02cebcb070a0e030"
+  },
+  {
+    "source_row": 541,
+    "image_path": "images/000541.png",
+    "caption": "a cartoon character with a big smile on his face",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "deb3288c913fccb63329496b35e026a7889d52c0bae854055af26feb52adc11b",
+    "source_sha256": "245e501c7ceb1386382bb5e4c3c891eecde1fcd3659b57c8f3a62d96aadc4f93",
+    "dhash": "686860ccce263603"
+  },
+  {
+    "source_row": 531,
+    "image_path": "images/000531.png",
+    "caption": "a drawing of a cat that is smiling",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "4b9de344c93c1ade9bb413e6d0de67b999bb811ef664d623cddd52bd4b362f93",
+    "source_sha256": "7cd1abb0cedd981ff11c757178389b972deb9fb69748bcd8ade49d8fc0439d47",
+    "dhash": "12949030f0c8e868"
+  },
+  {
+    "source_row": 23,
+    "image_path": "images/000023.png",
+    "caption": "a fish with a horn on it's head",
+    "width": 886,
+    "height": 886,
+    "pixel_sha256": "13ae6bd27e714ff9804934faebfd8ce5eeed100a7c02d9d22f281ec240ea1d12",
+    "source_sha256": "3b3f5af286c5da4600332fd064203dd8faa526c1a27ec197fb50f852f9e0db5c",
+    "dhash": "c8d8f8b8b0b0a020"
+  },
+  {
+    "source_row": 68,
+    "image_path": "images/000068.png",
+    "caption": "a drawing of a dinosaur in a dress",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "4508f2959fc797c445b51a64092735553195dc224d33a36d1722b9b287692095",
+    "source_sha256": "e90c333873def6c53f44b9846f2a24125a38ab247d852389c57d4f1950d14694",
+    "dhash": "6864e0f060607030"
+  },
+  {
+    "source_row": 574,
+    "image_path": "images/000574.png",
+    "caption": "a cartoon picture of a giant rock with eyes",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "cc6234c8f47da260afa6a22264b53597be06a71f9b2225b01dc341a6b2bfd9f6",
+    "source_sha256": "f0e6689fe7a139f450c0cf99be7b560131878f9c27ddee30200c4e8460b01837",
+    "dhash": "39e1cca4b238c0c0"
+  },
+  {
+    "source_row": 152,
+    "image_path": "images/000152.png",
+    "caption": "a red and white bird with a yellow beak",
+    "width": 1080,
+    "height": 1080,
+    "pixel_sha256": "1c4b1dc95e96e8dfcda39ab93e498fd1595f24eed102c79343f3bb0410e25ae7",
+    "source_sha256": "0d8d1aac493b5108e417c69229c3769a01a33b7fa290e111039160c0a0149e69",
+    "dhash": "e0f0d4643c76f868"
+  },
+  {
+    "source_row": 726,
+    "image_path": "images/000726.png",
+    "caption": "a yellow and blue butterfly sitting on top of a white surface",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "0498ad7f28e48b31a6ceb04655b6687121c57b14f60930932d30ce54510f26b1",
+    "source_sha256": "d0dd87c3f57ec38cbce97ed6408191cfb02599c3b04ae4e1ee6fca9822b66e93",
+    "dhash": "ccccd4714d0f9682"
+  },
+  {
+    "source_row": 612,
+    "image_path": "images/000612.png",
+    "caption": "a drawing of a deer with antlers on it's head",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "9ab2d0be7d7b4e36c4af95f42d4ad7a3a5f87219b9f12dca6de1a136b44a12b6",
+    "source_sha256": "caf91303b129a3c707bdc03a207b88813e18160fa5ec5368e6cad3d929b3a745",
+    "dhash": "d2d8d0f8c8c0e0a0"
+  },
+  {
+    "source_row": 740,
+    "image_path": "images/000740.png",
+    "caption": "a cartoon panda with a leaf in its mouth",
+    "width": 1261,
+    "height": 1261,
+    "pixel_sha256": "3a63f874164ede7becb350468f19fefbd231dca88e3d4e23aa54824da9e22401",
+    "source_sha256": "5bba26cec4cd5c80a19138b8152e9588a9012769f61444aca117291fd89b3510",
+    "dhash": "68c8d0c0e4c4cc78"
+  },
+  {
+    "source_row": 53,
+    "image_path": "images/000053.png",
+    "caption": "a blue and white stuffed animal sitting on top of a white surface",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "7e749d195112a5f4b32a753f7857d8589afa8d6f3e36333098a5f8a2597045d2",
+    "source_sha256": "7718f0ece6950e1d1262fd759b78b80a50928025dcb79704817aefd789a55a97",
+    "dhash": "828e8e9686cc6068"
+  },
+  {
+    "source_row": 285,
+    "image_path": "images/000285.png",
+    "caption": "a cartoon character with a broken arm",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "f29e10899a0cfa819ff8f83ccaf28423d7782aaa5ced047f9519337018574f39",
+    "source_sha256": "17768e4da74c48fc848c7c063904c06451970a676fd17993af0c1b87afca5dcd",
+    "dhash": "d490f0e8e4c06874"
+  },
+  {
+    "source_row": 446,
+    "image_path": "images/000446.png",
+    "caption": "a blue and white cartoon character with horns",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "442e79fb500d8426f8102cb991587eedcdc0ace8f5e733b2c37cb4b2348e97f7",
+    "source_sha256": "4408cd593320d76092fb6d04e7fd1b988c6fe970cd1f33716c15bf56d7486d8f",
+    "dhash": "70e8c8a68680c0a0"
+  },
+  {
+    "source_row": 256,
+    "image_path": "images/000256.png",
+    "caption": "a drawing of a gray and white pokemon",
+    "width": 868,
+    "height": 868,
+    "pixel_sha256": "4682ce425537f491edb54acf1379b71a584a206ccd59674c6cd05df4e7866ce3",
+    "source_sha256": "53e60da7f2b351b6627b556394c2221183cc2f255ff27cc6ae59f771ea25264a",
+    "dhash": "46c4b1f0f06a2a21"
+  },
+  {
+    "source_row": 507,
+    "image_path": "images/000507.png",
+    "caption": "a very cute looking cartoon character with big eyes",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "9811c853c2ec0fc27d8f3256daafc76cdd01d7f75ef435becb7a20cc7b6fc125",
+    "source_sha256": "4fe0e0df1592c2fb6ae5fe24ab587e40625c959e3520f488abc508867cf1d31a",
+    "dhash": "a498ececeadaf238"
+  },
+  {
+    "source_row": 410,
+    "image_path": "images/000410.png",
+    "caption": "a pink and white cartoon animal with a yellow tail",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "0d6ed0c88b6374b1772ebea32a67b847348dad5898db284a6aadfb3574d70269",
+    "source_sha256": "92e418408afc84ef9aa79edc92becbd9177cc4ae83ca481ac8e1d41feb6a68d2",
+    "dhash": "c0c0c07038383438"
+  },
+  {
+    "source_row": 727,
+    "image_path": "images/000727.png",
+    "caption": "a yellow and black butterfly on a white background",
+    "width": 272,
+    "height": 272,
+    "pixel_sha256": "ef9354d91799ac6af0d0cf3aa2ff0fc4c0ce1011145a48a9d924a952a8964ff8",
+    "source_sha256": "9897e44ffbdc5b731cd8a90fcfb683a76d1574e447ba078f2f1713cad0a1921c",
+    "dhash": "ccccd4714d079682"
+  },
+  {
+    "source_row": 482,
+    "image_path": "images/000482.png",
+    "caption": "an orange and blue cartoon character with big eyes",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "2ad61bb9aa0f96905d0e259e8b2f0394e885979f92eb6c3b3e3a312eb6d3bef5",
+    "source_sha256": "ee0eacc9b1e10f92b5711345e60aa28cf189a6feb41fb3891228123657b82f41",
+    "dhash": "01abb0e0f0783808"
+  },
+  {
+    "source_row": 97,
+    "image_path": "images/000097.png",
+    "caption": "a bird with a long beak flying through the air",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "8e2b1c517545959743fddc7f098b52f6fe9082cc796de3260488105565c03d96",
+    "source_sha256": "c7a2627bda2ef72866a9ec229960a1adc6a2ff87bb9ebf4e13445be8699d81d4",
+    "dhash": "78f0e0e0d0d0dcce"
+  },
+  {
+    "source_row": 326,
+    "image_path": "images/000326.png",
+    "caption": "a drawing of a white and black cat with blue eyes",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "c925260ffa94b1bd0a58c21491c93b23e0ac728df5ae73f66f657ea3d9d17d44",
+    "source_sha256": "87acbb2fccfc47f46e34f34814ce3880536ab0e491bb2a119a8afb6e0c7c0d33",
+    "dhash": "f8e4f2d8d4c8acbc"
+  },
+  {
+    "source_row": 581,
+    "image_path": "images/000581.png",
+    "caption": "a picture of a cartoon character on a cell phone",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "dd98a69b0acc218c479d8b588c298348ce0eefd1f486c69391d0329f1106a0eb",
+    "source_sha256": "64d2d263fbee73ac9882b7e5206637a76722fc985ae3e40af59e5d95ccd5a4e5",
+    "dhash": "a6268cd1e6a68080"
+  },
+  {
+    "source_row": 359,
+    "image_path": "images/000359.png",
+    "caption": "a cartoon character with a star hat on",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "915b5c0953e51dcdc029b855b1737388a754aff65de0539df06ac927a92450e6",
+    "source_sha256": "9be28ea5bfdb19a6d6072472aedaecbf3e7e228a9383f0fe91b221399dea64e7",
+    "dhash": "90f2a9aba2703010"
+  },
+  {
+    "source_row": 44,
+    "image_path": "images/000044.png",
+    "caption": "a very cute looking pokemon with big eyes",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "dbdd683568e2cd34825544155e54f7e4cece33a6123c965201ab28e695e1fe1c",
+    "source_sha256": "8d2d80f8c36b17d7790eca909276ea13813c6d35c7120484f7d65e2b963cec18",
+    "dhash": "59d2d2e6f872640c"
+  },
+  {
+    "source_row": 824,
+    "image_path": "images/000824.png",
+    "caption": "a black and white cartoon character with big eyes",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "5e5639f74a024e6962fed93bbc1fc94c3bf61a1b5919107453f4246b2406e985",
+    "source_sha256": "c9a808b04b8bdf590a487e811b9a8fb03a84927e58324226ff79e0ec37a26b72",
+    "dhash": "d8f4ecccf8f0ec88"
+  },
+  {
+    "source_row": 224,
+    "image_path": "images/000224.png",
+    "caption": "a drawing of a green cat with a white dress",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "5b694af4a838ead72215c564c24dac1380f1744b64b6c4c70e29c20074871b8a",
+    "source_sha256": "24885f7cd211fe09f16db013244a00fb13e7344c8b9a8d4acc2894962507ba6f",
+    "dhash": "303070f0c8d86048"
+  },
+  {
+    "source_row": 580,
+    "image_path": "images/000580.png",
+    "caption": "a cartoon character is holding a banana",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "662d95459f540462a36f3e513b0a41ce0d21336e07c90f5e732fef08a3bd2052",
+    "source_sha256": "18185d732aa3265fa95ebf7d44861b4d68fe6c8e849212213d13031a55cbd753",
+    "dhash": "1818923739383010"
+  },
+  {
+    "source_row": 594,
+    "image_path": "images/000594.png",
+    "caption": "a drawing of a black and white cat",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "6a45dedfa7571c0fbbd09cd3c2a6e44ec07e5bd86dc83d803aa5feb0aa389128",
+    "source_sha256": "c6566829ce936281f8788f234ba3b0ff317e5f1e1f0e02b81d939af4b192d219",
+    "dhash": "30307060c4c8ec3c"
+  },
+  {
+    "source_row": 641,
+    "image_path": "images/000641.png",
+    "caption": "a blue and white cartoon character holding a target",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "68d5d665959cb7f62198af3cd02ac3360fe0a47d56669720f9da1692b7adc82b",
+    "source_sha256": "d1ab2e32221a3c683a655de79da7ed4cc56bd9965ddaabf1caae53da1a665927",
+    "dhash": "6c68e06ccce0680a"
+  },
+  {
+    "source_row": 295,
+    "image_path": "images/000295.png",
+    "caption": "a drawing of a cartoon character with a sword",
+    "width": 431,
+    "height": 431,
+    "pixel_sha256": "598a03a0423151d6992f5e6d8f85406e4e26766e857f6a1c798f632142c5f642",
+    "source_sha256": "7a721d617c1387a931e53f14839d4433e8a3b2f848ecad6c71f46f751f5727bf",
+    "dhash": "a4d0a0e42d8c9cc0"
+  },
+  {
+    "source_row": 204,
+    "image_path": "images/000204.png",
+    "caption": "a cartoon porcupine running with its mouth open",
+    "width": 1280,
+    "height": 1280,
+    "pixel_sha256": "ec036277ca194dcb9e5a4df7a03ccb74bba4d78d9f2a96b7c75fd9e035db0134",
+    "source_sha256": "b71647eb965e04845cd2828e024a8f93c2d360168fefa0743482edfb9e2317c0",
+    "dhash": "003c76f696918000"
+  }
+]

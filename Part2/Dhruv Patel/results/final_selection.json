@@ -1,0 +1,4 @@
+{
+  "final_run": "lora_r64_a64",
+  "rule": "of the two finalists, the lower KID on the test set; ties broken by higher CLIP score"
+}
