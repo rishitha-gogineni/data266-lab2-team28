@@ -58,7 +58,8 @@ Rules:
    Prefer exact numbers from tables and numbers printed on charts over values estimated ("~") from a chart.
    Mention a forecast or earlier value as "replaced" only when a NOTE or the evidence says so.
 9. For any arithmetic (differences, sums, ratios) list it in "calculations" as {"expression": "3.8 - 1.0", "result": 2.8}.
-8. Otherwise status "answered". Documents that merely omit something do not conflict. Be concise: at most 60 words, numbers with units and years.
+8. In a follow-up ("And in 2013?", "that year", "it"), resolve the reference with the MOST RECENT turn of the conversation.
+10. Otherwise status "answered". Documents that merely omit something do not conflict. Be concise: at most 60 words, numbers with units and years.
 Return ONLY a JSON object: {"answer": "...", "status": "answered|not_found|conflict|false_premise|session_override", "evidence_ids": ["ids of the evidence items you used"], "figure_references": ["exact labels such as Figure A-3 or Table 1-2 whose values you used"], "calculations": []}"""
 
 INSPECT = """Question: {question}
@@ -257,6 +258,11 @@ class AnswerGraph:
         text = s["query"] + " " + " ".join(t.question for t in s["memory"].turns[-1:]) if s["turn_type"] != "standalone" else s["question"]
         notes, flags = resolution_notes(text, self.facts)
         prem = premise_check(s["question"], self.facts) if s["turn_type"] in ("standalone", "follow_up") else []
+        named = labels_in(s["question"])
+        if named:  # a question about one figure/table: keep only resolution about that object
+            bases = {base_label(l) for l in named}
+            notes = [n for n in notes if any(b in n for b in bases)]
+            flags = [f for f in flags if any(base_label(l) in bases for l in f.get("labels", []))]
         if prem:
             notes = prem + notes
             flags = flags + [{"type": "false_premise"}]
@@ -364,9 +370,14 @@ class AnswerGraph:
                 for lab in f["labels"]:
                     if lab in by_label and lab not in figs:
                         figs.append(lab)
+                for pc in f.get("pages", []):
+                    for e in s["evidence"]:
+                        if e.kind == "text" and f"{e.doc_id}:p{e.page}" == pc and e.evidence_id not in used:
+                            used.append(e.evidence_id)
+                            break
                 if not (mentions(f["preferred"]) and mentions(f["other"])):
                     answer = f"{answer} {f['sentence']}"
-        if status in ("answered", "session_override", "false_premise"):
+        if status in ("answered", "session_override", "false_premise") and not named_source:
             for f in flags:
                 if f["type"] in ("outturn", "revision") and mentions(f["value"]) and not mentions(f.get("replaces")):
                     answer = f"{answer} {f['sentence']}"
@@ -415,7 +426,23 @@ class AnswerGraph:
 
             kept = [l for l in figs if supports(l)]
             figs = kept or figs[:1]
+            # attribution: numbers taken from a table/figure that the model cited only by page
+            if not figs:
+                for e in s["evidence"]:
+                    if e.label and supports(e.label):
+                        figs.append(e.label)
+                        break
             used = [i for i in used if not ev[i].label or ev[i].label in figs or ev[i].kind == "text"]
+        # a question that names a figure or table is answered from that object (its corrected version
+        # when an erratum exists), unless resolution brought in a conflicting or replaced source
+        named = [l for l in labels_in(s["question"]) if l in by_label or base_label(l) in {base_label(x) for x in by_label}]
+        if named and status in ("answered", "false_premise", "session_override"):
+            keep = []
+            for l in named:
+                corr = base_label(l) + " (corrected)"
+                keep.append(corr if corr in by_label else l)
+            figs = [l for l in keep if l in by_label]
+            used = [i for i in used if ev[i].kind == "text" and any(ev[i].doc_id == by_label[l].doc_id for l in figs)]
         for l in figs:
             if l in by_label and by_label[l].evidence_id not in used:
                 used.append(by_label[l].evidence_id)
@@ -424,6 +451,11 @@ class AnswerGraph:
             c = ev[i].citation
             if c not in cites:
                 cites.append(c)
+        labelled = [ev[i] for i in used if ev[i].label]
+        if len(labelled) == 1 and status in ("answered", "false_premise"):
+            pc = f"{labelled[0].doc_id}:p{labelled[0].page}"
+            if pc not in cites:
+                cites.append(pc)
         return {"answer": truncate_words(answer), "status": status, "citations": cites[:6],
                 "figure_references": [f for f in figs if VALID_LABEL.match(f)][:4], "evidence_ids": used}
 
@@ -431,7 +463,7 @@ class AnswerGraph:
         d = s["draft"]
         ev = s["evidence"]
         labels = {e.label for e in ev if e.label}
-        cites = {e.citation for e in ev}
+        cites = {e.citation for e in ev} | {f"{e.doc_id}:p{e.page}" for e in ev}
         sources = [e.text for e in ev] + list((s.get("readings") or {}).values()) + list(s.get("notes") or []) + \
                   [o["statement"] for o in s["memory"].overrides] + [s["question"]] + \
                   [t.answer.get("answer", "") for t in s["memory"].turns]

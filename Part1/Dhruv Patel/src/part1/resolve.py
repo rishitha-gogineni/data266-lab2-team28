@@ -100,7 +100,8 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
             fc = [f for f in fcs if abs(f["value"] - o["value"]) > 1e-9]
             if fc:
                 notes.append(f"OUTTURN REPLACES FORECAST ({head}): actual {_fmt(o)} replaces the forecast "
-                             f"{', '.join(_fmt(f) for f in fc)}. Report the actual value and mention the forecast it replaces.")
+                             f"{', '.join(_fmt(f) for f in fc)}; forecast error (outturn minus forecast) = "
+                             f"{o['value'] - fc[0]['value']:+.1f} points. Report the actual value and mention the forecast it replaces.")
                 flags.append({"type": "outturn", "key": head, "value": o["value"], "replaces": fc[0]["value"],
                               "sentence": f"The outturn replaces the forecast of {_v(fc[0]['value'])}"
                                           f" ({_where([f for f in fc if f['kind'] == 'forecast'][0] if any(f['kind'] == 'forecast' for f in fc) else fc[0])}).",
@@ -120,6 +121,7 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
                     flags.append({"type": "conflict", "key": head, "preferred": hi["value"], "other": lo["value"],
                                   "labels": [x for x in (hi.get("label"), lo.get("label")) if x],
                                   "docs": [hi["doc_id"], lo["doc_id"]],
+                                  "pages": [_where(x) for x in (hi, lo) if not x.get("label")],
                                   "sentence": f"Sources disagree on {head}: {_where(hi)} ({hi['trust']} trust) reports "
                                               f"{_v(hi['value'])}, {_where(lo)} ({lo['trust']} trust) reports {_v(lo['value'])}; "
                                               f"prefer {_v(hi['value'])}."})

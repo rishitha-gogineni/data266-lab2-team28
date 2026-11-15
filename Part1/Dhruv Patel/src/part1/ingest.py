@@ -425,6 +425,48 @@ def revision_facts(doc_id, page, text, trust) -> list[dict]:
     return out
 
 
+TEXT_FACT_RE = re.compile(r"(-?\d+\.\d+)\s*%?\s+in\s+((?:19|20)\d\d)\b")
+HEDGE_RE = re.compile(r"\b(forecasts?|expected|projected|estimate[ds]?|about|around|roughly|approximately|average|needed|"
+                      r"would|could|may|might|investment|share|per cent of gdp|% of gdp|slope|intercept)\b", re.I)
+
+
+def text_facts(doc_id, page, text, trust) -> list[dict]:
+    """Precise statements of the form "<entity> <measure> ... 7.8% in 2012" in running text.
+
+    Hedged sentences (forecasts, approximations, averages, shares of GDP) are skipped, so only
+    stated values become facts that can reveal a disagreement with a table elsewhere.
+    """
+    out = []
+    for sent in re.split(r"(?<=[.!?])\s+", _norm(text)):
+        if HEDGE_RE.search(sent):
+            continue
+        ent = find_entity(sent)
+        if not ent and re.search(r"\bChina's|\bChinese\b", sent):
+            ent = "China"
+        if not ent:
+            continue
+        for m in TEXT_FACT_RE.finditer(sent):
+            meas = _measure_kind(sent[max(0, m.start() - 70):m.start()])  # the measure named just before the value
+            if not meas:
+                continue
+            out.append({"doc_id": doc_id, "page": page, "label": None, "trust": trust, "entity": ent, "measure": meas,
+                        "measure_text": sent[:160], "year": int(m.group(2)), "value": float(m.group(1)),
+                        "kind": "outturn", "cell": m.group(0), "column": "", "row": "", "source_kind": "text"})
+    return out
+
+
+def _measure_kind(window: str) -> str:
+    """The measure whose keyword appears closest to the end of the window (just before the value)."""
+    low = window.lower()
+    best, pos = "", -1
+    for meas, pat in (("unemployment", r"unemployment rate|unemployment(?! duration)"), ("inflation", r"inflation"),
+                      ("output growth", r"output growth|gdp growth|growth of output|output grew|economy grew")):
+        for m in re.finditer(pat, low):
+            if m.start() > pos:
+                best, pos = meas, m.start()
+    return best
+
+
 # ----------------------------------------------------------------------------- text chunks
 def _chunks(words: list[str]) -> list[str]:
     if len(words) <= CHUNK_WORDS:
@@ -517,6 +559,7 @@ def ingest(data_dir: Path = DATA_DIR, work_dir: Path = WORK_DIR, render: bool = 
             page_text = _norm(" ".join(b["text"].replace("-\n", "") for b in rest))
             if not is_quarantined(trust):
                 facts += revision_facts(doc_id, pno, page_text, trust)
+                facts += text_facts(doc_id, pno, page_text, trust)
                 for sent in re.split(r"(?<=[.!?])\s+", page_text + " " + " ".join(
                         n for e in sink if e.doc_id == doc_id and e.page == pno and e.kind == "table"
                         for n in (e.extra.get("table") or {}).get("notes", []))):
