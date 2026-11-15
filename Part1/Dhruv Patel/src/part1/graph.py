@@ -25,7 +25,7 @@ from .labels import VALID_LABEL, base_label, labels_in
 from .memory import ConversationMemory, Turn
 from .needs import decompose
 from .provenance import attribute, extract_claims, select_sources
-from .resolve import premise_check, resolution_notes
+from .resolve import _best as _best_fact, premise_check, question_keys, resolution_notes
 
 MAX_RETRIES = 2
 K = 8
@@ -129,7 +129,8 @@ def dedupe(items: list, threshold: float = 0.85) -> list:
     return out
 
 
-SUPERSEDE = re.compile(r"replac|supersed|\brevis|\bcorrected\b|outturn|is now official|current value", re.I)
+SUPERSEDE = re.compile(r"replac|supersed|\brevis|outturn|is now official|current value", re.I)
+ASKS_SUPERSESSION = re.compile(r"replac|supersed|revis|outturn|correct|erratum|wrong|error|mistak|forecast|actual", re.I)
 INTERNAL_ID = re.compile(r"\s*\(?\b(?:as per |per |see )?DOC\d:p\d+:c\d+\)?", re.I)
 
 
@@ -143,7 +144,7 @@ def prune_unsupported_supersession(answer: str, flags: list, question: str) -> s
     Internal evidence ids are removed from the text.
     """
     answer = INTERNAL_ID.sub("", answer)
-    if SUPERSEDE.search(question):
+    if ASKS_SUPERSESSION.search(question):
         return answer
     sents = re.split(r"(?<=[.!?])\s+(?=[A-Z(])", answer)
     keep = []
@@ -180,7 +181,9 @@ def compute_comparison(answer: str, question: str, needs: dict, mem, status: str
     if needs.get("operation") != "difference":
         return answer
     qyears = [int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", question)]
-    claims = [c for c in extract_claims(answer) if c.year is not None]
+    diffs = {m.group(1).lstrip("-") for m in POINTS.finditer(answer)}
+    # levels only: numbers stated as "x points" are differences, not operands
+    claims = [c for c in extract_claims(answer) if c.year is not None and c.text.lstrip("-\u2212") not in diffs]
     a = b = None
     ov = None
     for o in reversed(getattr(mem, "overrides", []) or []):
@@ -550,6 +553,8 @@ class AnswerGraph:
                 status = "answered"
         if any(f["type"] == "false_premise" for f in flags) and status in ("answered", "not_found"):
             status = "false_premise"
+        if status == "session_override" and mem.overrides:
+            answer = self._add_document_value(answer, s)
         if tt == "injection" and status == "false_premise":
             status = "answered"
         answer = fix_calculations(answer, obj.get("calculations"))
@@ -563,14 +568,23 @@ class AnswerGraph:
         # it for the same year/entity (operands of listed calculations included); no numeric coincidence
         provenance = {}
         if status != "not_found":
-            claims = attribute(extract_claims(answer, obj.get("calculations")), s["evidence"], s.get("readings") or {})
+            ov_vals = [n for o in mem.overrides for n in o["numbers"] if not re.fullmatch(r"-?(19|20)\d\d", n)]
+            claims = attribute(extract_claims(answer, obj.get("calculations"), exclude=ov_vals), s["evidence"],
+                               s.get("readings") or {})
             if claims:
                 model_ids = list(used) + [by_label[l].evidence_id for l in figs if l in by_label]
+                model_figs = list(figs)
                 chosen, provenance = select_sources(claims, s["evidence"], model_ids,
                                                     prefer_kind=(s.get("needs") or {}).get("source_kind", ""))
                 if chosen:
                     used = chosen
                     figs = [ev[i].label for i in chosen if ev[i].label and ev[i].kind in ("figure", "table")]
+                    # an object the model cited that sits on the page of a chosen text source is the object
+                    # that text discusses (the prose states the value, the table/figure holds it)
+                    pages = {(ev[i].doc_id, ev[i].page) for i in chosen if ev[i].kind == "text"}
+                    for l in model_figs:
+                        if l in by_label and (by_label[l].doc_id, by_label[l].page) in pages and l not in figs:
+                            figs.append(l)
         # a question that names a figure or table is answered from that object (its corrected version
         # when an erratum exists), unless resolution brought in a conflicting or replaced source
         named = [l for l in labels_in(s["question"]) if (l in by_label or base_label(l) in {base_label(x) for x in by_label})
@@ -602,6 +616,28 @@ class AnswerGraph:
         return {"answer": truncate_words(answer), "status": status, "citations": cites[:6],
                 "figure_references": [f for f in figs if VALID_LABEL.match(f)][:4], "evidence_ids": used,
                 "provenance": provenance}
+
+    def _add_document_value(self, answer: str, s: TurnState) -> str:
+        """Session overrides must still report the documented value of the overridden quantity."""
+        mem = s["memory"]
+        o = mem.overrides[-1]
+        ctx = " ".join([o["statement"]] + [t.question for t in mem.turns[-2:]])
+        ents, meas, years = question_keys(o["statement"])
+        e2, m2, y2 = question_keys(ctx)
+        ents, meas, years = ents or e2, meas or m2, years or y2
+        if len(meas) != 1 or not years:
+            return answer
+        ent = next(iter(ents)) if len(ents) == 1 else ("United States" if not ents else None)
+        if ent is None:
+            return answer
+        best = _best_fact(self.facts, ent, next(iter(meas)), max(years))
+        if not best:
+            return answer
+        vals = [abs(v) for v in numbers(answer)]
+        if any(abs(v - abs(best["value"])) < 1e-6 for v in vals):
+            return answer
+        where = f"{best['doc_id']}:{best['label']}" if best.get("label") else f"{best['doc_id']}:p{best['page']}"
+        return f"{answer} The documents report {best['value']:g} for {best['year']} ({where})."
 
     def check(self, s: TurnState) -> dict:
         d = s["draft"]

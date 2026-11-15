@@ -31,6 +31,7 @@ class Claim:
     year: Optional[int]
     entity: str
     negated: bool         # the clause describes a fall/deficit, so a negative source value matches
+    explicit: str = ""    # "DOC1:Table 1-4" when the answer attributes the value explicitly
     support: list = field(default_factory=list)   # [(evidence_id, score, how)]
 
 
@@ -38,8 +39,12 @@ def _is_year(s: str) -> bool:
     return bool(re.fullmatch(r"(19[5-9]\d|20[0-4]\d)", s))
 
 
-def extract_claims(answer: str, calcs=None) -> list[Claim]:
+EXPLICIT = re.compile(r"^[^.;]{0,40}?\(?\b(DOC\d)[:,]?\s*((?:Figure|Table)\s+[A-Z]?-?\d+(?:-\d+)?(?:\s*\(corrected\))?)")
+
+
+def extract_claims(answer: str, calcs=None, exclude=()) -> list[Claim]:
     out = []
+    excl = {abs(float(x)) for x in exclude}
     texts = [answer]
     for c in (calcs or [])[:6]:
         if isinstance(c, dict) and c.get("expression"):
@@ -51,13 +56,17 @@ def extract_claims(answer: str, calcs=None) -> list[Claim]:
                 continue
             sign = -1.0 if m.group(1) else 1.0
             val = sign * float(raw)
+            if abs(val) in excl:
+                continue  # the user's own values for this conversation are not document claims
             lo, hi = max(0, m.start() - 60), min(len(text), m.end() + 30)
             window = text[lo:hi]
             years = [(abs((lo + y.start()) - m.start()), int(y.group(1))) for y in YEAR.finditer(window)]
             year = min(years)[1] if years else None
             ent = find_entity(text[max(0, m.start() - 80):m.end()]) or (find_entity(text) if ti == 0 else "")
             dec = len(raw.split(".")[1]) if "." in raw else 0
-            out.append(Claim(val, m.group(0), dec, year, ent, bool(NEG_WORDS.search(window))))
+            ex = EXPLICIT.match(text[m.end():m.end() + 60])
+            out.append(Claim(val, m.group(0), dec, year, ent, bool(NEG_WORDS.search(window)),
+                             explicit=(f"{ex.group(1)}:{' '.join(ex.group(2).split())}" if ex else "")))
     return out
 
 
@@ -122,6 +131,8 @@ def attribute(claims: list[Claim], evidence: list, readings: dict) -> list[Claim
                 if _sentences_with(e.text, c):
                     score, how = 2.0, "text sentence"
             if score > 0:
+                if c.explicit and c.explicit in (e.evidence_id, e.citation):
+                    score += 2.0  # the answer names this source for the value
                 c.support.append((e.evidence_id, score - 0.01 * rank, how))
         c.support.sort(key=lambda x: -x[1])
     return claims
@@ -143,7 +154,12 @@ def select_sources(claims: list[Claim], evidence: list, preferred_ids: list[str]
             c.support = sorted(((i, s + (1.5 if kind.get(i) == prefer_kind else 0.0), h) for i, s, h in c.support),
                                key=lambda x: -x[1])
         best_score = c.support[0][1]
-        pick = next((s for s in c.support if s[0] in pref and s[1] >= best_score - 1.0), c.support[0])
+        best_kind = kind.get(c.support[0][0])
+        # the model's own choice wins near-ties, but never swaps a table/text value for a chart estimate
+        # unless the question points at a chart
+        pick = next((s for s in c.support if s[0] in pref and s[1] >= best_score - 1.0
+                     and (kind.get(s[0]) == best_kind or kind.get(s[0]) != "figure" or prefer_kind == "figure")),
+                    c.support[0])
         why[c.text] = (pick[0], pick[2])
         if pick[0] not in chosen:
             chosen.append(pick[0])

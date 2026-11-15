@@ -55,3 +55,19 @@ def test_model_choice_kept_when_it_supports():
 def test_calculation_operands_are_attributed():
     ids, _ = run("Revenues would rise by 1.6 points.", calcs=[{"expression": "16.4 - 14.8", "result": 1.6}])
     assert ids == ["DOC2:Table A-3"]
+
+
+def test_explicit_attribution_wins():
+    ids, _ = run("7.8% in 2010. The outturn replaces the forecast of 9.6 (DOC1:Table 1-2).", preferred=["DOC3:Table B-2"])
+    assert "DOC1:Table 1-2" in ids
+
+
+def test_override_values_are_not_claims():
+    from part1.provenance import extract_claims
+    assert [c.value for c in extract_claims("Assuming 9.6% in 2010, the documents report 9.8%.", exclude=["9.6"])] == [9.8]
+
+
+def test_model_cannot_swap_table_value_for_chart():
+    ids, _ = run("U.S. unemployment was 9.6% in 2010.", readings={"Figure 1-2": "United States 2010: 9.6"},
+                 preferred=["DOC1:Figure 1-2"])
+    assert ids == ["DOC1:Table 1-2"]

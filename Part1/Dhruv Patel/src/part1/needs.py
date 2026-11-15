@@ -20,7 +20,7 @@ OPS = (
 )
 KINDS = (("forecast", r"\bforecast|\bprojected|\bprojection|\bexpected\b|\boutlook\b"),
          ("actual", r"\bactual|\boutturn|\brealized|\brecorded\b"),
-         ("revision", r"\brevis|\berratum|\bcorrected\b|\bcorrection\b"),
+         ("revision", r"\brevis|\berratum|\bcorrect(?:ed|ion)?\b|\bwrong|\berror|\bmistak"),
          ("original", r"\boriginal\b|\buncorrected\b|\bbefore (?:the )?correction"))
 SYNONYMS = {"output growth": "output growth GDP growth rate", "unemployment": "unemployment rate",
             "inflation": "inflation rate consumer prices", "budget balance": "federal budget balance deficit share of GDP",
