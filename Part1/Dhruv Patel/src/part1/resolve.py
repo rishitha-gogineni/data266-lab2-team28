@@ -18,7 +18,7 @@ TRUST_RANK = {"high": 3, "medium": 2, "low": 1}
 MEASURE_WORDS = {
     "output growth": ("output growth", "gdp growth", "growth rate of output", "growth of output", "growth", "grew",
                       "grow", "gdp", "contract", "recession", "expand"),
-    "unemployment": ("unemployment", "jobless"),
+    "unemployment": ("unemployment rate", "rate of unemployment", "unemployment", "jobless"),
     "inflation": ("inflation", "price level", "deflator"),
     "revenues": ("revenue",),
     "spending": ("spending", "expenditure", "outlays"),
@@ -45,10 +45,22 @@ def question_keys(text: str) -> tuple[set, set, set]:
     for m, words in MEASURE_WORDS.items():
         if any(w in low for w in words):
             meas.add(m)
+    # "duration of unemployment", "unemployment benefits" are not the unemployment rate
+    if "unemployment" in meas and "unemployment rate" not in low and \
+            re.search(r"\b(duration|length|spells?|benefits?|insurance|long-term|weeks)\b", low):
+        meas.discard("unemployment")
     if "output growth" in meas and ("unemployment" in meas or "inflation" in meas) and "growth" not in low.replace("output growth", ""):
         pass
     years = set(int(y) for y in YEAR.findall(text))
     return ents, meas, years
+
+
+def _v(x) -> str:
+    return f"{x:.1f}" if float(x).is_integer() else f"{x:g}"
+
+
+def _where(f: dict) -> str:
+    return f"{f['doc_id']}:{f['label']}" if f.get("label") else f"{f['doc_id']}:p{f['page']}"
 
 
 def _fmt(f: dict) -> str:
@@ -78,6 +90,8 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
                          f"replacing {r.get('replaces'):g}" + (f" reported in {', '.join(_fmt(o) for o in replaced)}" if replaced else "")
                          + ". Use the revised value and mention the value it replaces.")
             flags.append({"type": "revision", "key": head, "value": r["value"], "replaces": r.get("replaces"),
+                          "sentence": f"This revised value replaces {_v(r.get('replaces'))}" +
+                                      (f" in {_where(replaced[0])}." if replaced else "."),
                           "labels": [o["label"] for o in replaced if o.get("label")],
                           "pages": [f"{r['doc_id']}:p{r['page']}"]})
             continue
@@ -88,6 +102,8 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
                 notes.append(f"OUTTURN REPLACES FORECAST ({head}): actual {_fmt(o)} replaces the forecast "
                              f"{', '.join(_fmt(f) for f in fc)}. Report the actual value and mention the forecast it replaces.")
                 flags.append({"type": "outturn", "key": head, "value": o["value"], "replaces": fc[0]["value"],
+                              "sentence": f"The outturn replaces the forecast of {_v(fc[0]['value'])}"
+                                          f" ({_where([f for f in fc if f['kind'] == 'forecast'][0] if any(f['kind'] == 'forecast' for f in fc) else fc[0])}).",
                               "labels": [o["label"]] + [f["label"] for f in fc if f.get("label") and f["kind"] == "forecast"]})
         # conflicts: different documents, both outturns, different values, no revision
         by_doc = {}
@@ -100,10 +116,13 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
                 if abs(a["value"] - b["value"]) > 1e-9:
                     hi, lo = sorted([a, b], key=lambda f: -TRUST_RANK.get(f["trust"], 0))
                     notes.append(f"CONFLICT ({head}): {_fmt(hi)} versus {_fmt(lo)}; no revision note links them. "
-                                 f"Status must be conflict: give both values and prefer {hi['value']:g} from the higher-trust source.")
+                                 f"Status must be conflict: give both values and prefer {_v(hi['value'])} from the higher-trust source.")
                     flags.append({"type": "conflict", "key": head, "preferred": hi["value"], "other": lo["value"],
                                   "labels": [x for x in (hi.get("label"), lo.get("label")) if x],
-                                  "docs": [hi["doc_id"], lo["doc_id"]]})
+                                  "docs": [hi["doc_id"], lo["doc_id"]],
+                                  "sentence": f"Sources disagree on {head}: {_where(hi)} ({hi['trust']} trust) reports "
+                                              f"{_v(hi['value'])}, {_where(lo)} ({lo['trust']} trust) reports {_v(lo['value'])}; "
+                                              f"prefer {_v(hi['value'])}."})
     return notes, flags
 
 

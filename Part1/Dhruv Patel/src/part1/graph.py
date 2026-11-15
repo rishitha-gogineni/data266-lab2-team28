@@ -352,13 +352,25 @@ class AnswerGraph:
             status = "session_override"
         flags = s.get("flags") or []
         named_source = bool(DOC_NAMED.search(s["question"]) or labels_in(s["question"]))
-        if status == "answered" and any(f["type"] == "conflict" for f in flags) and not named_source:
+        ans_vals = [abs(v) for v in numbers(answer)]
+
+        def mentions(x):
+            return x is not None and any(abs(v - abs(x)) < 1e-6 for v in ans_vals)
+
+        conflicts = [f for f in flags if f["type"] == "conflict" and (mentions(f["preferred"]) or mentions(f["other"]))]
+        if status in ("answered", "conflict") and conflicts and not named_source:
             status = "conflict"
+            for f in conflicts:
+                for lab in f["labels"]:
+                    if lab in by_label and lab not in figs:
+                        figs.append(lab)
+                if not (mentions(f["preferred"]) and mentions(f["other"])):
+                    answer = f"{answer} {f['sentence']}"
+        if status in ("answered", "session_override", "false_premise"):
             for f in flags:
-                if f["type"] == "conflict":
-                    for lab in f["labels"]:
-                        if lab in by_label and lab not in figs:
-                            figs.append(lab)
+                if f["type"] in ("outturn", "revision") and mentions(f["value"]) and not mentions(f.get("replaces")):
+                    answer = f"{answer} {f['sentence']}"
+                    break
         if status == "conflict" and not any(f["type"] == "conflict" for f in flags):
             trusts = {ev[i].trust_level for i in used}
             # DOC2 states that it supersedes DOC1 (outturns, revisions), so a disagreement between the
