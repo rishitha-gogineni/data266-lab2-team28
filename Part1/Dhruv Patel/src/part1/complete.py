@@ -5,8 +5,8 @@ data, so that required facts never depend on what the model happened to write:
 
 * Table values. For every table the answer references, the cells the question asks about (entity, measure,
   year or year range; follow-ups are resolved with the conversation) are read from the fact registry built at
-  ingestion. If the draft does not state one of them exactly, including its sign ("a deficit of 1.7%" does not
-  state -1.7), one sentence listing those cells is appended. Forecast cells are marked, and a forecast printed
+  ingestion. If the draft does not state one of them exactly, including its sign ("a deficit of 4%" does not
+  state -4.0), one sentence listing those cells is appended. Forecast cells are marked, and a forecast printed
   in brackets next to an outturn is shown with it.
 * Figure captions. A referenced figure is named with its full caption (vintage, base date, year), which is what
   tells near-identical charts apart.
@@ -36,7 +36,7 @@ FROM = re.compile(r"\b(?:after|since|following|from|starting in)\s+(?:the\s+)?" 
 # "through 2010" ends a span; "through the 2008 crisis" means during it, so it is not an end year
 UNTIL = re.compile(r"\b(?:(?:before|until|up to|prior to|leading up to)\s+(?:the\s+)?|through\s+)" + _YEAR + r"\b", re.I)
 
-# a question about a stretch of time that names no year ("before and during the crisis", "yearly", "over time")
+# a question about a stretch of time that names no year ("before and after", "yearly", "over time")
 SPAN_WORDS = re.compile(r"\b(before and during|during and after|before and after|yearly|each year|every year|year by year|"
                         r"over time|over the years|over the period|trend)\b", re.I)
 
@@ -128,7 +128,7 @@ def table_cells(label: str, doc_id: str, facts: list, ents: set, meas: set, want
     if not rows or not (ents or meas):
         return []
 
-    def said(f):  # magnitude match: "a deficit of 1.7%" uses the -1.7 cell
+    def said(f):  # magnitude match: "a deficit of 4%" uses the -4.0 cell
         return any(abs(abs(v) - abs(float(f["value"]))) < 1e-9 for v in stated)
 
     for dim, wanted in (("entity", ents), ("measure", meas)):

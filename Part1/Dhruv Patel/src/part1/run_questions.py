@@ -103,7 +103,11 @@ def main(argv=None):
               "total_seconds": round(time.time() - t_start, 1), "median_seconds_per_question": secs[len(secs) // 2] if secs else None,
               "peak_gpu_gb": peak_gpu_gb(), "errors": sum(1 for d in details if d["error"]), "details": details}
     Path(a.out).with_suffix(".timings.json").write_text(json.dumps(timing, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in timing.items() if k != "details"}))
+    summary = {k: v for k, v in timing.items() if k != "details"}
+    from .runinfo import write_manifest
+
+    manifest = write_manifest(a.out, qpath, a.retriever, summary)   # ties this CSV to this run and this commit
+    print(json.dumps({**summary, "commit": manifest["commit"][:10], "rows_sha256": manifest["rows_sha256"][:16]}))
 
 
 if __name__ == "__main__":

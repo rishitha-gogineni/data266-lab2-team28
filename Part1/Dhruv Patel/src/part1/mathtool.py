@@ -34,8 +34,8 @@ PLAN = """Decide whether answering the QUESTION needs arithmetic (a difference, 
 or applying a formula/law stated in the documents). If it does, list each calculation with typed operands.
 
 Rules:
-- Copy every document value exactly as printed in the EVIDENCE, FIGURE READINGS or NOTES, with its source
-  ("DOC2:Table A-2", "DOC1:p29", "DOC3:Figure B-4").
+- Copy every document value exactly as printed in the EVIDENCE, FIGURE READINGS or NOTES, with its source written as
+  the document id, a colon, then the printed table or figure label, or "p" and the page number.
 - A value the user supplied for this conversation has source "user assumption"; it replaces only that quantity.
 - A formula or law stated in a document must be written as the document states it, keeping its constants
   (for example a slope and a threshold) as operands with the page that states them.
@@ -50,10 +50,10 @@ Rules:
   slope * (growth - that level).
 
 Return {{"needed": true|false, "calculations": [{{"description": "...", "operands": [{{"name": "a", "entity": "...",
-"metric": "...", "year": "2012", "value": -0.7, "unit": "%", "source": "DOC2:Table A-2"}}], "expression": "a - b",
+"metric": "...", "year": "....", "value": <number as printed>, "unit": "%", "source": "<source>"}}], "expression": "a - b",
 "result_unit": "percentage points"}}]}}
-Write the JSON compactly on one line, without indentation. A question with two parts ("what would you predict, and what
-actually happened?") needs one calculation per part.
+Write the JSON compactly on one line, without indentation. A question that asks for two results needs one calculation
+per result.
 
 {context}
 
@@ -148,7 +148,7 @@ def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year
         return v, f"{op.get('metric') or op.get('name')} = {v:g} ({hit})"
     ent = find_entity(str(op.get("entity", ""))) or ""
     _, meas, _ = question_keys(f"{op.get('metric', '')}")
-    if not meas:  # models often put the measure in the entity field ("U.S. output growth outturn")
+    if not meas:  # models often put the measure in the entity field ("<country> <measure> outturn")
         _, meas, _ = question_keys(f"{op.get('entity', '')} {op.get('metric', '')}")
     if ent and len(meas) == 1 and YEAR.search(year):
         mea = next(iter(meas))
@@ -256,8 +256,7 @@ CHANGE_IN = re.compile(r"\bchange in (?:the )?([A-Za-z.\u2019' -]{3,60}?)(?=\s+(
 
 
 def registry_changes(question: str, facts: list, year_ctx: str = "") -> list[dict]:
-    """Year-over-year change of a rate that the question asks about ("what change in unemployment ... for 2012,
-    and what actually happened?"), computed from the fact registry only: value(year) - value(year - 1), each the
+    """Year-over-year change of a rate that the question asks about ("what change in <rate> ... for <year>?"), computed from the fact registry only: value(year) - value(year - 1), each the
     best vintage (revision > outturn > forecast). No model is involved. Output growth is itself a change, so
     "change in output" is not differenced."""
     m = CHANGE_IN.search(re.sub(r"\bU\.S\.", "US", question or ""))   # the dots of "U.S." do not end the phrase

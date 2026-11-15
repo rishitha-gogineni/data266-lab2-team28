@@ -3,7 +3,7 @@
 Built at start-up from the registry (raw table grids parsed at ingestion) and the fact registry. One row per
 printed value, with its source (document, table label, page, row, column) and, where the cell could be
 interpreted, the entity, measure, year or period, kind (outturn / forecast / revision) and whether a later
-outturn or revision has replaced it. A cell "2.3 (1.8)" gives two rows: the outturn and the bracketed forecast.
+outturn or revision has replaced it. A cell "x (y)" gives two rows: the outturn and the bracketed forecast.
 Appendix C is quarantined at ingestion and never reaches this store. The database is opened read-only for queries.
 """
 from __future__ import annotations

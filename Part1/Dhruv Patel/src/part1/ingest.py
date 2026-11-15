@@ -433,7 +433,7 @@ HEDGE_RE = re.compile(r"\b(forecasts?|expected|projected|estimate[ds]?|about|aro
 
 
 def text_facts(doc_id, page, text, trust) -> list[dict]:
-    """Precise statements of the form "<entity> <measure> ... 7.8% in 2012" in running text.
+    """Precise statements of the form "<entity> <measure> ... N.N% in YYYY" in running text.
 
     Hedged sentences (forecasts, approximations, averages, shares of GDP) are skipped, so only
     stated values become facts that can reveal a disagreement with a table elsewhere.

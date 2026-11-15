@@ -27,7 +27,7 @@ SQL_SYSTEM = ("You write SQLite queries over a table of values parsed from three
               "values yourself. Output one JSON object only.")
 SQL_PROMPT = """The table `cells` has one row per value printed in the documents' tables (and per precise value stated in their text).
 Columns: doc_id, table_label ('' when the value is stated in text), page, trust, row_group, row_label, column_label,
-entity, measure, year (integer; NULL for a multi-year period), period (only '2012' or '2000-2007', never other words), value (number),
+entity, measure, year (integer; NULL for a multi-year period), period (one year 'YYYY' or a range 'YYYY-YYYY', never other words), value (number),
 kind ('outturn' = actual, 'forecast', 'revision'), is_current (1 = not replaced by a later outturn or revision), note, cell.
 
 {card}
@@ -38,7 +38,7 @@ Rules:
 - Use entity, measure, table_label, row_label and column_label values exactly as listed above.
 - Do not filter on kind or is_current: return every vintage (forecast, outturn, revision) of the requested quantity from
   every document, so that replaced values and disagreements between documents stay visible.
-- A question about a span ("before the crisis", "after 2008", "since 2000") selects that span with year and/or period.
+- A question about a span ("before the crisis", "after <year>", "since <year>") selects that span with year and/or period.
 - "that year", "then", "it" refer to: {year_context}.
 - If the question cannot be answered from table values (an explanation, a definition, a date), return {{"sql": null}}.
 Return {{"sql": "SELECT * FROM cells WHERE ..."}}

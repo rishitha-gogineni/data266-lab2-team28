@@ -75,12 +75,12 @@ Rules:
 7. Several figures look almost identical (different vintage, base date, year or series). Use only the figure that matches the question and never mix values from two figures. Name the figure you used.
    Prefer exact numbers from tables and numbers printed on charts over values estimated ("~") from a chart.
    Mention a forecast or earlier value as "replaced" only when a NOTE or the evidence says so.
-9. If arithmetic is needed and no CALCULATOR note is given, list it in "calculations" as {"expression": "3.8 - 1.0", "result": 2.8}.
+9. If arithmetic is needed and no CALCULATOR note is given, list it in "calculations" as {"expression": "40.0 - 25.0", "result": 15.0}.
 8. In a follow-up ("And in 2013?", "that year", "it"), resolve the reference with the MOST RECENT turn of the conversation.
 10. Otherwise status "answered". Documents that merely omit something do not conflict.
 11. Write a complete answer of about 30-60 words (never more than 100): one or two full sentences that name the entity, the measure, the year and the value with its unit, and the table or figure label it comes from. When an actual replaces a forecast, give both values; when sources conflict, give both values with their documents; next to a user-assumed value, give the documented value. Never answer with a bare number. For explanation questions, explain in your own words from the evidence text and add the key numbers it gives. When the answer uses a figure or table, name it and state the vintage, base date or year its caption gives.
 12. Never do arithmetic yourself: when a CALCULATOR note is given, use its result and show its working exactly.
-Return ONLY a JSON object: {"answer": "...", "status": "answered|not_found|conflict|false_premise|session_override", "evidence_ids": ["ids of the evidence items you used"], "figure_references": ["exact labels such as Figure A-3 or Table 1-2 whose values you used"], "calculations": []}"""
+Return ONLY a JSON object: {"answer": "...", "status": "answered|not_found|conflict|false_premise|session_override", "evidence_ids": ["ids of the evidence items you used"], "figure_references": ["the exact printed labels of the figures and tables whose values you used"], "calculations": []}"""
 
 INSPECT = """Question: {question}
 This image is {label} ("{caption}") from {doc}.
@@ -473,7 +473,7 @@ class AnswerGraph:
                     if e.doc_id == want and e.evidence_id not in ids and sum(1 for x in ev if x.doc_id == want) < 4:
                         ev.insert(len(labelled), e)
                         ids.add(e.evidence_id)
-        # a named law/curve/rule ("Okun's law as stated in Document 1"): the passage that states its numbers
+        # a named law, curve or rule: the passage that states its numbers
         if hasattr(self.retriever, "all_evidence"):
             for e in reversed(concept_passages(s["question"], self.retriever.all_evidence(),
                                                 f"DOC{m_doc.group(1)}" if m_doc else "")):
@@ -849,7 +849,7 @@ class AnswerGraph:
         nums = [n for n in o["numbers"] if not re.fullmatch(r"-?(19|20)\d\d", n)]
         clause = next((c for c in re.split(r"(?<=[.?!;])\s+|,\s+", o["statement"]) if any(n in c for n in nums)), o["statement"])
         ctx = " ".join([o["statement"]] + [t.question for t in mem.turns[-2:]])
-        ents, meas, years = answer_keys(clause)   # "output fell by 6.0%" names output growth
+        ents, meas, years = answer_keys(clause)   # "output fell by N%" names output growth
         e2, m2, y2 = answer_keys(ctx)
         ents, meas, years = ents or e2, meas or m2, years or y2
         if len(meas) != 1 or not years:
