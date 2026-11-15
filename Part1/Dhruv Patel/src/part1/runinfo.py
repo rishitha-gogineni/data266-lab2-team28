@@ -39,6 +39,7 @@ def _git(*args) -> str:
 
 def write_manifest(out, questions_path, retriever: str, timing: dict | None = None) -> dict:
     from . import contracts
+    from .polish import switches
 
     src_dir = str(Path(__file__).resolve().parent)
     commit = os.environ.get("P1_COMMIT") or _git("rev-parse", "HEAD")
@@ -60,6 +61,7 @@ def write_manifest(out, questions_path, retriever: str, timing: dict | None = No
         "vlm_quantization": os.environ.get("P1_VLM_QUANT", "none"),
         "sql_agent": os.environ.get("P1_SQL", "1") == "1",
         "judge": os.environ.get("P1_JUDGE", "1") == "1",
+        "switches": switches(),
         "seed": contracts.SEED,
         "finished_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timing": timing or {},

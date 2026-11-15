@@ -140,6 +140,33 @@ def key_rows(db_path, ents: set, meas: set, years: set, span: tuple = (None, Non
         con.close()
 
 
+def series_rows(db_path, rows: list[dict]) -> list[dict]:
+    """Every cell of the table series (same table, entity and measure) the given rows belong to. A question about a
+    stretch of time with no year needs the whole series, whichever periods the model-written query happened to list."""
+    groups = list(dict.fromkeys((r["doc_id"], r["table_label"], r["entity"], r["measure"]) for r in rows
+                                if r["table_label"] and r["entity"] and r["measure"]))[:3]
+    if not groups:
+        return []
+    con = connect_readonly(db_path)
+    try:
+        out = []
+        for g in groups:
+            out += [dict(r) for r in con.execute(
+                "SELECT * FROM cells WHERE doc_id=? AND table_label=? AND entity=? AND measure=? ORDER BY rowid LIMIT ?",
+                (*g, MAX_SQL_ROWS))]
+        return out
+    finally:
+        con.close()
+
+
+def _start(r: dict) -> int:
+    """First year a row covers (a multi-year average sorts at the start of its period)."""
+    if r["year"] is not None:
+        return int(r["year"])
+    m = re.match(r"(\d{4})", str(r.get("period") or ""))
+    return int(m.group(1)) if m else 9999
+
+
 def _ident(r: dict) -> tuple:
     return (r["doc_id"], r["table_label"], r["page"], r["row_group"], r["row_label"], r["column_label"], r["kind"], r["value"])
 
@@ -180,12 +207,13 @@ def prune(rows: list[dict]) -> list[dict]:
             if v not in seen:
                 seen.add(v)
                 out.append(dict(r, tag="replaced by a later value"))
-    out.sort(key=lambda r: (r["entity"], r["measure"], r["year"] is None, r["year"] or 0, r.get("tag") != "current"))
+    # chronological within a series, so a period average stands before the years that follow it
+    out.sort(key=lambda r: (r["entity"], r["measure"], _start(r), r["year"] is None, r.get("tag") != "current"))
     return out
 
 
 def query_tables(vlm, db_path, question: str, keys: tuple, context: str = "", year_context: str = "", card: str = "",
-                 log: Optional[list] = None, span: tuple = (None, None)) -> dict:
+                 log: Optional[list] = None, span: tuple = (None, None), whole_series: bool = False) -> dict:
     """Model-written SQL (one retry with the error), plus the keyed rows the question itself names."""
     card = card or schema_card(db_path)
     ctx = f"CONVERSATION SO FAR:\n{context}\n\n" if context else ""
@@ -205,6 +233,9 @@ def query_tables(vlm, db_path, question: str, keys: tuple, context: str = "", ye
         rows, err = run_sql(db_path, sql)
         if not err:
             break
+    if whole_series and rows:
+        have = {_ident(r) for r in rows}
+        rows = rows + [r for r in series_rows(db_path, rows) if _ident(r) not in have]
     ents, meas, years = keys
     keyed = key_rows(db_path, ents, meas, years, span)
     seen = {_ident(r) for r in rows}
@@ -240,7 +271,8 @@ def rows_note(rows: list[dict]) -> list[str]:
     return out
 
 
-def stated_sources(rows: list[dict], stated: list[float], cited_labels: list, exclude: tuple = ()) -> tuple[list, list]:
+def stated_sources(rows: list[dict], stated: list[float], cited_labels: list, exclude: tuple = (),
+                   include_replaced: bool = False) -> tuple[list, list]:
     """Sources to cite for the row values the answer states: (table labels, page citations).
 
     One source per value: nothing is added when a table already cited holds the value; otherwise the current,
@@ -254,7 +286,8 @@ def stated_sources(rows: list[dict], stated: list[float], cited_labels: list, ex
         if r["value"] is not None:
             by_val.setdefault(round(abs(float(r["value"])), 9), []).append(r)
     for mag, rs in by_val.items():
-        rs = [r for r in rs if r["is_current"]]      # a replaced forecast is mentioned, it is not a source of the answer
+        if not include_replaced:
+            rs = [r for r in rs if r["is_current"]]  # a replaced forecast is mentioned, it is not a source of the answer
         if not rs or mag not in mags or any(r["table_label"] in cited for r in rs):
             continue
         best = sorted(rs, key=lambda r: (-int(r["is_current"] or 0), r["note"] == BRACKET_NOTE, -TRUST_RANK.get(str(r["trust"]).lower(), 0)))[0]

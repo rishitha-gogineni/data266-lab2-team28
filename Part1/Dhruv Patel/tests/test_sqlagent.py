@@ -134,3 +134,25 @@ def test_keyed_rows_follow_a_year_span(db):
     rows = key_rows(db, {"Euro area"}, {"unemployment"}, set(), span=(2011, None))
     assert sorted({r["year"] for r in rows}) == [2011, 2012]
     assert key_rows(db, {"Euro area"}, {"unemployment"}, set()) == []
+
+
+def test_span_question_gets_the_whole_series_in_time_order(tmp_path):
+    db = build(tmp_path, [TABLE], FACTS)
+
+    class Stub:
+        def generate(self, *a, **k):
+            return '{"sql": "SELECT * FROM cells WHERE entity = \'Euro area\' AND measure = \'unemployment\' AND period IN (\'2012\')"}'
+
+    part = query_tables(Stub(), db, "q", (set(), set(), set()))["rows"]
+    full = query_tables(Stub(), db, "q", (set(), set(), set()), whole_series=True)["rows"]
+    assert {r["period"] for r in part} == {"2012"}
+    cur = [r["period"] for r in full if r.get("tag") != "replaced by a later value"]
+    assert cur == sorted(cur) and "2000-2007" in cur and "2011" in cur and cur[0] == "2000-2007"
+
+
+def test_replaced_forecast_can_be_a_cited_source_when_asked():
+    rows = [{"value": 9.9, "is_current": 0, "table_label": "Table X-9", "doc_id": "DOC1", "page": 7, "note": "", "trust": "high"},
+            {"value": 11.4, "is_current": 1, "table_label": "Table X-2", "doc_id": "DOC2", "page": 3, "note": "", "trust": "high"}]
+    assert stated_sources(rows, [11.4, 9.9], []) == (["Table X-2"], [])
+    assert stated_sources(rows, [11.4, 9.9], [], include_replaced=True) == (["Table X-9", "Table X-2"], []) or \
+        stated_sources(rows, [11.4, 9.9], [], include_replaced=True) == (["Table X-2", "Table X-9"], [])

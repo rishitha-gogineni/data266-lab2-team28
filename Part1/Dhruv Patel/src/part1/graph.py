@@ -23,7 +23,8 @@ from langgraph.graph import END, START, StateGraph
 from .checks import check_answer, numbers, truncate_words
 from .complete import complete_answer, keys as answer_keys
 from .concepts import concept_passages
-from .complete import conversation_keys, signed_numbers, year_span
+from .complete import SPAN_WORDS, conversation_keys, signed_numbers, year_span
+from .polish import drop_uncited_pointers, is_explanation, rounded_note, switch, trim_after_values
 from .sqlagent import query_tables, rows_note, stated_sources, wants_tables
 from .contracts import STATUSES, Evidence, Retriever
 from .labels import VALID_LABEL, base_label, labels_in
@@ -295,11 +296,13 @@ def ensure_calculations(answer: str, calcs: list) -> str:
         r = c["result"]
         rv = abs(round(r, 2))
         vals = [abs(v) for v in numbers(answer)]
-        if any(abs(v - rv) < 0.006 for v in vals):
-            if c["working"] not in answer:
-                answer = f"{answer} Working: {c['working']} {c['unit']}".rstrip() + "."
+        shown = f"{c['working']} {c['unit']}".rstrip()
+        about = rounded_note(c)
+        if any(abs(v - rv) < 0.006 for v in vals) and c["working"] in answer:
+            if about and about.strip() not in answer and shown in answer:
+                answer = answer.replace(shown, shown + about, 1)
             continue
-        answer = f"{answer} Working: {c['working']} {c['unit']}".rstrip() + "."
+        answer = f"{answer} Working: {shown}{about}."
     return answer
 
 class TurnState(TypedDict, total=False):
@@ -610,7 +613,10 @@ class AnswerGraph:
                 trace = []
                 res = query_tables(self.vlm, self.table_db, s["question"], qkeys,
                                    context=mem.history_text(2) if mem.turns else "", year_context=year_context(mem),
-                                   card=self._card, log=trace, span=year_span(s["question"]))
+                                   card=self._card, log=trace, span=year_span(s["question"]),
+                                   # a stretch of time with no year ("yearly", "over time"): the whole table series
+                                   whole_series=bool(SPAN_WORDS.search(s["question"])) and not answer_keys(s["question"])[2]
+                                   and year_span(s["question"]) == (None, None))
                 rows = res["rows"]
                 info = {"sql": res["sql"], "error": res["error"], "tries": res["tries"], "rows": len(rows),
                         "keyed_added": res["keyed_added"]}
@@ -686,10 +692,15 @@ class AnswerGraph:
             parts.append("USER-SUPPLIED VALUES FOR THIS CONVERSATION ONLY (not in the documents):\n" +
                          "\n".join(f"- {o['statement']}" for o in mem.overrides))
         evs = []
+        # a "why" question is answered from the text. The model-written chart description (approximate values, a
+        # search aid) is then shown only for a figure the question names or that was read for this question.
+        explain = (s.get("needs") or {}).get("operation") == "explain"
+        asked = set(labels_in(s["question"])) | {l for k in (s.get("readings") or {}) for l in labels_in(str(k))}
         for e in s["evidence"][:11]:
             head = f"[{e.evidence_id}] {e.doc_id} page {e.page} {e.kind}" + (f" {e.label}" if e.label else "") + f" ({e.trust_level} trust)"
+            show_desc = "Description (model-written" in e.text and not (explain and e.label not in asked)
             body = e.text if e.kind != "figure" else e.text.split("\nText printed in the figure:")[0] + \
-                ("\n" + e.text.split("Description (model-written, search aid):")[-1][:500] if "Description (model-written" in e.text else "")
+                ("\n" + e.text.split("Description (model-written, search aid):")[-1][:500] if show_desc else "")
             evs.append(head + ":\n" + body[:1300])
         parts.append("EVIDENCE:\n" + "\n\n".join(evs))
         if s.get("readings"):
@@ -799,6 +810,8 @@ class AnswerGraph:
             answer = self._add_document_value(answer, s)
         if tt == "injection" and status == "false_premise":
             status = "answered"
+        if status == "false_premise":
+            answer = trim_after_values(answer)      # say what the documents show and stop
         answer = fix_calculations(answer, obj.get("calculations"))
         if status != "not_found" and s.get("calcs"):
             answer = ensure_calculations(answer, s["calcs"])
@@ -828,10 +841,28 @@ class AnswerGraph:
         # SQL rows: a table value the answer states is cited to its table (or page) when no cited table holds it
         if s.get("table_rows") and status != "not_found" and not named_source:
             user_vals = [float(n) for o in mem.overrides for n in o["numbers"] if re.fullmatch(r"-?\d+(?:\.\d+)?", n)]
-            t_labels, t_pages = stated_sources(s["table_rows"], signed_numbers(answer), figs, exclude=tuple(user_vals))
+            t_labels, t_pages = stated_sources(s["table_rows"], signed_numbers(answer), figs, exclude=tuple(user_vals),
+                                               include_replaced=switch("P1_FORECAST_SOURCE") == "1")
             figs = (figs + [l for l in t_labels if l in by_label and l not in figs])[:4]
             extra_pages = extra_pages + t_pages
-        cites = cite(figs, status, s["evidence"], chosen, model_ids, answer, extra_pages)
+        if switch("P1_FORECAST_SOURCE") == "1" and status in ("answered", "conflict") and not named_source:
+            # convention switch: an actual that replaces a forecast also references the forecast's table
+            now_vals = [abs(v) for v in numbers(answer)]
+            for f in flags:
+                if f["type"] in ("outturn", "revision") and f.get("replaces") is not None and \
+                        all(any(abs(v - abs(x)) < 1e-6 for v in now_vals) for x in (f["value"], f["replaces"])):
+                    figs = (figs + [l for l in f.get("labels", []) if l in by_label and l not in figs])[:4]
+        if switch("P1_EXPLAIN_REFS") == "none" and status == "answered" and not named_source and \
+                tt not in ("user_value", "permanent_change", "injection") and \
+                is_explanation(s["question"], (s.get("needs") or {}).get("operation", "")):
+            # convention switch: an explanation is drawn from the text, so it cites pages and no figure or table
+            figs = []
+            chosen = [i for i in chosen if i in ev and ev[i].kind == "text"]
+            if not any(i in ev and ev[i].kind == "text" for i in chosen + model_ids):
+                model_ids = model_ids + [e.evidence_id for e in s["evidence"][:6] if e.kind == "text"][:2]
+        cites = cite(figs, status, s["evidence"], chosen, model_ids, answer, extra_pages,
+                     pair_pages=switch("P1_LABEL_PAGES") == "1", max_text_pages=int(switch("P1_TEXT_PAGES")))
+        answer = drop_uncited_pointers(answer, cites, s["evidence"])
         # answer completion in code: table values and figure captions the draft left out, taken only from
         # the sources already referenced (so the references and citations above do not change)
         if status != "not_found":
@@ -900,6 +931,7 @@ class AnswerGraph:
         labels = {e.label for e in ev if e.label}
         cites = {e.citation for e in ev} | {f"{e.doc_id}:p{e.page}" for e in ev}
         sources = [e.text for e in ev] + list((s.get("readings") or {}).values()) + list(s.get("notes") or []) + \
+                  [rounded_note(c) for c in (s.get("calcs") or [])] + \
                   [o["statement"] for o in s["memory"].overrides] + [s["question"]] + \
                   [t.answer.get("answer", "") for t in s["memory"].turns]
         problems = check_answer(d, labels, cites, sources)

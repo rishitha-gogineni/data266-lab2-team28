@@ -24,7 +24,7 @@ def main(argv):
         return 1
     print(json.dumps({"file": argv[0], "single_run": True, "commit": hit["commit"],
                       "uncommitted_source_changes": hit["uncommitted_source_changes"], "models": hit["models"],
-                      "vlm_quantization": hit["vlm_quantization"], "finished_utc": hit["finished_utc"], "manifest": hit["manifest"]}))
+                      "vlm_quantization": hit["vlm_quantization"], "switches": hit.get("switches"), "finished_utc": hit["finished_utc"], "manifest": hit["manifest"]}))
     return 0
 
 

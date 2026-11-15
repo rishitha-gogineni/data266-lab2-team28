@@ -69,7 +69,7 @@ def find_figures(question: str, answer: str, status: str, evidence: list, chosen
 
 
 def cite(figs: list[str], status: str, evidence: list, chosen_ids: list, model_ids: list, answer: str,
-         extra_pages: list[str]) -> list[str]:
+         extra_pages: list[str], pair_pages: bool = False, max_text_pages: int = 3) -> list[str]:
     if status == "not_found":
         return []
     ev = {e.evidence_id: e for e in evidence if e.trust_level.lower() != "low"}
@@ -94,10 +94,16 @@ def cite(figs: list[str], status: str, evidence: list, chosen_ids: list, model_i
                 scored.append((-ov, model_ids.index(i), f"{e.doc_id}:p{e.page}"))
         pages = [p for _, _, p in sorted(scored)]
     pages += [p for p in extra_pages if re.fullmatch(r"DOC\d:p\d+", p)]
-    pages = list(dict.fromkeys(pages))[:3]
+    pages = list(dict.fromkeys(pages))[:3 if figs else max_text_pages]
     if figs and not pages and status in ("answered",):
         locs = {(by_label[l].doc_id, by_label[l].page) for l in figs if l in by_label}
         if len(locs) == 1:
             d, p = next(iter(locs))
             pages = [f"{d}:p{p}"]
+    if pair_pages and figs:
+        paired = []
+        for l in figs:
+            if l in by_label:
+                paired += [f"{by_label[l].doc_id}:{l}", f"{by_label[l].doc_id}:p{by_label[l].page}"]
+        return list(dict.fromkeys(paired + pages))[:6]
     return list(dict.fromkeys(cites + pages))[:6]
