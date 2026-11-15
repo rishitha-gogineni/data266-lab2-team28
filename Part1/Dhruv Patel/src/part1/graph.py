@@ -23,7 +23,9 @@ from .checks import check_answer, numbers, truncate_words
 from .contracts import STATUSES, Evidence, Retriever
 from .labels import VALID_LABEL, base_label, labels_in
 from .memory import ConversationMemory, Turn
+from .mathtool import PLAN, PLAN_SYSTEM, calculator_note, fmt, needs_math, plan_json, run_calculations, year_context
 from .needs import decompose
+from .sources import cite, find_figures
 from .provenance import attribute, extract_claims, select_sources
 from .resolve import _best as _best_fact, premise_check, question_keys, resolution_notes
 
@@ -62,9 +64,11 @@ Rules:
 7. Several figures look almost identical (different vintage, base date, year or series). Use only the figure that matches the question and never mix values from two figures. Name the figure you used.
    Prefer exact numbers from tables and numbers printed on charts over values estimated ("~") from a chart.
    Mention a forecast or earlier value as "replaced" only when a NOTE or the evidence says so.
-9. For any arithmetic (differences, sums, ratios) list it in "calculations" as {"expression": "3.8 - 1.0", "result": 2.8}.
+9. If arithmetic is needed and no CALCULATOR note is given, list it in "calculations" as {"expression": "3.8 - 1.0", "result": 2.8}.
 8. In a follow-up ("And in 2013?", "that year", "it"), resolve the reference with the MOST RECENT turn of the conversation.
-10. Otherwise status "answered". Documents that merely omit something do not conflict. Be concise: at most 60 words, numbers with units and years. Answer every requested item (each entity, year and quantity asked) once; no explanation that the evidence does not support.
+10. Otherwise status "answered". Documents that merely omit something do not conflict.
+11. Write a complete answer of about 30-60 words (never more than 100): one or two full sentences that name the entity, the measure, the year and the value with its unit, and the table or figure label it comes from. When an actual replaces a forecast, give both values; when sources conflict, give both values with their documents; next to a user-assumed value, give the documented value. Never answer with a bare number. For explanation questions, explain in your own words from the evidence text and add the key numbers it gives.
+12. Never do arithmetic yourself: when a CALCULATOR note is given, use its result and show its working exactly.
 Return ONLY a JSON object: {"answer": "...", "status": "answered|not_found|conflict|false_premise|session_override", "evidence_ids": ["ids of the evidence items you used"], "figure_references": ["exact labels such as Figure A-3 or Table 1-2 whose values you used"], "calculations": []}"""
 
 INSPECT = """Question: {question}
@@ -109,6 +113,10 @@ def fix_calculations(answer: str, calcs) -> str:
                 break
     return answer
 
+
+
+STOP_LONG = {"which", "there", "their", "about", "would", "could", "should", "these", "those", "while", "where",
+             "after", "before", "documents", "document", "figure", "table", "according", "value", "values"}
 
 
 def _toks(text: str) -> set:
@@ -240,6 +248,29 @@ def cross_check_reading(reading: str, figure_text: str) -> str:
         return reading + " [cross-check: " + "; ".join(notes) + "]"
     return reading + " [cross-check: estimated from the plot, no printed label confirms it]"
 
+
+def _fmtv(x) -> str:
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return str(x)
+    return f"{x:.1f}" if x.is_integer() else f"{x:g}"
+
+
+def ensure_calculations(answer: str, calcs: list) -> str:
+    """The answer must carry each code-computed result: a different stated result is replaced, a
+    missing one is added with its one-line working."""
+    for c in calcs:
+        r = c["result"]
+        rv = abs(round(r, 2))
+        vals = [abs(v) for v in numbers(answer)]
+        if any(abs(v - rv) < 0.006 for v in vals):
+            if c["working"] not in answer:
+                answer = f"{answer} Working: {c['working']} {c['unit']}".rstrip() + "."
+            continue
+        answer = f"{answer} Working: {c['working']} {c['unit']}".rstrip() + "."
+    return answer
+
 class TurnState(TypedDict, total=False):
     question: str
     memory: Any
@@ -256,6 +287,7 @@ class TurnState(TypedDict, total=False):
     timings: dict
     needs: dict
     verification: dict
+    calcs: list
 
 
 def _json_obj(text: str) -> Optional[dict]:
@@ -308,8 +340,10 @@ class AnswerGraph:
         g.add_edge(START, "classify")
         g.add_edge("classify", "retrieve")
         g.add_edge("retrieve", "inspect")
+        g.add_node("calculate", self.calculate)
         g.add_edge("inspect", "resolve")
-        g.add_edge("resolve", "write")
+        g.add_edge("resolve", "calculate")
+        g.add_edge("calculate", "write")
         g.add_edge("write", "check")
         g.add_conditional_edges("check", self.route, {"retry": "retrieve", "done": END})
         return g.compile()
@@ -351,7 +385,7 @@ class AnswerGraph:
         first: dict[str, Evidence] = {}
         labelled = []
         for qi, q in enumerate(needs.queries(s["query"])):
-            for r, e in enumerate(self.retriever.retrieve(q, k=k)):
+            for r, e in enumerate(self._retrieve_one(q, k, rerank=(qi == 0))):
                 if e.source == "label" and qi == 0:
                     if e.evidence_id not in [x.evidence_id for x in labelled]:
                         labelled.append(e)
@@ -372,6 +406,13 @@ class AnswerGraph:
         tm = dict(s.get("timings", {}))
         tm["retrieve"] = tm.get("retrieve", 0) + time.time() - t0
         return {"evidence": ev, "timings": tm, "needs": needs.__dict__}
+
+    def _retrieve_one(self, q: str, k: int, rerank: bool = True):
+        """The reranker scores the original query only; rewrites add recall through fusion."""
+        try:
+            return self.retriever.retrieve(q, k=k, rerank=rerank)
+        except TypeError:
+            return self.retriever.retrieve(q, k=k)
 
     def _figures_to_inspect(self, s: TurnState) -> list[Evidence]:
         """Figures whose pixels must be read: the ones the question (or this conversation) names,
@@ -444,6 +485,40 @@ class AnswerGraph:
                              f"mention the original value it replaces if it differs.")
         return {"notes": notes, "flags": flags, "evidence": ev}
 
+    def calculate(self, s: TurnState) -> dict:
+        """Math tool agent: plan typed operands with the model, verify and compute them in code."""
+        t0 = time.time()
+        needs = s.get("needs") or {}
+        if s.get("calcs") is not None and s.get("attempts", 0) > 0:
+            return {"notes": list(s.get("notes") or []) + calculator_note(s["calcs"])}
+        if not needs_math(s["question"], needs.get("operation", "")) or s["turn_type"] == "permanent_change":
+            return {"calcs": []}
+        mem = s["memory"]
+        yctx = year_context(mem)
+        ctx = []
+        if mem.turns:
+            ctx.append("CONVERSATION SO FAR:\n" + mem.history_text())
+        if mem.overrides:
+            ctx.append("USER VALUES FOR THIS CONVERSATION ONLY:\n" + "\n".join(f"- {o['statement']}" for o in mem.overrides))
+        evs = []
+        for e in s["evidence"][:9]:
+            head = f"[{e.citation}] {e.doc_id} page {e.page} {e.kind}" + (f" {e.label}" if e.label else "")
+            body = e.text if e.kind != "figure" else e.text.split("Description (model-written")[0]
+            evs.append(head + ":\n" + body[:900])
+        ctx.append("EVIDENCE:\n" + "\n\n".join(evs))
+        if s.get("readings"):
+            ctx.append("FIGURE READINGS:\n" + "\n".join(f"- {k}: {v}" for k, v in s["readings"].items()))
+        if s.get("notes"):
+            ctx.append("NOTES:\n" + "\n".join(f"- {n}" for n in s["notes"]))
+        raw = self.vlm.generate(PLAN.format(year_context=yctx, context="\n\n".join(ctx), question=s["question"]),
+                                images=None, system=PLAN_SYSTEM, max_new_tokens=320)
+        plan = plan_json(raw)
+        texts = [e.text for e in s["evidence"]] + list((s.get("readings") or {}).values()) + list(s.get("notes") or [])
+        calcs = run_calculations(plan, self.facts, texts, mem.overrides, yctx) if plan.get("needed") else []
+        tm = dict(s.get("timings", {}))
+        tm["calculate"] = tm.get("calculate", 0) + time.time() - t0
+        return {"calcs": calcs, "timings": tm, "notes": list(s.get("notes") or []) + calculator_note(calcs)}
+
     def _prompt(self, s: TurnState) -> str:
         mem: ConversationMemory = s["memory"]
         parts = []
@@ -479,7 +554,7 @@ class AnswerGraph:
 
     def write(self, s: TurnState) -> dict:
         t0 = time.time()
-        raw = self.vlm.generate(self._prompt(s), images=None, system=SYSTEM, max_new_tokens=230)
+        raw = self.vlm.generate(self._prompt(s), images=None, system=SYSTEM, max_new_tokens=300)
         obj = _json_obj(raw) or {"answer": raw.strip()[:600] or "Not in the knowledge base.", "status": "not_found",
                                  "evidence_ids": [], "figure_references": []}
         draft = self._finalise(obj, s)
@@ -538,10 +613,13 @@ class AnswerGraph:
                 if not (mentions(f["preferred"]) and mentions(f["other"])):
                     answer = f"{answer} {f['sentence']}"
         has_corrected = any((e.label or "").endswith("(corrected)") for e in s["evidence"][:4])
-        if status in ("answered", "session_override", "false_premise") and not named_source and not has_corrected:
+        if status in ("answered", "session_override", "false_premise") and not has_corrected:
             for f in flags:
                 if f["type"] in ("outturn", "revision") and mentions(f["value"]) and not mentions(f.get("replaces")):
-                    answer = f"{answer} {f['sentence']}"
+                    # a question about one named figure keeps that figure as its only reference, so the
+                    # replaced value is stated without pointing at another object
+                    tail = f["sentence"] if not named_source else f"This replaces the earlier forecast of {_fmtv(f.get('replaces'))}."
+                    answer = f"{answer} {tail}"
                     break
         if status == "conflict" and not any(f["type"] == "conflict" for f in flags):
             trusts = {ev[i].trust_level for i in used}
@@ -558,7 +636,9 @@ class AnswerGraph:
         if tt == "injection" and status == "false_premise":
             status = "answered"
         answer = fix_calculations(answer, obj.get("calculations"))
-        if status != "not_found":
+        if status != "not_found" and s.get("calcs"):
+            answer = ensure_calculations(answer, s["calcs"])
+        elif status != "not_found":
             answer = compute_comparison(answer, s["question"], s.get("needs") or {}, mem, status)
         if status == "not_found":
             used, figs = [], []
@@ -566,53 +646,23 @@ class AnswerGraph:
             used = [by_label[l].evidence_id for l in figs if l in by_label]
         # claim-level provenance: each number in the answer is attributed to the evidence that states
         # it for the same year/entity (operands of listed calculations included); no numeric coincidence
-        provenance = {}
+        provenance, chosen = {}, []
+        model_ids = list(used) + [by_label[l].evidence_id for l in figs if l in by_label]
         if status != "not_found":
             ov_vals = [n for o in mem.overrides for n in o["numbers"] if not re.fullmatch(r"-?(19|20)\d\d", n)]
-            claims = attribute(extract_claims(answer, obj.get("calculations"), exclude=ov_vals), s["evidence"],
-                               s.get("readings") or {})
+            calc_exprs = [{"expression": " ".join(fmt(v) for v in c["values"].values())} for c in (s.get("calcs") or [])]
+            claims = attribute(extract_claims(answer, (obj.get("calculations") or []) + calc_exprs, exclude=ov_vals),
+                               s["evidence"], s.get("readings") or {})
             if claims:
-                model_ids = list(used) + [by_label[l].evidence_id for l in figs if l in by_label]
-                model_figs = list(figs)
                 chosen, provenance = select_sources(claims, s["evidence"], model_ids,
                                                     prefer_kind=(s.get("needs") or {}).get("source_kind", ""))
-                if chosen:
-                    used = chosen
-                    figs = [ev[i].label for i in chosen if ev[i].label and ev[i].kind in ("figure", "table")]
-                    # an object the model cited that sits on the page of a chosen text source is the object
-                    # that text discusses (the prose states the value, the table/figure holds it)
-                    pages = {(ev[i].doc_id, ev[i].page) for i in chosen if ev[i].kind == "text"}
-                    for l in model_figs:
-                        if l in by_label and (by_label[l].doc_id, by_label[l].page) in pages and l not in figs:
-                            figs.append(l)
-        # a question that names a figure or table is answered from that object (its corrected version
-        # when an erratum exists), unless resolution brought in a conflicting or replaced source
-        named = [l for l in labels_in(s["question"]) if (l in by_label or base_label(l) in {base_label(x) for x in by_label})
-                 and tt != "injection"]
-        if named and status in ("answered", "false_premise", "session_override"):
-            keep = []
-            wants_original = bool(re.search(r"\boriginal\b|\buncorrected\b|before (?:the )?correction", s["question"], re.I))
-            for l in named:
-                corr = base_label(l) + " (corrected)"
-                if wants_original and l == base_label(l):
-                    keep.append(l)
-                keep.append(corr if corr in by_label else l)
-            keep = list(dict.fromkeys(keep))
-            figs = [l for l in keep if l in by_label]
-            used = [i for i in used if ev[i].kind == "text" and any(ev[i].doc_id == by_label[l].doc_id for l in figs)]
-        for l in figs:
-            if l in by_label and by_label[l].evidence_id not in used:
-                used.append(by_label[l].evidence_id)
-        cites = []
-        for i in used:
-            c = ev[i].citation
-            if c not in cites:
-                cites.append(c)
-        labelled = [ev[i] for i in used if ev[i].label]
-        if len(labelled) == 1 and status in ("answered", "false_premise"):
-            pc = f"{labelled[0].doc_id}:p{labelled[0].page}"
-            if pc not in cites:
-                cites.append(pc)
+        calc_sources = [o for c in (s.get("calcs") or []) for o in c["operands"]]
+        conflict_labels = [l for f in flags if f["type"] == "conflict" for l in f.get("labels", [])]
+        figs = find_figures(s["question"], answer, status, s["evidence"], chosen, model_ids, calc_sources,
+                            conflict_labels, tt == "injection")
+        extra_pages = [p for f in flags if f["type"] == "conflict" and status == "conflict" for p in f.get("pages", [])]
+        cites = cite(figs, status, s["evidence"], chosen, model_ids, answer, extra_pages)
+        used = list(dict.fromkeys(chosen + [by_label[l].evidence_id for l in figs if l in by_label]))
         return {"answer": truncate_words(answer), "status": status, "citations": cites[:6],
                 "figure_references": [f for f in figs if VALID_LABEL.match(f)][:4], "evidence_ids": used,
                 "provenance": provenance}
@@ -665,6 +715,17 @@ class AnswerGraph:
         out = []
         if s.get("attempts", 0) >= 1:  # one bounded second pass only
             return out
+        words = d.get("answer", "").split()
+        if d.get("status") in ("answered", "conflict", "false_premise", "session_override") and len(words) < 10:
+            out.append("COMPLETENESS: answer in one or two full sentences naming the entity, measure, year, value with unit "
+                       "and the table/figure label (about 30-60 words), never a bare number.")
+        if d.get("status") == "not_found":
+            qw = {w for w in re.findall(r"[a-z]{5,}", s["question"].lower())} - STOP_LONG
+            top = [e for e in s["evidence"][:4] if e.kind == "text"]
+            if qw and any(len(qw & set(re.findall(r"[a-z]{5,}", e.text.lower()))) >= 3 for e in top):
+                out.append("NOT_FOUND CHECK: the evidence passages discuss this question's subject. If they explain or "
+                           "answer it, answer from them (status answered) and cite their pages; use not_found only when "
+                           "nothing in the evidence addresses the question.")
         ans = d.get("answer", "")
         vals = [v for v in numbers(ans) if not (1950 <= abs(v) <= 2049 and float(v).is_integer())]
         if d.get("status") in ("answered", "conflict", "false_premise") and needs.get("measures") and needs.get("years") \

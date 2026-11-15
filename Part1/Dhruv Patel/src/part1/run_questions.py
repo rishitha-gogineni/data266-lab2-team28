@@ -1,6 +1,6 @@
 """Answer every question of QUESTIONS_PATH and write submission.csv (no manual step).
 
-  python -m part1.run_questions [--retriever hybrid] [--out submission.csv]
+  python -m part1.run_questions [--retriever hybrid_rerank] [--out submission.csv]
 
 Builds whatever is missing first (ingestion, figure descriptions, indexes), then
 answers each conversation turn by turn with fresh memory.
@@ -69,7 +69,7 @@ def answer_all(q: pd.DataFrame, graph, log_path=None) -> tuple[list[dict], list[
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--retriever", default=os.environ.get("P1_RETRIEVER", "hybrid"))
+    ap.add_argument("--retriever", default=os.environ.get("P1_RETRIEVER", "hybrid_rerank"))
     ap.add_argument("--out", default="submission.csv")
     a = ap.parse_args(argv)
     t_start = time.time()

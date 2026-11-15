@@ -1,0 +1,211 @@
+
+"""Math tool agent: the writer model never does arithmetic.
+
+1. A planner call (Qwen3-VL in text mode) proposes calculations as typed operands
+   (entity, metric, year, value, unit, source) plus an expression over operand names.
+   Formulas stated in the documents are written as stated, with their constants as operands.
+2. Code checks every operand: document values are re-read from the structured fact registry
+   when entity/metric/year identify a fact, otherwise they must appear in the evidence text;
+   "user assumption" operands must match a value the user supplied in THIS conversation.
+3. Code evaluates the expression (safe AST evaluation) and returns the result with a one-line working
+   that the answer must show.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import operator
+import re
+from typing import Optional
+
+from .ingest import find_entity
+from .resolve import _best, question_keys
+
+TRIGGER = re.compile(
+    r"\b(law|formula|rule of thumb|predict\w*|impl(?:y|ies|ied)|forecast error|minus|ratio|percent(?:age)? change|"
+    r"by how (?:much|many)|how much (?:larger|bigger|worse|better|higher|lower|more|less|did)|gap|exceed\w*|"
+    r"difference|differ|(?:larger|bigger|higher|greater|smaller|lower|worse|better) than|which (?:was|is|were) "
+    r"(?:larger|bigger|higher|greater|smaller|lower)|compare\w*|change in|sum|total|average of)\b", re.I)
+YEAR = re.compile(r"\b(19[5-9]\d|20[0-4]\d)\b")
+
+PLAN_SYSTEM = ("You plan calculations for questions about three economics documents. You never compute results: "
+               "you only choose operands from the evidence and write the expression. Output one JSON object only.")
+PLAN = """Decide whether answering the QUESTION needs arithmetic (a difference, change, gap, ratio, forecast error,
+or applying a formula/law stated in the documents). If it does, list each calculation with typed operands.
+
+Rules:
+- Copy every document value exactly as printed in the EVIDENCE, FIGURE READINGS or NOTES, with its source
+  ("DOC2:Table A-2", "DOC1:p29", "DOC3:Figure B-4").
+- A value the user supplied for this conversation has source "user assumption"; it replaces only that quantity.
+- A formula or law stated in a document must be written as the document states it, keeping its constants
+  (for example a slope and a threshold) as operands with the page that states them.
+- "that year", "the same year", "then" refer to {year_context}.
+- An actual (outturn) replaces a forecast unless the question asks for the forecast or the forecast error.
+- Signs: a fall or deficit is a negative value. A change is later minus earlier; a forecast error is outturn minus forecast.
+- Units: differences of rates are "percentage points".
+
+Return {{"needed": true|false, "calculations": [{{"description": "...", "operands": [{{"name": "a", "entity": "...",
+"metric": "...", "year": "2012", "value": -0.7, "unit": "%", "source": "DOC2:Table A-2"}}], "expression": "a - b",
+"result_unit": "percentage points"}}]}}
+
+{context}
+
+QUESTION: {question}
+JSON:"""
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+        ast.USub: operator.neg, ast.UAdd: operator.pos}
+
+
+def safe_eval(expr: str, env: dict) -> float:
+    """Evaluate + - * / and parentheses over numbers and operand names; anything else is rejected."""
+    expr = expr.replace("\u2212", "-").replace("\u00d7", "*").replace("%", "")
+
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return float(n.value)
+        if isinstance(n, ast.Name):
+            if n.id not in env:
+                raise ValueError(f"unknown operand {n.id}")
+            return float(env[n.id])
+        if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](ev(n.left), ev(n.right))
+        if isinstance(n, ast.UnaryOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](ev(n.operand))
+        raise ValueError("unsupported expression")
+
+    return ev(ast.parse(expr, mode="eval"))
+
+
+def year_context(memory) -> str:
+    """The year a follow-up refers to: the latest year named in the most recent turn of this conversation."""
+    turns = getattr(memory, "turns", []) or []
+    for t in reversed(turns):
+        for text in (t.question, (t.answer or {}).get("answer", "") if isinstance(t.answer, dict) else ""):
+            ys = YEAR.findall(text or "")
+            if ys:
+                return ys[-1]
+    return "the year named in the question"
+
+
+def _num(x) -> Optional[float]:
+    try:
+        return float(str(x).replace("\u2212", "-").replace("%", "").replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _appears(v: float, texts: list[str]) -> bool:
+    for t in texts:
+        for m in re.finditer(r"(?<![\w.])([-\u2212]?)(\d+(?:\.\d+)?)(?![\d])", t or ""):
+            x = float(m.group(2)) * (-1 if m.group(1) else 1)
+            if abs(abs(x) - abs(v)) < 1e-9:
+                return True
+    return False
+
+
+def _fact_kind_wanted(metric: str) -> Optional[str]:
+    m = (metric or "").lower()
+    if "forecast" in m or "projected" in m or "projection" in m:
+        return "forecast"
+    return None
+
+
+def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year_ctx: str) -> tuple[Optional[float], str]:
+    """Returns (value, provenance note) or (None, reason) when the operand cannot be verified."""
+    src = str(op.get("source", "")).strip()
+    v = _num(op.get("value"))
+    year = str(op.get("year") or "")
+    if not YEAR.search(year) and YEAR.search(year_ctx or ""):
+        year = YEAR.search(year_ctx).group(1)
+    if "user" in src.lower() or "assum" in src.lower():
+        nums = [abs(_num(n)) for o in overrides for n in o.get("numbers", []) if _num(n) is not None]
+        if v is not None and any(abs(abs(v) - n) < 1e-9 for n in nums):
+            return v, "user assumption (this conversation only)"
+        return None, "user value not supplied in this conversation"
+    ent = find_entity(str(op.get("entity", ""))) or ""
+    _, meas, _ = question_keys(f"{op.get('metric', '')}")
+    if ent and len(meas) == 1 and YEAR.search(year):
+        mea = next(iter(meas))
+        yr = int(YEAR.search(year).group(1))
+        want = _fact_kind_wanted(str(op.get("metric", "")))
+        cand = [f for f in facts if f["entity"] == ent and f["measure"] == mea and f["year"] == yr]
+        if want:
+            cand = [f for f in cand if f["kind"].startswith("forecast")]
+            best = next((f for f in cand if f["kind"] == "forecast"), cand[0] if cand else None)
+        else:
+            best = _best(facts, ent, mea, yr)
+        if best is not None:
+            where = f"{best['doc_id']}:{best['label']}" if best.get("label") else f"{best['doc_id']}:p{best['page']}"
+            return float(best["value"]), f"{ent} {mea} {yr} = {best['value']:g} ({where}, {best['kind']})"
+    if v is not None and _appears(v, texts):
+        return v, f"{op.get('entity', '')} {op.get('metric', '')} {year} = {v:g} ({src or 'evidence'})".strip()
+    return None, f"operand {op.get('name')} = {op.get('value')} not found in the evidence"
+
+
+def fmt(x: float) -> str:
+    r = round(x, 2)
+    s = f"{r:.2f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list, year_ctx: str) -> list[dict]:
+    """Verify operands and compute every planned calculation; unverifiable calculations are dropped."""
+    out = []
+    for c in (plan or {}).get("calculations", [])[:3]:
+        if not isinstance(c, dict):
+            continue
+        env, notes, ok = {}, [], True
+        for op in c.get("operands", [])[:6]:
+            if not isinstance(op, dict) or not re.fullmatch(r"[A-Za-z_]\w*", str(op.get("name", ""))):
+                ok = False
+                break
+            v, why = check_operand(op, facts, texts, overrides, year_ctx)
+            if v is None:
+                ok = False
+                break
+            env[op["name"]] = v
+            notes.append(f"{op['name']} = {fmt(v)}: {why}")
+        if not ok or not env:
+            continue
+        try:
+            res = safe_eval(str(c.get("expression", "")), env)
+        except Exception:
+            continue
+        expr = str(c.get("expression", ""))
+        shown = re.sub(r"\b[A-Za-z_]\w*\b", lambda m: f"({fmt(env[m.group(0)])})" if m.group(0) in env else m.group(0), expr)
+        out.append({"description": str(c.get("description", ""))[:160], "expression": expr, "values": env,
+                    "working": f"{shown} = {fmt(res)}", "result": res, "unit": str(c.get("result_unit", "") or ""),
+                    "operands": notes})
+    return out
+
+
+def needs_math(question: str, operation: str = "") -> bool:
+    return operation in ("difference", "ratio") or bool(TRIGGER.search(question))
+
+
+def calculator_note(calcs: list[dict]) -> list[str]:
+    notes = []
+    for c in calcs:
+        notes.append(f"CALCULATOR (computed by code; use this result and show the working): {c['description']}: "
+                     f"{c['working']} {c['unit']}. Operands: " + "; ".join(c["operands"]))
+    return notes
+
+
+def plan_json(raw: str) -> dict:
+    raw = re.sub(r"^```(?:json)?|```$", "", (raw or "").strip(), flags=re.M)
+    s = raw.find("{")
+    while s >= 0:
+        depth = 0
+        for i in range(s, len(raw)):
+            depth += raw[i] == "{"
+            depth -= raw[i] == "}"
+            if depth == 0:
+                try:
+                    return json.loads(raw[s:i + 1])
+                except json.JSONDecodeError:
+                    break
+        s = raw.find("{", s + 1)
+    return {}

@@ -1,6 +1,6 @@
 """Evaluate a retriever + the shared answer graph on the development questions.
 
-  python -m part1.evaluate --retriever hybrid [--questions data/dev_questions.json] [--out results.json]
+  python -m part1.evaluate --retriever hybrid_rerank [--questions data/dev_questions.json] [--out results.json]
 
 Metrics
   fact_ok          every expected number appears in the answer within 1% (magnitude; the competition's
@@ -156,7 +156,7 @@ def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None,
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--retriever", default="hybrid")
+    ap.add_argument("--retriever", default="hybrid_rerank")
     ap.add_argument("--questions", default=str(HERE / "data" / "dev_questions.json"))
     ap.add_argument("--out", default=None)
     ap.add_argument("--max-minutes", type=float, default=0, help="stop after this many minutes (resume later)")

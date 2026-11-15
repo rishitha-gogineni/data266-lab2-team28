@@ -133,14 +133,14 @@ class QwenReranker:
 
     @staticmethod
     def max_doc_chars() -> int:
-        return 2500
+        return int(os.environ.get("P1_RERANK_DOC_CHARS", "1200"))
 
-    def score(self, query: str, docs: list[str], batch: int = 8) -> list[float]:
+    def score(self, query: str, docs: list[str], batch: int = 4) -> list[float]:
         out = []
         for i in range(0, len(docs), batch):
             texts = [f"{self.prefix}<Instruct>: {self.INSTRUCTION}\n<Query>: {query}\n<Document>: "
                      f"{d[:self.max_doc_chars()]}{self.suffix}" for d in docs[i:i + batch]]
-            enc = self.tok(texts, padding=True, truncation=True, max_length=1536, return_tensors="pt").to(device())
+            enc = self.tok(texts, padding=True, truncation=True, max_length=640, return_tensors="pt").to(device())
             with self.torch.no_grad():
                 try:  # only the last position is needed; avoids a (batch x length x vocab) logits tensor
                     logits = self.model(**enc, logits_to_keep=1).logits[:, -1, :]

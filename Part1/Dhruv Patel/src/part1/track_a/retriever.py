@@ -23,6 +23,7 @@ from ..ingest import ingest, load_registry
 from ..labels import base_label, labels_in
 
 MODES = ("dense", "hybrid", "hybrid_rerank")
+RERANK_CANDIDATES = int(os.environ.get("P1_RERANK_CANDIDATES", "16"))
 CONTEXT_PREFIX = os.environ.get("P1_CONTEXT_PREFIX", "1") == "1"
 STRUCTURE_CHILDREN = os.environ.get("P1_STRUCTURE_CHILDREN", "1") == "1"
 DOC_TITLES = {"DOC1": "Blanchard, Macroeconomics, Chapters 1-2 (fall-2011 forecasts for 2011-2012)",
@@ -202,7 +203,7 @@ class TrackARetriever:
     def _sparse(self, query):
         return self._parents([(n.node.id_, n.score or 0.0) for n in self._bm25.retrieve(bm25_text(query))])
 
-    def retrieve(self, query: str, k: int = 8) -> list[Evidence]:
+    def retrieve(self, query: str, k: int = 8, rerank: bool = True) -> list[Evidence]:
         if self.mode == "dense":
             ranked = self._dense(query)[:k]
             return [replace(self._items[i], score=float(s), source="dense") for i, s in ranked]
@@ -214,13 +215,15 @@ class TrackARetriever:
         order = sorted(fused, key=lambda i: -fused[i])
         labelled = self._label_hits(query)
         lab_ids = [e.evidence_id for e in labelled]
-        if self.mode == "hybrid":
+        if self.mode == "hybrid" or not rerank:
             ids = lab_ids + [i for i in order if i not in lab_ids]
             return [replace(self._items[i], score=float(fused.get(i, 1.0)), source="label" if i in lab_ids else "fusion")
                     for i in ids[:max(k, len(lab_ids))]]
         from ..models import reranker
 
-        cand = [i for i in order[:self.candidates] if i not in lab_ids]
+        # labelled hits (exact label named, its corrected/original pair) bypass the reranker and stay first;
+        # the reranker only orders the fused candidates (capped) for memory
+        cand = [i for i in order[:RERANK_CANDIDATES] if i not in lab_ids]
         scores = reranker().score(query, [self._items[i].text for i in cand]) if cand else []
         ranked = sorted(zip(cand, scores), key=lambda x: -x[1])
         out = [replace(self._items[i], score=1.0, source="label") for i in lab_ids]
