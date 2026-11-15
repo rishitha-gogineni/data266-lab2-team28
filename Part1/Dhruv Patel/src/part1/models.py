@@ -200,7 +200,10 @@ class QwenVL:
         with self.torch.no_grad():
             out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
         new = out[:, inputs["input_ids"].shape[1]:]
-        return self.processor.batch_decode(new, skip_special_tokens=True)[0].strip()
+        text = self.processor.batch_decode(new, skip_special_tokens=True)[0].strip()
+        del inputs, out
+        self.torch.cuda.empty_cache() if self.torch.cuda.is_available() else None
+        return text
 
 
 def vlm() -> QwenVL:

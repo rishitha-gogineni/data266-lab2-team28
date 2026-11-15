@@ -140,3 +140,42 @@ def test_number_tracing():
     src = ["Unemployment rate: 2009 = 9.3; 2010 = 9.6"]
     assert untraceable_numbers("It rose by 0.3 points to 9.6%.", src) == []
     assert untraceable_numbers("It was 12.4%.", src) == [12.4]
+
+
+
+# ---------------------------------------------------------------- deterministic premise and arithmetic checks
+FACTS = [
+    {"doc_id": "DOC2", "page": 3, "label": "Table A-2", "trust": "high", "entity": "United States", "measure": "unemployment",
+     "year": 2011, "value": 8.9, "kind": "outturn"},
+    {"doc_id": "DOC2", "page": 3, "label": "Table A-2", "trust": "high", "entity": "United States", "measure": "unemployment",
+     "year": 2012, "value": 8.1, "kind": "outturn"},
+    {"doc_id": "DOC1", "page": 5, "label": "Table 1-2", "trust": "high", "entity": "United States", "measure": "unemployment",
+     "year": 2012, "value": 9.0, "kind": "forecast"},
+]
+
+
+def test_premise_check_uses_outturns():
+    from part1.resolve import premise_check
+
+    notes = premise_check("Why did U.S. unemployment rise in 2012?", FACTS)
+    assert notes and "fell" in notes[0] and "8.1" in notes[0]
+    assert premise_check("What was U.S. unemployment in 2012?", FACTS) == []  # no presupposition
+
+
+def test_false_premise_status_is_enforced():
+    reply = json.dumps({"answer": "Unemployment rose because of weak growth.", "status": "answered",
+                        "evidence_ids": ["DOC1:Table 1-2"], "figure_references": ["Table 1-2"]})
+    retr, vlm = StubRetriever(), StubVLM(reply)
+    g = AnswerGraph(retr, vlm=vlm, facts=FACTS, max_retries=0)
+    r = Conversation(g, "FP").answer("Why did U.S. unemployment rise in 2012?")
+    assert r["status"] == "false_premise"
+
+
+def test_calculator_fixes_wrong_arithmetic():
+    from part1.graph import fix_calculations
+
+    fixed = fix_calculations("It would be 4.8 points below 2008.", [{"expression": "3.8 - 1.0", "result": 4.8}])
+    assert "2.8" in fixed and "4.8" not in fixed
+    same = fix_calculations("It would be 2.8 points below.", [{"expression": "3.8 - 1.0", "result": 2.8}])
+    assert same == "It would be 2.8 points below."
+    assert fix_calculations("x 5", [{"expression": "__import__('os')", "result": 5}]) == "x 5"

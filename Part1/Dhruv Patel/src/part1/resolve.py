@@ -105,3 +105,61 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
                                   "labels": [x for x in (hi.get("label"), lo.get("label")) if x],
                                   "docs": [hi["doc_id"], lo["doc_id"]]})
     return notes, flags
+
+
+# ----------------------------------------------------------------------------- premise check
+PRESUPPOSE = re.compile(r"^\s*(why|how come|what caused|what explains|explain|given that|since|how much did|by how much did|"
+                        r"how far did|how sharply did|when .* (rose|fell|contracted))\b", re.I)
+UP = re.compile(r"\b(rise|rose|risen|increase[ds]?|went up|go up|climb(ed)?|jump(ed)?|higher|accelerat\w*)\b", re.I)
+DOWN = re.compile(r"\b(fall|fell|fallen|decrease[ds]?|decline[ds]?|went down|go down|drop(ped)?|lower|slow(ed)?)\b", re.I)
+CONTRACT = re.compile(r"\b(contract(ed|ion)?|shr[ai]nk|shrunk|negative growth|recession)\b", re.I)
+EXPAND = re.compile(r"\b(grow|grew|grown|expand(ed)?|positive growth)\b", re.I)
+KIND_RANK = {"revision": 4, "outturn": 3, "forecast": 1, "forecast_reported": 0}
+
+
+def _best(facts, ent, mea, yr):
+    c = [f for f in facts if f["entity"] == ent and f["measure"] == mea and f["year"] == yr]
+    if not c:
+        return None
+    return max(c, key=lambda f: (KIND_RANK.get(f["kind"], 0), TRUST_RANK.get(f["trust"], 0)))
+
+
+def premise_check(question: str, facts: list[dict]) -> list[str]:
+    """Notes when a presupposing question ("Why did X rise in 2012?") contradicts the documents."""
+    if not PRESUPPOSE.search(question):
+        return []
+    ents, meas, years = question_keys(question)
+    if len(ents) != 1 or not years:
+        return []
+    ent = next(iter(ents))
+    out = []
+    year = max(years)
+    for mea in meas:
+        cur = _best(facts, ent, mea, year)
+        if not cur:
+            continue
+        where = f"{cur['doc_id']}:{cur['label']}" if cur.get("label") else f"{cur['doc_id']}:p{cur['page']}"
+        if mea == "output growth" and (CONTRACT.search(question) or EXPAND.search(question)):
+            says_contract = bool(CONTRACT.search(question))
+            if says_contract and cur["value"] > 0:
+                out.append(f"FALSE PREMISE: the question assumes {ent} output contracted in {year}, but {where} reports "
+                           f"growth of {cur['value']:g}%. Status must be false_premise; correct it.")
+            elif not says_contract and cur["value"] < 0:
+                out.append(f"FALSE PREMISE: the question assumes {ent} output grew in {year}, but {where} reports "
+                           f"{cur['value']:g}%, a contraction. Status must be false_premise; correct it.")
+            continue
+        up, down = bool(UP.search(question)), bool(DOWN.search(question))
+        if up == down:
+            continue
+        prev_year = min(years) if len(years) > 1 else year - 1
+        prev = _best(facts, ent, mea, prev_year)
+        if not prev or prev_year == year:
+            continue
+        rose = cur["value"] > prev["value"]
+        fell = cur["value"] < prev["value"]
+        if (up and fell) or (down and rose) or ((up or down) and not rose and not fell):
+            direction = "rose" if rose else ("fell" if fell else "was unchanged")
+            out.append(f"FALSE PREMISE: the question assumes {ent} {mea} {'rose' if up else 'fell'} in {year}, but it "
+                       f"{direction}: {prev['value']:g} in {prev_year} to {cur['value']:g} in {year} ({where}). "
+                       f"Status must be false_premise; state the actual values.")
+    return out
