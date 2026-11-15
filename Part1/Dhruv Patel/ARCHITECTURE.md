@@ -120,3 +120,22 @@ and no rule depends on a particular question.
 * `graph.py`: when the fact registry holds the entity, measure and year a question asks for and the question
   does not point at a chart, no chart is read, so an exact table value is never mixed with a chart estimate; the
   documented value next to a user assumption is found for wording such as "output fell by 6.0%".
+
+## SQL agent over a SQLite table store, and self-healing retry (Nov 15)
+
+* `tablestore.py`: at start-up every table cell (and every precise value stated in text, such as a revision notice)
+  is written to `tables.sqlite`: document, table label, page, row, column, entity, measure, year or period, value,
+  kind (outturn / forecast / revision) and whether a later value replaced it. Appendix C is never stored.
+* `sqlagent.py` (graph node `tables`, between `resolve` and `calculate`): when retrieval ranks a table among the
+  top evidence, or the question names a quantity, the model writes one `SELECT` from a schema card; code accepts
+  only a single read-only `SELECT` of whole rows, runs it and returns the error to the model once if it fails.
+  The rows for the entity, measure and year (or year span) the question itself names are also fetched with a
+  parametrised query. Rows are pruned to one preferred value per year, with the value it replaces and, for a
+  single-year question, any source that disagrees. The calculator and the writer receive these rows as exact
+  values; a row value the answer states is cited to its table (or page).
+* Self-healing (`check` node, after the idea of gurezende/SelfHealingRAG, with the local model as judge): the
+  draft is judged for relevant evidence, sufficient context and groundedness. A failed judgement names the reason
+  and triggers one targeted retry (rewritten query and larger budget, neighbouring passages, or a rewrite from the
+  evidence only). The retried draft is kept only if the judge scores it higher than the first.
+* `mathtool.py`: a law "as stated in Document N" that the plan applies as `slope * x` is completed to
+  `slope * (x - level)` when Document N states the level at which the change is zero in the passage that gives the slope.

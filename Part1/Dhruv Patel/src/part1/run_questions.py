@@ -42,7 +42,14 @@ def build_system(retriever_name: str = "hybrid_rerank", describe: bool = True):
         describe_all(WORK_DIR)
     retr = get_retriever(retriever_name)
     retr.build(DATA_DIR, WORK_DIR)
-    graph = AnswerGraph(retr, facts=load_facts(WORK_DIR))
+    facts = load_facts(WORK_DIR)
+    table_db = None
+    if os.environ.get("P1_SQL", "1") == "1" and hasattr(retr, "all_evidence"):
+        # every table cell goes into SQLite; the SQL agent queries it for exact values
+        from .tablestore import build as build_table_store
+
+        table_db = build_table_store(WORK_DIR, retr.all_evidence(), facts)
+    graph = AnswerGraph(retr, facts=facts, table_db=table_db, judge=os.environ.get("P1_JUDGE", "1") == "1")
     return graph, time.time() - t0
 
 
@@ -67,7 +74,9 @@ def answer_all(q: pd.DataFrame, graph, log_path=None) -> tuple[list[dict], list[
             st = chat.last_state or {}
             details.append({"id": r["id"], "seconds": round(sec, 2), "error": err, "turn_type": st.get("turn_type"),
                             "attempts": st.get("attempts"), "problems": st.get("problems"),
-                            "evidence": [e.evidence_id for e in st.get("evidence", [])][:10]})
+                            "evidence": [e.evidence_id for e in st.get("evidence", [])][:10],
+                            "sql": (st.get("sql") or {}).get("sql"), "table_rows": len(st.get("table_rows") or []),
+                            "heal": st.get("heal") or []})
             if log_path:
                 with open(log_path, "a", encoding="utf-8") as f:
                     f.write(json.dumps({**details[-1], "status": a["status"]}) + "\n")

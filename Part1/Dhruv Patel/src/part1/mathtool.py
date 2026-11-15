@@ -174,6 +174,24 @@ def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year
     return None, f"operand {op.get('name')} = {op.get('value')} not found in the evidence"
 
 
+ZERO_AT = re.compile(r"crosses the horizontal axis at the point where[^.]{0,80}?(?:roughly |about |approximately )?equal to "
+                     r"(-?\d+(?:\.\d+)?)\s?%|(?:rate|growth) of (?:about |roughly |approximately )?(-?\d+(?:\.\d+)?)\s?% "
+                     r"to keep[^.]{0,60}?constant", re.I)
+PRODUCT = re.compile(r"\s*\(?\s*([A-Za-z_]\w*)\s*\)?\s*\*\s*\(?\s*([A-Za-z_]\w*)\s*\)?\s*")
+
+
+def stated_zero_level(doc_texts: Optional[list], want_doc: str, slope: float):
+    """A document that states a fitted line by its slope usually also states where the line crosses the horizontal
+    axis (the level at which the change is zero, "it takes growth of about 3% to keep unemployment constant").
+    Returns (level, citation) from the passage of `want_doc` that states this slope, or None."""
+    for cit, txt in doc_texts or []:
+        if cit.startswith(want_doc) and _appears(slope, [txt]):
+            m = ZERO_AT.search(" ".join((txt or "").split()))
+            if m:
+                return float(m.group(1) or m.group(2)), cit
+    return None
+
+
 def fmt(x: float) -> str:
     r = round(x, 2)
     s = f"{r:.2f}".rstrip("0").rstrip(".")
@@ -204,11 +222,25 @@ def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list,
             continue  # a single value is not a calculation
         if len(env) > 1 and len({round(x, 9) for x in env.values()}) == 1:
             continue  # the same value used for two different quantities: the plan is wrong
+        expr = str(c.get("expression", ""))
+        # a law "as stated in Document N" applied as slope * x, although Document N states the line by its slope AND by
+        # the level where the change is zero: the stated form is slope * (x - level). The level comes from the document.
+        m_doc, m_prod = NAMED_DOC.search(question or ""), PRODUCT.fullmatch(expr)
+        if m_doc and m_prod and set(m_prod.groups()) <= set(env) and len(set(m_prod.groups())) == 2:
+            by_name = {str(o.get("name")): o for o in c.get("operands", []) if isinstance(o, dict)}
+            slopes = [n for n in m_prod.groups() if re.search(r"slope|coefficient", f"{n} {by_name.get(n, {}).get('metric', '')} "
+                                                               f"{by_name.get(n, {}).get('entity', '')}", re.I)]
+            if len(slopes) == 1:
+                level = stated_zero_level(doc_texts, f"DOC{m_doc.group(1)}", env[slopes[0]])
+                if level is not None:
+                    other = next(n for n in m_prod.groups() if n != slopes[0])
+                    env["level_for_no_change"] = level[0]
+                    notes.append(f"level_for_no_change = {fmt(level[0])}: level at which the change is zero, stated with the slope ({level[1]})")
+                    expr = f"{slopes[0]} * ({other} - level_for_no_change)"
         try:
-            res = safe_eval(str(c.get("expression", "")), env)
+            res = safe_eval(expr, env)
         except Exception:
             continue
-        expr = str(c.get("expression", ""))
         shown = re.sub(r"\b[A-Za-z_]\w*\b", lambda m: f"({fmt(env[m.group(0)])})" if m.group(0) in env else m.group(0), expr)
         unit = str(c.get("result_unit", "") or "")
         if unit.strip().lower() in ("%", "percent") and "-" in expr.lstrip("-") and "/" not in expr and "*" not in expr:

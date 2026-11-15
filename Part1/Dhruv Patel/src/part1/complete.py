@@ -53,8 +53,8 @@ def keys(text: str) -> tuple[set, set, set]:
     return ents, meas, years
 
 
-def year_filter(text: str, years: set):
-    """Years the question asks about: the years it names, or the range it describes ("after 2008", "2008 to 2012")."""
+def year_span(text: str) -> tuple:
+    """(first year, last year) of the range a question describes ("after 2008", "2008 to 2012"); None = open."""
     lo = hi = None
     m = SPAN.search(text)
     if m:
@@ -67,6 +67,12 @@ def year_filter(text: str, years: set):
         m = UNTIL.search(text)
         if m:
             hi = int(m.group(1))
+    return lo, hi
+
+
+def year_filter(text: str, years: set):
+    """Years the question asks about: the years it names, or the range it describes."""
+    lo, hi = year_span(text)
     if lo is None and hi is None:
         return (lambda y: y in years), False
     return (lambda y: (lo is None or y >= lo) and (hi is None or y <= hi)), True

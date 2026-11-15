@@ -2,7 +2,7 @@
 from part1.complete import complete_answer, conversation_keys, signed_numbers, year_filter, keys
 from part1.concepts import concept_passages, concepts_in
 from part1.contracts import Evidence
-from part1.mathtool import needs_math, plan_json, registry_changes
+from part1.mathtool import needs_math, plan_json, registry_changes, run_calculations, stated_zero_level
 from part1.memory import ConversationMemory, Turn
 
 
@@ -141,3 +141,23 @@ def test_actual_change_comes_from_the_registry_best_vintages():
     assert registry_changes("What was the change in U.S. output in 2012?", facts) == []      # growth is already a change
     assert registry_changes("What was U.S. unemployment in 2012?", facts) == []
     assert registry_changes("What change in unemployment would you predict for 2012?", facts) == []   # no country named
+
+
+LAW_TEXT = ("The slope of the line is -0.4. This implies that an increase in the growth rate of 1% decreases the unemployment rate by "
+            "roughly -0.4%. This vertical line crosses the horizontal axis at the point where output growth is roughly equal to 3%. "
+            "In economic terms: It takes a growth rate of about 3% to keep unemployment constant.")
+
+
+def test_a_law_stated_with_slope_and_zero_level_is_applied_in_its_stated_form():
+    assert stated_zero_level([("DOC1:p29", LAW_TEXT)], "DOC1", -0.4) == (3.0, "DOC1:p29")
+    assert stated_zero_level([("DOC3:p2", LAW_TEXT)], "DOC1", -0.4) is None            # another document
+    assert stated_zero_level([("DOC1:p29", LAW_TEXT)], "DOC1", -0.7) is None            # not the passage that states this slope
+    plan = {"needed": True, "calculations": [{"description": "predicted change", "expression": "slope * growth", "result_unit": "percentage points",
+            "operands": [{"name": "slope", "entity": "Smith's law slope", "metric": "points per point", "year": "2012", "value": -0.4, "source": "DOC1:p29"},
+                         {"name": "growth", "entity": "output", "metric": "percent", "year": "2012", "value": 2.3, "source": "DOC2:Table A-2"}]}]}
+    q = "Using Smith's law as stated in Document 1 and output growth of 2.3%, what change would you predict?"
+    c = run_calculations(plan, [], [LAW_TEXT, "growth was 2.3"], [], "2012", q, [("DOC1:p29", LAW_TEXT)])
+    assert len(c) == 1 and c[0]["working"] == "(-0.4) * ((2.3) - (3)) = 0.28"
+    assert any("level_for_no_change = 3" in o and "DOC1:p29" in o for o in c[0]["operands"])
+    plain = run_calculations(plan, [], [LAW_TEXT, "growth was 2.3"], [], "2012", "What is the slope times growth of 2.3%?", [("DOC1:p29", LAW_TEXT)])
+    assert plain[0]["working"] == "(-0.4) * (2.3) = -0.92"                               # no named document: the plan is left alone
