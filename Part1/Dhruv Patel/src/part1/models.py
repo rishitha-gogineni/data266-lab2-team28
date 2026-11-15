@@ -66,7 +66,7 @@ def llama_embedding():
             _cache["embed"] = HuggingFaceEmbedding(
                 model_name=EMBED_MODEL, device=device(), query_instruction=EMBED_QUERY_INSTRUCTION,
                 text_instruction="", normalize=True, embed_batch_size=16,
-                model_kwargs={"torch_dtype": dtype()} if device() == "cuda" else {},
+                model_kwargs={"dtype": dtype()} if device() == "cuda" else {"dtype": __import__("torch").float32},
             )
         return _cache["embed"]
 
@@ -103,9 +103,14 @@ class QwenReranker:
                      f"{d[:self.max_doc_chars()]}{self.suffix}" for d in docs[i:i + batch]]
             enc = self.tok(texts, padding=True, truncation=True, max_length=1536, return_tensors="pt").to(device())
             with self.torch.no_grad():
-                logits = self.model(**enc).logits[:, -1, :]
+                try:  # only the last position is needed; avoids a (batch x length x vocab) logits tensor
+                    logits = self.model(**enc, logits_to_keep=1).logits[:, -1, :]
+                except TypeError:
+                    logits = self.model(**enc).logits[:, -1, :]
             pair = self.torch.stack([logits[:, self.no], logits[:, self.yes]], dim=1).float()
             out += self.torch.softmax(pair, dim=1)[:, 1].tolist()
+        if device() == "cuda":
+            self.torch.cuda.empty_cache()
         return out
 
 
@@ -117,6 +122,33 @@ def reranker() -> QwenReranker:
 
 
 # ----------------------------------------------------------------------------- vision-language model
+def patch_conv3d_as_linear(model) -> int:
+    """Run the vision patch embedding (a Conv3d whose stride equals its kernel) as one matmul.
+
+    Mathematically identical; on some GPU/driver combinations (here: RTX 5080 laptop, Windows) the Conv3d
+    kernel cost about 8 ms per patch, which made every figure read take 15-20 s.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    n = 0
+    for mod in model.modules():
+        proj = getattr(mod, "proj", None)
+        if isinstance(proj, torch.nn.Conv3d) and tuple(proj.kernel_size) == tuple(proj.stride) and \
+                proj.padding in ((0, 0, 0), 0, "valid") and proj.groups == 1:
+            w = proj.weight.detach().reshape(proj.out_channels, -1)
+            b = proj.bias.detach() if proj.bias is not None else None
+            k = w.shape[1]
+
+            def fwd(hidden_states, _w=w, _b=b, _k=k, _e=proj.out_channels):
+                x = hidden_states.reshape(-1, _k).to(_w.dtype)
+                return F.linear(x, _w, _b).view(-1, _e)
+
+            mod.forward = fwd
+            n += 1
+    return n
+
+
 class QwenVL:
     """Qwen3-VL Instruct for figure reading and answer writing (greedy decoding)."""
 
@@ -137,6 +169,8 @@ class QwenVL:
         if quant not in ("4bit", "8bit"):
             self.model = self.model.to(device())
         self.model.eval()
+        if os.environ.get("P1_PATCH_CONV3D", "1") == "1":
+            self.patched = patch_conv3d_as_linear(self.model)
         self.processor = AutoProcessor.from_pretrained(model_name)
         self.max_side = int(os.environ.get("P1_VLM_MAX_SIDE", "1280"))
         self.torch = torch
@@ -164,8 +198,7 @@ class QwenVL:
         inputs = self.processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
                                                     return_dict=True, return_tensors="pt").to(self.model.device)
         with self.torch.no_grad():
-            out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
-                                      repetition_penalty=1.05)
+            out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
         new = out[:, inputs["input_ids"].shape[1]:]
         return self.processor.batch_decode(new, skip_special_tokens=True)[0].strip()
 

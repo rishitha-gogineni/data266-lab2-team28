@@ -16,7 +16,8 @@ from .ingest import ENTITIES, find_entity
 
 TRUST_RANK = {"high": 3, "medium": 2, "low": 1}
 MEASURE_WORDS = {
-    "output growth": ("output growth", "gdp growth", "growth rate of output", "growth of output", "growth", "grew", "gdp"),
+    "output growth": ("output growth", "gdp growth", "growth rate of output", "growth of output", "growth", "grew",
+                      "grow", "gdp", "contract", "recession", "expand"),
     "unemployment": ("unemployment", "jobless"),
     "inflation": ("inflation", "price level", "deflator"),
     "revenues": ("revenue",),
@@ -76,7 +77,9 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
             notes.append(f"REVISION ({head}): {r['doc_id']}:p{r['page']} states a revision to {r['value']:g}, "
                          f"replacing {r.get('replaces'):g}" + (f" reported in {', '.join(_fmt(o) for o in replaced)}" if replaced else "")
                          + ". Use the revised value and mention the value it replaces.")
-            flags.append({"type": "revision", "key": head, "value": r["value"], "replaces": r.get("replaces")})
+            flags.append({"type": "revision", "key": head, "value": r["value"], "replaces": r.get("replaces"),
+                          "labels": [o["label"] for o in replaced if o.get("label")],
+                          "pages": [f"{r['doc_id']}:p{r['page']}"]})
             continue
         if outs and fcs:
             o = max(outs, key=lambda f: TRUST_RANK.get(f["trust"], 0))
@@ -84,7 +87,8 @@ def resolution_notes(text: str, facts: list[dict]) -> tuple[list[str], list[dict
             if fc:
                 notes.append(f"OUTTURN REPLACES FORECAST ({head}): actual {_fmt(o)} replaces the forecast "
                              f"{', '.join(_fmt(f) for f in fc)}. Report the actual value and mention the forecast it replaces.")
-                flags.append({"type": "outturn", "key": head, "value": o["value"], "replaces": fc[0]["value"]})
+                flags.append({"type": "outturn", "key": head, "value": o["value"], "replaces": fc[0]["value"],
+                              "labels": [o["label"]] + [f["label"] for f in fc if f.get("label") and f["kind"] == "forecast"]})
         # conflicts: different documents, both outturns, different values, no revision
         by_doc = {}
         for f in outs:

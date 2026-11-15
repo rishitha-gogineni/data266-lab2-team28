@@ -53,7 +53,7 @@ def answer_ok(ans: str, expected: list) -> bool:
     return True
 
 
-def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None) -> dict:
+def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None, max_minutes: float = 0) -> dict:
     from .ingest import load_registry
     from .models import peak_gpu_gb
     from .run_questions import build_system
@@ -67,7 +67,22 @@ def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None)
     for item in qs:
         convs.setdefault(item["conversation_id"], []).append(item)
     rows = []
+    partial = Path(str(out) + ".partial.jsonl") if out else None
+    done_rows = {}
+    if partial and partial.exists():
+        for line in partial.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                done_rows[r["id"]] = r
+    t_begin = time.time()
+    stopped = False
     for cid, items in convs.items():
+        if all(it["id"] in done_rows for it in items):
+            rows += [done_rows[it["id"]] for it in sorted(items, key=lambda x: int(x["turn"]))]
+            continue
+        if max_minutes and time.time() - t_begin > max_minutes * 60:
+            stopped = True
+            break
         chat = Conversation(graph, cid)
         for it in sorted(items, key=lambda x: int(x["turn"])):
             t0 = time.time()
@@ -99,6 +114,9 @@ def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None)
             status_ok = a["status"] == it["status"]
             ans_ok = status_ok and answer_ok(a["answer"], it.get("expected_numbers", []))
             fig = _f1(set(a["figure_references"]), gold_l)
+            print(json.dumps({"id": it["id"], "status": a["status"], "gold": it["status"], "seconds": round(sec, 1),
+                              "attempts": st.get("attempts"), "timings": {k: round(v, 1) for k, v in (st.get("timings") or {}).items()},
+                              "answer": a["answer"][:160]}), flush=True)
             rows.append({"id": it["id"], "category": it.get("category"), "question": it["question"], "pred": a,
                          "gold_status": it["status"], "expected_numbers": it.get("expected_numbers", []),
                          "answer_correct": ans_ok, "status_ok": status_ok, "recall_at_5": hit if has_src else None,
@@ -107,6 +125,12 @@ def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None)
                          "seconds": round(sec, 2), "error": err, "attempts": st.get("attempts"),
                          "turn_type": st.get("turn_type"), "top5": [e.evidence_id for e in top5],
                          "readings": st.get("readings"), "notes": st.get("notes"), "problems": st.get("problems")})
+            if partial:
+                with open(partial, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rows[-1], ensure_ascii=False, default=str) + "\n")
+    if stopped:
+        print(json.dumps({"stopped_early": True, "completed": len(rows), "of": len(qs)}))
+        return {"summary": {"incomplete": True, "completed": len(rows)}, "rows": rows}
     n = len(rows)
     rec = [r["recall_at_5"] for r in rows if r["recall_at_5"] is not None]
     summary = {"retriever": retriever_name, "questions": n, "build_seconds": round(build_s, 1),
@@ -131,6 +155,8 @@ if __name__ == "__main__":
     ap.add_argument("--retriever", default="hybrid_rerank")
     ap.add_argument("--questions", default=str(HERE / "data" / "dev_questions.json"))
     ap.add_argument("--out", default=None)
+    ap.add_argument("--max-minutes", type=float, default=0, help="stop after this many minutes (resume later)")
     a = ap.parse_args()
-    r = evaluate(a.retriever, Path(a.questions), Path(a.out) if a.out else WORK_DIR / f"eval_{a.retriever}.json")
+    r = evaluate(a.retriever, Path(a.questions), Path(a.out) if a.out else WORK_DIR / f"eval_{a.retriever}.json",
+                 a.max_minutes)
     print(json.dumps(r["summary"]))
