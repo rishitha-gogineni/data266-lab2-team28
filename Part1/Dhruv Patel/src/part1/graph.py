@@ -217,6 +217,26 @@ def compute_comparison(answer: str, question: str, needs: dict, mem, status: str
     word = "higher" if diff > 0 else ("lower" if diff < 0 else "the same")
     return f"{answer} The difference is {r:.{dec}f} percentage points ({a:g} versus {b:g}, {word})."
 
+
+def cross_check_reading(reading: str, figure_text: str) -> str:
+    """Chart-reading cross-check: an estimated (~) value is compared with the numbers printed on the
+    figure (extracted PDF text). A printed value within 3% is the exact label of that point and is
+    reported next to the estimate; otherwise the reading is marked as an estimate, never guessed."""
+    if not re.search(r"~|approx|about|around|roughly", reading, re.I):
+        return reading
+    printed_part = figure_text.split("Text printed in the figure:", 1)[1].split("Description (model-written", 1)[0] \
+        if "Text printed in the figure:" in figure_text else ""
+    printed = [float(x) for x in re.findall(r"(?<![\w.])-?\d+\.\d+(?!\d)", printed_part.replace("\u2212", "-"))]
+    notes = []
+    for m in re.finditer(r"~\s*(-?\d+(?:\.\d+)?)", reading):
+        v = float(m.group(1))
+        close_ = [p for p in printed if v and abs(p - v) <= 0.03 * abs(v)]
+        if len(close_) == 1:
+            notes.append(f"~{m.group(1)} matches the printed label {close_[0]:g}")
+    if notes:
+        return reading + " [cross-check: " + "; ".join(notes) + "]"
+    return reading + " [cross-check: estimated from the plot, no printed label confirms it]"
+
 class TurnState(TypedDict, total=False):
     question: str
     memory: Any
@@ -381,7 +401,8 @@ class AnswerGraph:
                 continue
             img = str((getattr(self.retriever, "work_dir", WORK_DIR)) / e.image_path)
             prompt = INSPECT.format(question=s["query"], label=e.label, caption=e.caption or "", doc=e.doc_id)
-            readings[e.label] = self.vlm.generate(prompt, images=[img], max_new_tokens=110)
+            reading = self.vlm.generate(prompt, images=[img], max_new_tokens=110)
+            readings[e.label] = cross_check_reading(reading, e.text)
         tm = dict(s.get("timings", {}))
         tm["inspect"] = tm.get("inspect", 0) + time.time() - t0
         return {"readings": readings, "timings": tm}
