@@ -1,14 +1,16 @@
 """Evaluate a retriever + the shared answer graph on the development questions.
 
-  python -m part1.evaluate --retriever hybrid_rerank [--questions data/dev_questions.json] [--out results.json]
+  python -m part1.evaluate --retriever hybrid [--questions data/dev_questions.json] [--out results.json]
 
 Metrics
-  answer_correct   every expected number appears in the answer within 1% AND the status is right
+  fact_ok          every expected number appears in the answer within 1% (magnitude; the competition's
+                   "required fact coverage" component, scored separately from status)
+  answer_correct   fact_ok AND the status is right (strict, reported for reference)
   status_acc       status matches
   recall_at_5      a gold page/table/figure is among the top-5 retrieved items (questions with sources)
   citation_acc     share of predicted citations that match a gold source (same label, or same doc+page)
   figure_f1        F1 of figure_references against gold labels (both empty = 1)
-  kaggle_like      0.4 answer + 0.2 status + 0.2 figure F1 + 0.2 citation score (approximation of the
+  kaggle_like      0.4 fact_ok + 0.2 status + 0.2 figure F1 + 0.2 citation score (approximation of the
                    competition formula; citation score = half document overlap, half exact overlap)
   median_seconds   median wall time per question
 """
@@ -112,16 +114,17 @@ def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None,
             docs_p, docs_g = {c.split(":")[0] for c in pred_c}, {c.split(":")[0] for c in gold_c}
             cit_score = 0.5 * _jacc(docs_p, docs_g) + 0.5 * _jacc(pred_c, gold_c)
             status_ok = a["status"] == it["status"]
-            ans_ok = status_ok and answer_ok(a["answer"], it.get("expected_numbers", []))
+            fact_ok = answer_ok(a["answer"], it.get("expected_numbers", []))
+            ans_ok = status_ok and fact_ok
             fig = _f1(set(a["figure_references"]), gold_l)
             print(json.dumps({"id": it["id"], "status": a["status"], "gold": it["status"], "seconds": round(sec, 1),
                               "attempts": st.get("attempts"), "timings": {k: round(v, 1) for k, v in (st.get("timings") or {}).items()},
                               "answer": a["answer"][:160]}), flush=True)
             rows.append({"id": it["id"], "category": it.get("category"), "question": it["question"], "pred": a,
                          "gold_status": it["status"], "expected_numbers": it.get("expected_numbers", []),
-                         "answer_correct": ans_ok, "status_ok": status_ok, "recall_at_5": hit if has_src else None,
+                         "answer_correct": ans_ok, "fact_ok": fact_ok, "status_ok": status_ok, "recall_at_5": hit if has_src else None,
                          "citation_acc": cit_acc, "citation_score": cit_score, "figure_f1": fig,
-                         "kaggle_like": 0.4 * ans_ok + 0.2 * status_ok + 0.2 * fig + 0.2 * cit_score,
+                         "kaggle_like": 0.4 * fact_ok + 0.2 * status_ok + 0.2 * fig + 0.2 * cit_score,
                          "seconds": round(sec, 2), "error": err, "attempts": st.get("attempts"),
                          "turn_type": st.get("turn_type"), "top5": [e.evidence_id for e in top5],
                          "readings": st.get("readings"), "notes": st.get("notes"), "problems": st.get("problems")})
@@ -136,6 +139,7 @@ def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None,
     summary = {"retriever": retriever_name, "questions": n, "build_seconds": round(build_s, 1),
                "answer_correct": sum(r["answer_correct"] for r in rows),
                "answer_correct_rate": round(sum(r["answer_correct"] for r in rows) / n, 3),
+               "fact_ok": sum(r["fact_ok"] for r in rows),
                "status_acc": round(sum(r["status_ok"] for r in rows) / n, 3),
                "recall_at_5": round(sum(rec) / len(rec), 3) if rec else None,
                "citation_acc": round(statistics.mean(r["citation_acc"] for r in rows), 3),
@@ -152,7 +156,7 @@ def evaluate(retriever_name: str, questions_path: Path, out: Path | None = None,
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--retriever", default="hybrid_rerank")
+    ap.add_argument("--retriever", default="hybrid")
     ap.add_argument("--questions", default=str(HERE / "data" / "dev_questions.json"))
     ap.add_argument("--out", default=None)
     ap.add_argument("--max-minutes", type=float, default=0, help="stop after this many minutes (resume later)")
