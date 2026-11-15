@@ -621,8 +621,11 @@ class AnswerGraph:
         """Session overrides must still report the documented value of the overridden quantity."""
         mem = s["memory"]
         o = mem.overrides[-1]
+        # the clause that carries the user's value names the overridden quantity
+        nums = [n for n in o["numbers"] if not re.fullmatch(r"-?(19|20)\d\d", n)]
+        clause = next((c for c in re.split(r"(?<=[.?!;])\s+|,\s+", o["statement"]) if any(n in c for n in nums)), o["statement"])
         ctx = " ".join([o["statement"]] + [t.question for t in mem.turns[-2:]])
-        ents, meas, years = question_keys(o["statement"])
+        ents, meas, years = question_keys(clause)
         e2, m2, y2 = question_keys(ctx)
         ents, meas, years = ents or e2, meas or m2, years or y2
         if len(meas) != 1 or not years:
@@ -668,6 +671,10 @@ class AnswerGraph:
                 and needs.get("operation") != "explain" and not vals:
             out.append("COVERAGE: the question asks for a value but the answer gives no number; state the value from the evidence "
                        "or use status not_found.")
+        if d.get("status") == "answered" and "revision" in (needs.get("kinds") or []) and not vals and \
+                any(str(n).startswith("CORRECTION") for n in (s.get("notes") or [])):
+            out.append("CORRECTION: an erratum/corrected figure exists for this object; state which value was wrong in the "
+                       "original and the corrected value, with both figure labels.")
         if "~" in ans and needs.get("source_kind") != "figure" and any(e.kind == "table" for e in s["evidence"][:6]):
             out.append("PRECISION: the answer uses an approximate (~) chart reading; if a table in the evidence reports the same "
                        "entity, measure and year, use the exact table value and cite the table.")

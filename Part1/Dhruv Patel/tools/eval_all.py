@@ -18,7 +18,11 @@ from part1.evaluate import evaluate  # noqa: E402
 out_dir = Path(sys.argv[1])
 out_dir.mkdir(parents=True, exist_ok=True)
 names = sys.argv[2:] or ["hybrid"]
+import os  # noqa: E402
+
 sets = {"dev": HERE / "data" / "dev_questions.json", "test": HERE / "data" / "test_questions_v2.json"}
+if os.environ.get("P1_EVAL_FINAL") == "1":  # the untouched final set: score once, on the delivered version only
+    sets["final"] = HERE / "data" / "final_questions.json"
 summary = {}
 for n in names:
     for sname, qpath in sets.items():
