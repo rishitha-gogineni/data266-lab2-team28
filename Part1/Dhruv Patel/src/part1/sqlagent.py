@@ -254,7 +254,8 @@ def stated_sources(rows: list[dict], stated: list[float], cited_labels: list, ex
         if r["value"] is not None:
             by_val.setdefault(round(abs(float(r["value"])), 9), []).append(r)
     for mag, rs in by_val.items():
-        if mag not in mags or any(r["table_label"] in cited for r in rs):
+        rs = [r for r in rs if r["is_current"]]      # a replaced forecast is mentioned, it is not a source of the answer
+        if not rs or mag not in mags or any(r["table_label"] in cited for r in rs):
             continue
         best = sorted(rs, key=lambda r: (-int(r["is_current"] or 0), r["note"] == BRACKET_NOTE, -TRUST_RANK.get(str(r["trust"]).lower(), 0)))[0]
         if best["table_label"]:

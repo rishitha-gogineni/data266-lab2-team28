@@ -351,6 +351,15 @@ class AnswerGraph:
         self.table_db = str(table_db) if table_db else None   # SQLite table store (tablestore.build); None = no SQL agent
         self.judge = judge                                    # self-healing: LLM-as-a-judge + one targeted retry
         self._card = None
+        self._periods = []                                    # multi-year average cells, for answer completion
+        if self.table_db:
+            from .tablestore import connect_readonly
+
+            con = connect_readonly(self.table_db)
+            try:
+                self._periods = [dict(r) for r in con.execute("SELECT * FROM cells WHERE year IS NULL AND source='table' AND period<>''")]
+            finally:
+                con.close()
         self._vlm = vlm
         self.facts = facts or []
         self.k = k
@@ -826,7 +835,7 @@ class AnswerGraph:
         # answer completion in code: table values and figure captions the draft left out, taken only from
         # the sources already referenced (so the references and citations above do not change)
         if status != "not_found":
-            answer = complete_answer(s["question"], answer, figs, s["evidence"], self.facts, mem)
+            answer = complete_answer(s["question"], answer, figs, s["evidence"], self.facts, mem, periods=self._periods)
         used = list(dict.fromkeys(chosen + [by_label[l].evidence_id for l in figs if l in by_label]))
         return {"answer": truncate_words(answer), "status": status, "citations": cites[:6],
                 "figure_references": [f for f in figs if VALID_LABEL.match(f)][:4], "evidence_ids": used,

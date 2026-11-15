@@ -33,7 +33,8 @@ VINTAGE = re.compile(r"\b(?:fall|autumn|spring|summer|winter|january|february|ma
 SPAN = re.compile(r"\b(?:between|from)\s+" + _YEAR + r"\s+(?:and|to|through|until)\s+" + _YEAR + r"\b|\b" + _YEAR +
                   r"\s*(?:-|\u2013|to|through)\s*" + _YEAR + r"\b", re.I)
 FROM = re.compile(r"\b(?:after|since|following|from|starting in)\s+(?:the\s+)?" + _YEAR + r"\b", re.I)
-UNTIL = re.compile(r"\b(?:before|until|up to|prior to|through|leading up to)\s+(?:the\s+)?" + _YEAR + r"\b", re.I)
+# "through 2010" ends a span; "through the 2008 crisis" means during it, so it is not an end year
+UNTIL = re.compile(r"\b(?:(?:before|until|up to|prior to|leading up to)\s+(?:the\s+)?|through\s+)" + _YEAR + r"\b", re.I)
 
 # a question about a stretch of time that names no year ("before and during the crisis", "yearly", "over time")
 SPAN_WORDS = re.compile(r"\b(before and during|during and after|before and after|yearly|each year|every year|year by year|"
@@ -150,7 +151,7 @@ def _is_group_table(label: str, doc_id: str, facts: list) -> bool:
     return bool(rows) and all(str(f.get("row", "")).strip() in ENTITIES for f in rows) and len({f["measure"] for f in rows}) == 1
 
 
-def table_statement(label: str, evidence, facts: list, cells: list[dict]) -> str:
+def table_statement(label: str, evidence, facts: list, cells: list[dict], periods=()) -> str:
     unit = _unit(evidence)
     doc_id = evidence.doc_id
     cells = sorted(cells, key=lambda f: (ENTITIES.index(f["entity"]) if f["entity"] in ENTITIES else 99, f["measure"], f["year"]))
@@ -167,7 +168,7 @@ def table_statement(label: str, evidence, facts: list, cells: list[dict]) -> str
     meas = list(dict.fromkeys(DISPLAY.get(f["measure"], f["measure"]) for f in cells))
     years = list(dict.fromkeys(f["year"] for f in cells))
     name = lambda f: DISPLAY.get(f["measure"], f["measure"])
-    if len(years) == 1:
+    if len(years) == 1 and not periods:
         if len(ents) == 1 and len(meas) == 1:
             body = f"{ents[0]} {meas[0]} in {years[0]}: {shown(cells[0])}"
         elif len(meas) == 1:
@@ -180,7 +181,13 @@ def table_statement(label: str, evidence, facts: list, cells: list[dict]) -> str
         groups: dict = {}
         for f in cells:
             groups.setdefault((f["entity"], name(f)), []).append(f)
-        body = "; ".join(f"{e} {m}: " + ", ".join(f"{shown(f)} in {f['year']}" for f in fs) for (e, m), fs in groups.items())
+
+        def averages(e, m):
+            return [f"{_printed(p)}{unit} on average in {p['period']}" for p in periods
+                    if p["entity"] == e and DISPLAY.get(p["measure"], p["measure"]) == m]
+
+        body = "; ".join(f"{e} {m}: " + ", ".join(averages(e, m) + [f"{shown(f)} in {f['year']}" for f in fs])
+                         for (e, m), fs in groups.items())
     out = f"{doc_id}:{label} reports {body}."
     if len(years) == 1 and len(meas) == 1 and len(ents) >= 3:
         hi = max(cells, key=lambda f: f["value"])
@@ -188,6 +195,22 @@ def table_statement(label: str, evidence, facts: list, cells: list[dict]) -> str
         if hi["value"] != lo["value"]:
             out += f" Of these, {hi['entity']} was highest and {lo['entity']} lowest."
     return out
+
+
+def period_cells(periods, label: str, doc_id: str, cells: list, span: tuple) -> list:
+    """Multi-year average cells of the same table, entity and measure (they live in the SQLite table store, not in
+    the single-year fact registry) that fall inside the stretch of time the question asks about."""
+    wanted = {(f["entity"], f["measure"]) for f in cells}
+    lo, hi = span
+    out = []
+    for p in periods or []:
+        m = re.fullmatch(r"(\d{4})-(\d{4})", str(p.get("period") or ""))
+        if not m or p.get("table_label") != label or p.get("doc_id") != doc_id or (p["entity"], p["measure"]) not in wanted:
+            continue
+        if (lo is not None and int(m.group(2)) < lo) or (hi is not None and int(m.group(1)) > hi):
+            continue
+        out.append(p)
+    return sorted(out, key=lambda p: p["period"])
 
 
 def caption_statement(label: str, evidence, answer: str) -> str:
@@ -201,7 +224,7 @@ def caption_statement(label: str, evidence, answer: str) -> str:
 
 
 def complete_answer(question: str, answer: str, figs: list, evidence: list, facts: list, memory=None,
-                    max_words: int = MAX_WORDS) -> str:
+                    max_words: int = MAX_WORDS, periods=None) -> str:
     """Append the table values and figure captions a complete answer needs; never exceeds max_words."""
     by_label = {}
     for e in evidence:
@@ -216,18 +239,22 @@ def complete_answer(question: str, answer: str, figs: list, evidence: list, fact
         if e is None or e.kind != "table":
             continue
         stated = signed_numbers(answer + " " + " ".join(extra))
-        cells = table_cells(label, e.doc_id, facts, ents, meas, want_year, has_years, stated,
-                            all_years=not has_years and bool(SPAN_WORDS.search(question)))
-        must = [f for f in cells if not f["kind"].startswith("forecast") and not _superseded(f, facts)]
+        all_years = not has_years and bool(SPAN_WORDS.search(question))
+        cells = table_cells(label, e.doc_id, facts, ents, meas, want_year, has_years, stated, all_years=all_years)
+        # a question about a stretch of time also gets the table's period averages that fall inside that stretch
+        pcs = period_cells(periods, label, e.doc_id, cells, year_span(question)) if (ranged or all_years) else []
+        must = [f for f in cells if not f["kind"].startswith("forecast") and not _superseded(f, facts)] + pcs
         if not cells or all(any(abs(v - float(f["value"])) < 1e-9 for v in stated) for f in must):
             continue
-        if _is_group_table(label, e.doc_id, facts) and len({f["year"] for f in cells}) == 1:
+        if _is_group_table(label, e.doc_id, facts) and len({f["year"] for f in cells}) == 1 and not pcs:
             yr, mea = cells[0]["year"], cells[0]["measure"]
             cells = [f for f in facts if f.get("label") == label and f["doc_id"] == e.doc_id and f["year"] == yr
                      and f["measure"] == mea and f["kind"] == cells[0]["kind"]]
+        if len(cells) + len(pcs) > MAX_CELLS:
+            pcs = []
         if len(cells) > MAX_CELLS:
             continue
-        extra.append(table_statement(label, e, facts, cells))
+        extra.append(table_statement(label, e, facts, cells, pcs))
     for label in figs[:2]:
         e = by_label.get(label)
         if e is not None and e.kind == "figure":

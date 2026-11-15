@@ -108,6 +108,7 @@ def test_stated_values_are_cited_to_one_source_each(db):
     assert stated_sources(rows, [2.4], []) == ([], ["DOC2:p3"])                                  # value stated in text: its page
     assert stated_sources(rows, [11.4], [], exclude=(11.4,)) == ([], [])                         # a value the user supplied
     assert stated_sources(rows, [7.0], []) == ([], [])
+    assert stated_sources(rows, [9.9], []) == ([], [])                                            # a replaced forecast adds no reference
 
 
 def cell(table, doc, year, value, trust="high", kind="outturn", current=1, note="", source="table", ent="United States", mea="unemployment"):

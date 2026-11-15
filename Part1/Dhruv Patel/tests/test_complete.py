@@ -169,3 +169,22 @@ def test_span_question_without_a_year_reports_the_whole_series():
     out = complete_answer(q, a, ["Table X-2"], EV, FACTS)
     assert "5.8% in 2008, 9.3% in 2009, 9.6% in 2010, 9.1% (forecast) in 2011" in out
     assert complete_answer("What does the table say about U.S. unemployment?", "It was 9.3%.", ["Table X-2"], EV, FACTS) == "It was 9.3%."
+
+
+def test_period_averages_from_the_table_store_join_a_span_answer():
+    periods = [{"table_label": "Table X-2", "doc_id": "DOC1", "entity": "United States", "measure": "unemployment", "period": "2000-2007", "value": 5.0, "cell": "5.0"},
+               {"table_label": "Table X-2", "doc_id": "DOC1", "entity": "United States", "measure": "inflation", "period": "2000-2007", "value": 2.8, "cell": "2.8"}]
+    q = "How did U.S. unemployment move yearly before and during the crisis?"
+    out = complete_answer(q, "It reached 9.3% in 2009.", ["Table X-2"], EV, FACTS, periods=periods)
+    assert "United States unemployment rate: 5.0% on average in 2000-2007, 5.8% in 2008, 9.3% in 2009" in out and "2.8" not in out
+    after = complete_answer("What happened to U.S. unemployment after the 2008 crisis?", "It peaked at 9.6% in 2010.", ["Table X-2"], EV, FACTS, periods=periods)
+    assert "average" not in after and "5.8% in 2008" in after          # the 2000-2007 average is before the asked span
+    one = complete_answer("What was U.S. unemployment in 2009?", "About nine percent.", ["Table X-2"], EV, FACTS, periods=periods)
+    assert "average" not in one and "in 2009: 9.3%" in one
+
+
+def test_through_the_crisis_is_not_an_end_year():
+    from part1.complete import year_span
+    assert year_span("How did China keep growing through the 2008 mess?") == (None, None)
+    assert year_span("What happened through 2010?") == (None, 2010)
+    assert year_span("What was growth before the 2008 crisis?") == (None, 2008)
