@@ -15,7 +15,14 @@ from part1.contracts import DATA_DIR, WORK_DIR  # noqa: E402
 from part1.ingest import load_registry  # noqa: E402
 from part1.retrievers import get_retriever  # noqa: E402
 
-qs = json.loads((Path(__file__).resolve().parents[1] / "data" / "dev_questions.json").read_text(encoding="utf-8"))["questions"]
+import os  # noqa: E402
+
+HERE = Path(__file__).resolve().parents[1]
+qs = []
+for f in ("dev_questions.json", "test_questions_v2.json"):
+    if (HERE / "data" / f).exists():
+        qs += json.loads((HERE / "data" / f).read_text(encoding="utf-8"))["questions"]
+TAG = os.environ.get("P1_RECALL_TAG", "")
 label_page = {(e.doc_id, e.label): e.page for e in load_registry(WORK_DIR) if e.label}
 out = {}
 for name in sys.argv[1:] or ["dense", "hybrid"]:
@@ -43,7 +50,11 @@ for name in sys.argv[1:] or ["dense", "hybrid"]:
         hits += hit
         n += 1
         rows.append({"id": q["id"], "hit": hit, "top5": [e.evidence_id for e in top]})
+    from part1.models import peak_gpu_gb, embed_model_name
+
     out[name] = {"recall_at_5": round(hits / n, 3), "n": n, "build_seconds": round(build, 1),
+                 "embed_model": embed_model_name(), "extractor": os.environ.get("P1_EXTRACTOR", "pdfplumber"),
+                 "peak_gpu_gb": peak_gpu_gb(),
                  "median_query_seconds": round(sorted(times)[len(times) // 2], 3), "rows": rows}
-    print(name, out[name]["recall_at_5"], n, out[name]["median_query_seconds"], flush=True)
-(WORK_DIR / ("retrieval_recall_" + "_".join(out) + ".json")).write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in out[name].items() if k != "rows"} | {"retriever": name}), flush=True)
+(WORK_DIR / ("retrieval_recall_" + "_".join(out) + (("_" + TAG) if TAG else "") + ".json")).write_text(json.dumps(out, indent=1), encoding="utf-8")

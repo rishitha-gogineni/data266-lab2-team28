@@ -10,6 +10,7 @@ refers to particular questions. Output (under WORK_DIR):
 from __future__ import annotations
 
 import json
+import os
 import re
 import statistics
 from dataclasses import asdict
@@ -196,14 +197,14 @@ def _clean_num(tok: str) -> str:
     return tok.replace("\u2212", "-").replace("\u2013", "-")
 
 
-def parse_table(page, rows: list[dict]) -> dict:
+def parse_table(page, rows: list[dict], words: Optional[list] = None) -> dict:
     """Turn table blocks into a header + cell grid using word positions.
 
     Returns {"header": [...], "stub": str, "rows": [{"group", "label", "cells": [...]}], "notes": [...]}.
     Header blocks are the blocks above the first data row; their numeric tokens are
     only years. Blocks after the last data row (sources, footnotes) are notes.
     """
-    words = page.get_text("words")
+    words = words if words is not None else page.get_text("words")
 
     def words_in(r):
         return sorted([w for w in words if not fitz.Rect(w[:4]).is_empty
@@ -330,7 +331,8 @@ def table_to_text(label: str, title: str, tbl: dict) -> str:
 FORECAST_NOTE_RE = re.compile(r"(?:numbers|values|figures) for ((?:19|20)\d\d)(?: and ((?:19|20)\d\d))? are (?:forecasts|estimates)", re.I)
 ENTITIES = ("United States", "Euro area", "China", "World", "Advanced economies",
             "Emerging and developing economies")
-ALIASES = {"u.s.": "United States", "us ": "United States", "euro zone": "Euro area", "eurozone": "Euro area"}
+ALIASES = {"u.s.": "United States", "us ": "United States", "euro zone": "Euro area", "eurozone": "Euro area",
+           "america": "United States", "chinese": "China", "global ": "World", "worldwide": "World"}
 
 
 def find_entity(text: str) -> str:
@@ -467,7 +469,89 @@ def _measure_kind(window: str) -> str:
     return best
 
 
+# ----------------------------------------------------------------------------- pdfplumber extraction
+EXTRACTOR = os.environ.get("P1_EXTRACTOR", "pdfplumber")  # "pdfplumber" | "pymupdf"
+PL_X_TOL = float(os.environ.get("P1_PL_X_TOL", "1.5"))
+PL_Y_TOL = float(os.environ.get("P1_PL_Y_TOL", "3"))
+
+
+def plumber_words(ppage) -> list[tuple]:
+    """pdfplumber words as (x0, top, x1, bottom, text) tuples (same top-left coordinates as PyMuPDF)."""
+    ws = ppage.extract_words(x_tolerance=PL_X_TOL, y_tolerance=PL_Y_TOL, keep_blank_chars=False,
+                             use_text_flow=False, extra_attrs=["size"])
+    out = []
+    for w in ws:
+        t = re.sub(r"\(cid:\d+\)|[\u25a0\u25aa\u2022]", "", w["text"]).strip()
+        if t:
+            out.append((w["x0"], w["top"], w["x1"], w["bottom"], t, w.get("size", 0.0)))
+    return out
+
+
+def plumber_blocks(words: list[tuple]) -> list[dict]:
+    """Paragraph blocks in reading order from pdfplumber words: words -> lines (same baseline band,
+    horizontally adjacent) -> blocks (consecutive lines with a normal line gap, overlapping columns,
+    similar font size). Block dicts match _blocks(): bbox, text, size."""
+    lines = []
+    for w in sorted(words, key=lambda w: (round(w[1] / PL_Y_TOL), w[0])):
+        for ln in lines:
+            if abs(ln["top"] - w[1]) <= PL_Y_TOL and w[0] - ln["x1"] < 3 * max(w[5], 6) and w[0] >= ln["x0"] - 1:
+                ln["words"].append(w)
+                ln["x1"] = max(ln["x1"], w[2])
+                ln["bottom"] = max(ln["bottom"], w[3])
+                break
+        else:
+            lines.append({"top": w[1], "bottom": w[3], "x0": w[0], "x1": w[2], "words": [w]})
+    lines.sort(key=lambda l: (l["top"], l["x0"]))
+    blocks = []
+    for ln in lines:
+        size = max(x[5] for x in ln["words"])
+        text = " ".join(x[4] for x in sorted(ln["words"], key=lambda x: x[0]))
+        if all(len(x[4]) == 1 and x[4].isalpha() for x in ln["words"]):
+            continue  # rotated axis titles come out one letter per line
+        h = ln["bottom"] - ln["top"]
+        for b in reversed(blocks[-4:]):
+            r = b["bbox"]
+            if 0 <= ln["top"] - r.y1 <= 0.9 * max(h, 6) and abs(b["size"] - size) < 1.2 and \
+                    min(r.x1, ln["x1"]) - max(r.x0, ln["x0"]) > 0.3 * min(r.x1 - r.x0, ln["x1"] - ln["x0"]):
+                b["bbox"] = fitz.Rect(min(r.x0, ln["x0"]), r.y0, max(r.x1, ln["x1"]), ln["bottom"])
+                b["text"] += "\n" + text
+                break
+        else:
+            blocks.append({"bbox": fitz.Rect(ln["x0"], ln["top"], ln["x1"], ln["bottom"]), "text": text, "size": size})
+    return blocks
+
+
 # ----------------------------------------------------------------------------- text chunks
+SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\"“])")
+
+
+def sentence_chunks(text: str, max_words: int = 200, overlap_sentences: int = 1) -> list[str]:
+    """Structure-aware prose chunks: whole sentences packed up to ~max_words (never split mid-sentence),
+    with one sentence of overlap so a statement is never cut from its context. Paragraph breaks
+    (blank lines) end a chunk early once it holds at least half the budget."""
+    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    sents = []
+    for pi, p in enumerate(paras):
+        for s in SENT_SPLIT.split(" ".join(p.split())):
+            if s.strip():
+                sents.append((pi, s.strip()))
+    out, cur, n, para = [], [], 0, None
+    for pi, s in sents:
+        w = len(s.split())
+        if cur and (n + w > max_words or (pi != para and n >= max_words // 2)):
+            out.append(" ".join(cur))
+            cur = cur[-overlap_sentences:] if overlap_sentences and len(" ".join(cur[-overlap_sentences:]).split()) < max_words // 2 else []
+            n = len(" ".join(cur).split())
+        cur.append(s)
+        n += w
+        para = pi
+    if cur:
+        tail = " ".join(cur)
+        if not out or tail not in out[-1]:
+            out.append(tail)
+    return out
+
+
 def _chunks(words: list[str]) -> list[str]:
     if len(words) <= CHUNK_WORDS:
         return [" ".join(words)] if words else []
@@ -493,9 +577,17 @@ def ingest(data_dir: Path = DATA_DIR, work_dir: Path = WORK_DIR, render: bool = 
     for meta in manifest["documents"]:
         doc_id = meta["doc_id"]
         pdf = fitz.open(data_dir / meta["file"])
+        ppdf = None
+        if EXTRACTOR == "pdfplumber":
+            import pdfplumber
+
+            ppdf = pdfplumber.open(str(data_dir / meta["file"]))
         objects_per_doc[doc_id] = {"pages": pdf.page_count, "figures": [], "tables": []}
         for pi, page in enumerate(pdf):
             pno = pi + 1
+            # pdfplumber supplies words (tables) and reading-order paragraphs (prose); PyMuPDF block
+            # geometry still locates captions/figure regions and renders crops
+            pwords = plumber_words(ppdf.pages[pi]) if ppdf is not None else None
             trust = page_trust(meta, pno)
             sink = quarantine if is_quarantined(trust) else evidence
             blocks = _blocks(page)
@@ -505,7 +597,7 @@ def ingest(data_dir: Path = DATA_DIR, work_dir: Path = WORK_DIR, render: bool = 
             # tables first, so figure bands never swallow a table
             for cap in [c for c in captions if c["label"].startswith("Table")]:
                 rows = _table_blocks(blocks, cap, body_size)
-                tbl = parse_table(page, rows)
+                tbl = parse_table(page, rows, words=pwords)
                 r = fitz.Rect(cap["bbox"])
                 for b in rows:
                     r |= b["bbox"]
@@ -553,10 +645,12 @@ def ingest(data_dir: Path = DATA_DIR, work_dir: Path = WORK_DIR, render: bool = 
                                      image_path=crop, extra={"bbox": list(r)}))
                 objects_per_doc[doc_id]["figures"].append(cap["label"])
             # text: everything outside object regions, in reading order
-            rest = [b for b in blocks if not _is_running_header(b, page)
+            text_blocks = plumber_blocks(pwords) if pwords is not None else blocks
+            rest = [b for b in text_blocks if not _is_running_header(b, page)
                     and not any(reg.contains(fitz.Point((b["bbox"].x0 + b["bbox"].x1) / 2, (b["bbox"].y0 + b["bbox"].y1) / 2)) for reg in regions)]
             rest.sort(key=lambda b: (b["bbox"].x0 > page.rect.width * 0.7 or b["bbox"].x1 < page.rect.width * 0.27, b["bbox"].y0, b["bbox"].x0))
-            page_text = _norm(" ".join(b["text"].replace("-\n", "") for b in rest))
+            paras = [_norm(b["text"].replace("-\n", "")) for b in rest]
+            page_text = _norm(" ".join(paras))
             if not is_quarantined(trust):
                 facts += revision_facts(doc_id, pno, page_text, trust)
                 facts += text_facts(doc_id, pno, page_text, trust)
@@ -567,7 +661,7 @@ def ingest(data_dir: Path = DATA_DIR, work_dir: Path = WORK_DIR, render: bool = 
                         continue  # statements about one figure stay with that figure
                     for m in FORECAST_NOTE_RE.finditer(sent):
                         doc_forecast_years.setdefault(doc_id, set()).update(y for y in m.groups() if y)
-            for ci, ch in enumerate(_chunks(page_text.split())):
+            for ci, ch in enumerate(sentence_chunks("\n\n".join(p for p in paras if p))):
                 sink.append(Evidence(evidence_id=f"{doc_id}:p{pno}:c{ci}", doc_id=doc_id, page=pno, kind="text",
                                      text=ch, trust_level=trust))
     # A document-level statement such as "the numbers for 2011 and 2012 are forecasts"

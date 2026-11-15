@@ -77,16 +77,34 @@ EMBED_QUERY_INSTRUCTION = ("Instruct: Given a question about three economics doc
                            "passage, table or figure that answers it\nQuery: ")
 
 
+def embed_model_name() -> str:
+    """Embedding model id; P1_EMBED_MODEL overrides (e.g. Qwen/Qwen3-Embedding-4B)."""
+    return os.environ.get("P1_EMBED_MODEL") or EMBED_MODEL
+
+
+def free_embedding() -> None:
+    """Unload the embedding model (corpus is embedded once; frees GPU memory for the VLM)."""
+    with _lock:
+        _cache.pop("embed", None)
+    try:
+        import torch
+
+        torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+
 def llama_embedding():
     """LlamaIndex embedding wrapper around Qwen3-Embedding (sentence-transformers backend)."""
     with _lock:
         if "embed" not in _cache:
             from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
+            dev = os.environ.get("P1_EMBED_DEVICE") or device()
             _cache["embed"] = HuggingFaceEmbedding(
-                model_name=local_model_path(EMBED_MODEL), device=device(), query_instruction=EMBED_QUERY_INSTRUCTION,
+                model_name=local_model_path(embed_model_name()), device=dev, query_instruction=EMBED_QUERY_INSTRUCTION,
                 text_instruction="", normalize=True, embed_batch_size=16,
-                model_kwargs={"dtype": dtype()} if device() == "cuda" else {"dtype": __import__("torch").float32},
+                model_kwargs={"dtype": dtype()} if dev == "cuda" else {"dtype": __import__("torch").float32},
             )
         return _cache["embed"]
 
