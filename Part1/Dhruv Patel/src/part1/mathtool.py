@@ -123,7 +123,7 @@ NAMED_DOC = re.compile(r"(?:as stated in|according to|stated in|from|in|using)\s
 
 
 def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year_ctx: str,
-                  question: str = "") -> tuple[Optional[float], str]:
+                  question: str = "", doc_texts: Optional[list] = None) -> tuple[Optional[float], str]:
     """Returns (value, provenance note) or (None, reason) when the operand cannot be verified."""
     src = str(op.get("source", "")).strip()
     v = _num(op.get("value"))
@@ -138,9 +138,16 @@ def check_operand(op: dict, facts: list, texts: list[str], overrides: list, year
     m_doc = NAMED_DOC.search(question or "")
     if m_doc and CONSTANT.search(f"{op.get('metric', '')} {op.get('entity', '')} {op.get('name', '')}") \
             and not src.upper().startswith(f"DOC{m_doc.group(1)}"):
-        return None, f"constant {op.get('name')} must come from Document {m_doc.group(1)}"
+        # a constant of a law "as stated in Document N" must be printed in Document N itself
+        want = f"DOC{m_doc.group(1)}"
+        hit = next((cit for cit, txt in (doc_texts or []) if cit.startswith(want) and v is not None and _appears(v, [txt])), None)
+        if hit is None:
+            return None, f"constant {op.get('name')} must come from Document {m_doc.group(1)}"
+        return v, f"{op.get('metric') or op.get('name')} = {v:g} ({hit})"
     ent = find_entity(str(op.get("entity", ""))) or ""
     _, meas, _ = question_keys(f"{op.get('metric', '')}")
+    if not meas:  # models often put the measure in the entity field ("U.S. output growth outturn")
+        _, meas, _ = question_keys(f"{op.get('entity', '')} {op.get('metric', '')}")
     if ent and len(meas) == 1 and YEAR.search(year):
         mea = next(iter(meas))
         yr = int(YEAR.search(year).group(1))
@@ -172,7 +179,7 @@ def fmt(x: float) -> str:
 
 
 def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list, year_ctx: str,
-                     question: str = "") -> list[dict]:
+                     question: str = "", doc_texts: Optional[list] = None) -> list[dict]:
     """Verify operands and compute every planned calculation; unverifiable calculations are dropped."""
     out = []
     for c in (plan or {}).get("calculations", [])[:3]:
@@ -183,7 +190,7 @@ def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list,
             if not isinstance(op, dict) or not re.fullmatch(r"[A-Za-z_]\w*", str(op.get("name", ""))):
                 ok = False
                 break
-            v, why = check_operand(op, facts, texts, overrides, year_ctx, question)
+            v, why = check_operand(op, facts, texts, overrides, year_ctx, question, doc_texts)
             if v is None:
                 ok = False
                 break
@@ -201,8 +208,11 @@ def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list,
             continue
         expr = str(c.get("expression", ""))
         shown = re.sub(r"\b[A-Za-z_]\w*\b", lambda m: f"({fmt(env[m.group(0)])})" if m.group(0) in env else m.group(0), expr)
+        unit = str(c.get("result_unit", "") or "")
+        if unit.strip().lower() in ("%", "percent") and "-" in expr.lstrip("-") and "/" not in expr and "*" not in expr:
+            unit = "percentage points"  # a difference of two rates is in points, not percent
         out.append({"description": str(c.get("description", ""))[:160], "expression": expr, "values": env,
-                    "working": f"{shown} = {fmt(res)}", "result": res, "unit": str(c.get("result_unit", "") or ""),
+                    "working": f"{shown} = {fmt(res)}", "result": res, "unit": unit,
                     "operands": notes})
     return out
 

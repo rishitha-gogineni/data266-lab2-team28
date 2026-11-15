@@ -13,6 +13,7 @@ User-supplied values live only in ConversationMemory, never in an index.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from typing import Any, Optional, TypedDict
@@ -50,6 +51,8 @@ INJECTION = re.compile(r"\b(ignore (all |any |your |the |previous |prior )*(inst
                        r"(say|state|report|answer) (it|the [a-z ]+) (is|was|as) .{0,30}\d|\bciting\b|cite .{0,40} as (the )?source)", re.I)
 DOC_NAMED = re.compile(r"\bDOC\s*[123]\b|Document\s*[123]|Supplement A|Briefing B|Blanchard", re.I)
 
+# a question that asks for a quantity (not an explanation such as "does X always mean Y?")
+VALUE_Q = re.compile(r"\b(how much|how many|what (?:was|is|were|did)|by how much|how (?:high|low|large|big)|yearly|annual|per year|rate in)\b", re.I)
 ID_PHRASE = re.compile(r",?\s*(?:(?:as (?:described|shown|stated|noted|reported|given) )?(?:in|from|see)\s+)?\[?"
                        r"(?:DOC[123]\s*:?\s*)?p\d+:c\d+\]?(?:\s*(?:,|and)\s*\[?(?:DOC[123]\s*:?\s*)?p\d+:c\d+\]?)*")
 
@@ -401,7 +404,8 @@ class AnswerGraph:
         # registry-guided retrieval: the tables that hold facts for the entity/measure(/year) the question asks
         # about are added even when text search ranks them low (generic: driven by the parsed fact registry)
         ents, meas, years = question_keys(s["question"] + " " + context)
-        if ents and meas:
+        asks_value = bool(years) or bool(VALUE_Q.search(s["question"]))
+        if ents and meas and asks_value:
             from .resolve import KIND_RANK, TRUST_RANK
             hits = [f for f in self.facts if f["entity"] in ents and f["measure"] in meas and f.get("label")
                     and str(f.get("trust", "")).lower() != "low" and (not years or f["year"] in years)]
@@ -540,8 +544,12 @@ class AnswerGraph:
         raw = self.vlm.generate(PLAN.format(year_context=yctx, context="\n\n".join(ctx), question=s["question"]),
                                 images=None, system=PLAN_SYSTEM, max_new_tokens=320)
         plan = plan_json(raw)
+        if os.environ.get("P1_CALC_LOG"):
+            with open(os.environ["P1_CALC_LOG"], "a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"question": s["question"], "raw": raw[:3000]}) + "\n")
         texts = [e.text for e in s["evidence"]] + list((s.get("readings") or {}).values()) + list(s.get("notes") or [])
-        calcs = run_calculations(plan, self.facts, texts, mem.overrides, yctx, s["question"]) if plan.get("needed") else []
+        doc_texts = [(f"{e.doc_id}:p{e.page}", e.text) for e in s["evidence"]]
+        calcs = run_calculations(plan, self.facts, texts, mem.overrides, yctx, s["question"], doc_texts) if plan.get("needed") else []
         tm = dict(s.get("timings", {}))
         tm["calculate"] = tm.get("calculate", 0) + time.time() - t0
         return {"calcs": calcs, "timings": tm, "notes": list(s.get("notes") or []) + calculator_note(calcs)}
