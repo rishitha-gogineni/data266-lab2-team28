@@ -23,7 +23,7 @@ from .resolve import _best, question_keys
 
 TRIGGER = re.compile(
     r"\b(law|formula|rule of thumb|predict\w*|impl(?:y|ies|ied)|forecast error|minus|ratio|percent(?:age)? change|"
-    r"by how (?:much|many)|how much (?:larger|bigger|worse|better|higher|lower|more|less|did)|gap|exceed\w*|"
+    r"by how (?:much|many)|how much (?:larger|bigger|worse|better|higher|lower|more|less)|gap|exceed\w*|"
     r"difference|differ|(?:larger|bigger|higher|greater|smaller|lower|worse|better) than|which (?:was|is|were) "
     r"(?:larger|bigger|higher|greater|smaller|lower)|compare\w*|change in|sum|total|average of)\b", re.I)
 YEAR = re.compile(r"\b(19[5-9]\d|20[0-4]\d)\b")
@@ -52,6 +52,8 @@ Rules:
 Return {{"needed": true|false, "calculations": [{{"description": "...", "operands": [{{"name": "a", "entity": "...",
 "metric": "...", "year": "2012", "value": -0.7, "unit": "%", "source": "DOC2:Table A-2"}}], "expression": "a - b",
 "result_unit": "percentage points"}}]}}
+Write the JSON compactly on one line, without indentation. A question with two parts ("what would you predict, and what
+actually happened?") needs one calculation per part.
 
 {context}
 
@@ -217,6 +219,42 @@ def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list,
     return out
 
 
+CHANGE_IN = re.compile(r"\bchange in (?:the )?([A-Za-z.\u2019' -]{3,60}?)(?=\s+(?:would|will|should|could|do|did|does|was|is|for|in|"
+                       r"between|from|during|and|that|you)\b|[?,.;]|$)", re.I)
+
+
+def registry_changes(question: str, facts: list, year_ctx: str = "") -> list[dict]:
+    """Year-over-year change of a rate that the question asks about ("what change in unemployment ... for 2012,
+    and what actually happened?"), computed from the fact registry only: value(year) - value(year - 1), each the
+    best vintage (revision > outturn > forecast). No model is involved. Output growth is itself a change, so
+    "change in output" is not differenced."""
+    m = CHANGE_IN.search(re.sub(r"\bU\.S\.", "US", question or ""))   # the dots of "U.S." do not end the phrase
+    if not m:
+        return []
+    ents, _, years = question_keys(question)
+    _, meas, _ = question_keys(m.group(1))
+    if not years and YEAR.search(year_ctx or ""):
+        years = {int(YEAR.search(year_ctx).group(1))}
+    if len(ents) != 1 or len(meas) != 1 or len(years) != 1:
+        return []
+    ent, mea, yr = next(iter(ents)), next(iter(meas)), next(iter(years))
+    if mea == "output growth" and "growth" not in m.group(1).lower():
+        return []
+    cur, prev = _best(facts, ent, mea, yr), _best(facts, ent, mea, yr - 1)
+    if not cur or not prev:
+        return []
+
+    def where(f):
+        return f"{f['doc_id']}:{f['label']}" if f.get("label") else f"{f['doc_id']}:p{f['page']}"
+
+    a, b = float(cur["value"]), float(prev["value"])
+    return [{"description": f"Actual change in {ent} {mea} from {yr - 1} to {yr}", "expression": "later - earlier",
+             "values": {"later": a, "earlier": b}, "working": f"({fmt(a)}) - ({fmt(b)}) = {fmt(a - b)}", "result": a - b,
+             "unit": "percentage points",
+             "operands": [f"later = {fmt(a)}: {ent} {mea} {yr} = {cur['value']:g} ({where(cur)}, {cur['kind']})",
+                          f"earlier = {fmt(b)}: {ent} {mea} {yr - 1} = {prev['value']:g} ({where(prev)}, {prev['kind']})"]}]
+
+
 def needs_math(question: str, operation: str = "") -> bool:
     return operation in ("difference", "ratio") or bool(TRIGGER.search(question))
 
@@ -229,18 +267,59 @@ def calculator_note(calcs: list[dict]) -> list[str]:
     return notes
 
 
+def _objects(text: str, start: int) -> list[dict]:
+    """Complete JSON objects that begin at or after `start`, at the same nesting level."""
+    out, i = [], start
+    while True:
+        s = text.find("{", i)
+        if s < 0:
+            return out
+        depth, end, in_str, esc = 0, -1, False, False
+        for k in range(s, len(text)):
+            ch = text[k]
+            if in_str:
+                esc = (ch == "\\") and not esc
+                if ch == '"' and not esc:
+                    in_str = False
+                continue
+            if ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end = k
+                    break
+        if end < 0:
+            return out
+        try:
+            obj = json.loads(text[s:end + 1])
+            if isinstance(obj, dict):
+                out.append(obj)
+        except json.JSONDecodeError:
+            pass
+        i = end + 1
+
+
 def plan_json(raw: str) -> dict:
+    """The planner's JSON. If the output was cut off, the calculations that are complete are kept
+    (previously a cut-off plan was read as "no calculation", and the writer did the arithmetic itself)."""
     raw = re.sub(r"^```(?:json)?|```$", "", (raw or "").strip(), flags=re.M)
     s = raw.find("{")
-    while s >= 0:
-        depth = 0
-        for i in range(s, len(raw)):
-            depth += raw[i] == "{"
-            depth -= raw[i] == "}"
-            if depth == 0:
-                try:
-                    return json.loads(raw[s:i + 1])
-                except json.JSONDecodeError:
-                    break
-        s = raw.find("{", s + 1)
-    return {}
+    if s < 0:
+        return {}
+    try:
+        obj = json.loads(raw[s:raw.rfind("}") + 1])
+        if isinstance(obj, dict) and ("calculations" in obj or "needed" in obj):
+            return obj
+    except json.JSONDecodeError:
+        pass
+    whole = _objects(raw, s)
+    if whole and ("calculations" in whole[0] or "needed" in whole[0]):
+        return whole[0]
+    m = re.search(r'"calculations"\s*:\s*\[', raw)
+    if not m:
+        return {}
+    calcs = [c for c in _objects(raw, m.end()) if isinstance(c.get("operands"), list) and c.get("expression")]
+    return {"needed": bool(calcs), "calculations": calcs}

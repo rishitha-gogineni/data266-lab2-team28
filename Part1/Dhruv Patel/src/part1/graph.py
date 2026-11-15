@@ -21,10 +21,13 @@ from typing import Any, Optional, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from .checks import check_answer, numbers, truncate_words
+from .complete import complete_answer, keys as answer_keys
+from .concepts import concept_passages
 from .contracts import STATUSES, Evidence, Retriever
 from .labels import VALID_LABEL, base_label, labels_in
 from .memory import ConversationMemory, Turn
-from .mathtool import PLAN, PLAN_SYSTEM, calculator_note, fmt, needs_math, plan_json, run_calculations, year_context
+from .mathtool import (PLAN, PLAN_SYSTEM, calculator_note, fmt, needs_math, plan_json, registry_changes, run_calculations,
+                       year_context)
 from .needs import decompose
 from .sources import cite, find_figures
 from .provenance import attribute, extract_claims, select_sources
@@ -426,6 +429,13 @@ class AnswerGraph:
                     if e.doc_id == want and e.evidence_id not in ids and sum(1 for x in ev if x.doc_id == want) < 4:
                         ev.insert(len(labelled), e)
                         ids.add(e.evidence_id)
+        # a named law/curve/rule ("Okun's law as stated in Document 1"): the passage that states its numbers
+        if hasattr(self.retriever, "all_evidence"):
+            for e in reversed(concept_passages(s["question"], self.retriever.all_evidence(),
+                                                f"DOC{m_doc.group(1)}" if m_doc else "")):
+                if e.evidence_id not in ids:
+                    ev.insert(len(labelled), e)
+                    ids.add(e.evidence_id)
         # follow-ups keep the figures/tables the conversation was already about
         if s["turn_type"] != "standalone" and mem.turns:
             for lab in mem.turns[-1].labels:
@@ -453,6 +463,12 @@ class AnswerGraph:
         named_base = {base_label(l) for l in named if l.startswith("Figure")}
         chosen = [e for e in ev if e.kind == "figure" and e.label and base_label(e.label) in named_base]
         if not chosen:
+            # exact table values beat chart estimates: when the fact registry holds what the question asks
+            # (entity, measure and year) and the question does not point at a chart, no chart is read
+            ents, meas, years = question_keys(s["question"])
+            if ents and meas and years and (s.get("needs") or {}).get("source_kind") != "figure" and \
+                    all(_best_fact(self.facts, e, m, y) for e in ents for m in meas for y in years):
+                return []
             top = ev[:3]
             for e in top:
                 if e.kind == "figure":
@@ -542,7 +558,7 @@ class AnswerGraph:
         if s.get("notes"):
             ctx.append("NOTES:\n" + "\n".join(f"- {n}" for n in s["notes"]))
         raw = self.vlm.generate(PLAN.format(year_context=yctx, context="\n\n".join(ctx), question=s["question"]),
-                                images=None, system=PLAN_SYSTEM, max_new_tokens=320)
+                                images=None, system=PLAN_SYSTEM, max_new_tokens=700)
         plan = plan_json(raw)
         if os.environ.get("P1_CALC_LOG"):
             with open(os.environ["P1_CALC_LOG"], "a", encoding="utf-8") as fh:
@@ -550,6 +566,10 @@ class AnswerGraph:
         texts = [e.text for e in s["evidence"]] + list((s.get("readings") or {}).values()) + list(s.get("notes") or [])
         doc_texts = [(f"{e.doc_id}:p{e.page}", e.text) for e in s["evidence"]]
         calcs = run_calculations(plan, self.facts, texts, mem.overrides, yctx, s["question"], doc_texts) if plan.get("needed") else []
+        # the actual year-over-year change the question asks about comes from the fact registry, not from the plan
+        for c in registry_changes(s["question"], self.facts, yctx):
+            if not any(abs(x["result"] - c["result"]) < 1e-9 for x in calcs):
+                calcs.append(c)
         tm = dict(s.get("timings", {}))
         tm["calculate"] = tm.get("calculate", 0) + time.time() - t0
         return {"calcs": calcs, "timings": tm, "notes": list(s.get("notes") or []) + calculator_note(calcs)}
@@ -656,7 +676,10 @@ class AnswerGraph:
                 if f["type"] in ("outturn", "revision") and mentions(f["value"]) and not mentions(f.get("replaces")):
                     # a question about one named figure keeps that figure as its only reference, so the
                     # replaced value is stated without pointing at another object
-                    tail = f["sentence"] if not named_source else f"This replaces the earlier forecast of {_fmtv(f.get('replaces'))}."
+                    what = " ".join(p.strip() for p in str(f.get("key", "")).split(",")[:2])
+                    old = "forecast" if f["type"] == "outturn" else "value"
+                    tail = f["sentence"] if not named_source else \
+                        f"The {what} value of {_fmtv(f['value'])} replaces the earlier {old} of {_fmtv(f.get('replaces'))}."
                     answer = f"{answer} {tail}"
                     break
         if status == "conflict" and not any(f["type"] == "conflict" for f in flags):
@@ -700,6 +723,10 @@ class AnswerGraph:
                             conflict_labels, tt == "injection")
         extra_pages = [p for f in flags if f["type"] == "conflict" and status == "conflict" for p in f.get("pages", [])]
         cites = cite(figs, status, s["evidence"], chosen, model_ids, answer, extra_pages)
+        # answer completion in code: table values and figure captions the draft left out, taken only from
+        # the sources already referenced (so the references and citations above do not change)
+        if status != "not_found":
+            answer = complete_answer(s["question"], answer, figs, s["evidence"], self.facts, mem)
         used = list(dict.fromkeys(chosen + [by_label[l].evidence_id for l in figs if l in by_label]))
         return {"answer": truncate_words(answer), "status": status, "citations": cites[:6],
                 "figure_references": [f for f in figs if VALID_LABEL.match(f)][:4], "evidence_ids": used,
@@ -713,8 +740,8 @@ class AnswerGraph:
         nums = [n for n in o["numbers"] if not re.fullmatch(r"-?(19|20)\d\d", n)]
         clause = next((c for c in re.split(r"(?<=[.?!;])\s+|,\s+", o["statement"]) if any(n in c for n in nums)), o["statement"])
         ctx = " ".join([o["statement"]] + [t.question for t in mem.turns[-2:]])
-        ents, meas, years = question_keys(clause)
-        e2, m2, y2 = question_keys(ctx)
+        ents, meas, years = answer_keys(clause)   # "output fell by 6.0%" names output growth
+        e2, m2, y2 = answer_keys(ctx)
         ents, meas, years = ents or e2, meas or m2, years or y2
         if len(meas) != 1 or not years:
             return answer
@@ -724,11 +751,12 @@ class AnswerGraph:
         best = _best_fact(self.facts, ent, next(iter(meas)), max(years))
         if not best:
             return answer
-        vals = [abs(v) for v in numbers(answer)]
-        if any(abs(v - abs(best["value"])) < 1e-6 for v in vals):
+        from .complete import signed_numbers
+        if any(abs(v - best["value"]) < 1e-6 for v in signed_numbers(answer)):
             return answer
         where = f"{best['doc_id']}:{best['label']}" if best.get("label") else f"{best['doc_id']}:p{best['page']}"
-        return f"{answer} The documents report {best['value']:g} for {best['year']} ({where})."
+        return (f"{answer} The documents themselves report {ent} {best['measure']} of {best['value']:g}% in "
+                f"{best['year']} ({where}).")
 
     def check(self, s: TurnState) -> dict:
         d = s["draft"]

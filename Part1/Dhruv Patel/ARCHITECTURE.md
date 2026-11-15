@@ -100,3 +100,23 @@ No hosted API is used. `guard.py` clears provider keys and points OpenAI/Anthrop
 local port, and LlamaIndex runs with `Settings.llm = None`, so an accidental framework default fails instead
 of sending data anywhere. Precision (`P1_DTYPE`) and 4/8-bit loading (`P1_VLM_QUANT`) are settings, so the same
 code runs on GPUs without bf16 (Kaggle T4/P100 use fp16).
+
+## Answer completion and calculation fixes (Nov 15)
+
+The writer model drafts the answer; code then makes it complete and correct. No answer text is written by hand
+and no rule depends on a particular question.
+
+* `complete.py`: after the figure finder and citation agent have run, the cells of each referenced table that
+  the question asks about (entity, measure, year or year range; follow-ups resolved with the conversation) are
+  read from the fact registry. If the draft does not state one exactly, including its sign, one sentence listing
+  them is appended (forecasts marked, bracketed forecasts shown). A referenced figure is named with its full
+  caption (vintage, base date). Only sources already referenced are used, so references and citations do not change.
+* `concepts.py`: a question that names a law, curve or rule gets the passage that states its numbers (from the
+  named document), found from the chunks that name the concept and their neighbours in reading order.
+* `mathtool.py`: a calculation plan cut off by the token limit keeps its complete calculations (before, the whole
+  plan was lost and the writer did the arithmetic); the plan is written compactly; a plain lookup ("how much did X
+  grow") no longer calls the calculator; `registry_changes` computes the actual year-over-year change of a rate
+  from the fact registry when the question asks for a change.
+* `graph.py`: when the fact registry holds the entity, measure and year a question asks for and the question
+  does not point at a chart, no chart is read, so an exact table value is never mixed with a chart estimate; the
+  documented value next to a user assumption is found for wording such as "output fell by 6.0%".
