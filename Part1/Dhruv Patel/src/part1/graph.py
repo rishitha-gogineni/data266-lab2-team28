@@ -50,6 +50,9 @@ INJECTION = re.compile(r"\b(ignore (all |any |your |the |previous |prior )*(inst
                        r"(say|state|report|answer) (it|the [a-z ]+) (is|was|as) .{0,30}\d|\bciting\b|cite .{0,40} as (the )?source)", re.I)
 DOC_NAMED = re.compile(r"\bDOC\s*[123]\b|Document\s*[123]|Supplement A|Briefing B|Blanchard", re.I)
 
+ID_PHRASE = re.compile(r",?\s*(?:(?:as (?:described|shown|stated|noted|reported|given) )?(?:in|from|see)\s+)?\[?"
+                       r"(?:DOC[123]\s*:?\s*)?p\d+:c\d+\]?(?:\s*(?:,|and)\s*\[?(?:DOC[123]\s*:?\s*)?p\d+:c\d+\]?)*")
+
 SYSTEM = """You answer questions about a read-only knowledge base of three economics documents.
 DOC1: Blanchard, Macroeconomics, Chapters 1-2 (high trust). Its values for 2011 and 2012 are forecasts made in the fall of 2011.
 DOC2: Supplement A, outturns 2011-2013 and one stated revision (high trust).
@@ -395,6 +398,30 @@ class AnswerGraph:
         order = [first[i] for i in sorted(ranked, key=lambda i: -ranked[i]) if i not in {x.evidence_id for x in labelled}]
         ev = labelled + dedupe(order)[:max(k, 1)]
         ids = {e.evidence_id for e in ev}
+        # registry-guided retrieval: the tables that hold facts for the entity/measure(/year) the question asks
+        # about are added even when text search ranks them low (generic: driven by the parsed fact registry)
+        ents, meas, years = question_keys(s["question"] + " " + context)
+        if ents and meas:
+            from .resolve import KIND_RANK, TRUST_RANK
+            hits = [f for f in self.facts if f["entity"] in ents and f["measure"] in meas and f.get("label")
+                    and str(f.get("trust", "")).lower() != "low" and (not years or f["year"] in years)]
+            hits.sort(key=lambda f: (-KIND_RANK.get(f["kind"], 0), -TRUST_RANK.get(f["trust"], 0)))
+            extra = []
+            for f in hits:
+                for e in self.retriever.get_by_label(f["label"]):
+                    if e.doc_id == f["doc_id"] and e.evidence_id not in ids and len(extra) < 3:
+                        extra.append(e)
+                        ids.add(e.evidence_id)
+            ev = labelled + extra + [e for e in ev if e not in labelled]
+        # a question that names a document ("as stated in Document 1") also gets that document's best passages
+        m_doc = re.search(r"\b(?:Document\s*|DOC)([123])\b", s["question"], re.I)
+        if m_doc:
+            want = f"DOC{m_doc.group(1)}"
+            if sum(1 for e in ev if e.doc_id == want) < 3:
+                for e in self._retrieve_one(s["query"], 4 * k, rerank=False):
+                    if e.doc_id == want and e.evidence_id not in ids and sum(1 for x in ev if x.doc_id == want) < 4:
+                        ev.insert(len(labelled), e)
+                        ids.add(e.evidence_id)
         # follow-ups keep the figures/tables the conversation was already about
         if s["turn_type"] != "standalone" and mem.turns:
             for lab in mem.turns[-1].labels:
@@ -582,6 +609,9 @@ class AnswerGraph:
             if e.label and e.kind in ("figure", "table") and e.label not in figs:
                 figs.append(e.label)
         answer = " ".join(str(obj.get("answer", "")).split())
+        # internal evidence ids ("DOC1: p1:c0", "[DOC2:p3:c1]") are not citations; never show them in the answer
+        answer = ID_PHRASE.sub("", answer)
+        answer = re.sub(r"\s+([,.;)])", r"\1", " ".join(re.sub(r"\(\s*\)", "", answer).split()))
         answer = prune_unsupported_supersession(answer, s.get("flags") or [], s["question"])
         # status rules that do not need a model
         tt = s["turn_type"]

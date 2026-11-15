@@ -191,6 +191,8 @@ def run_calculations(plan: dict, facts: list, texts: list[str], overrides: list,
             notes.append(f"{op['name']} = {fmt(v)}: {why}")
         if not ok or not env:
             continue
+        if len(env) < 2 or not re.search(r"[-+*/]", str(c.get("expression", "")).lstrip("-")):
+            continue  # a single value is not a calculation
         if len(env) > 1 and len({round(x, 9) for x in env.values()}) == 1:
             continue  # the same value used for two different quantities: the plan is wrong
         try:

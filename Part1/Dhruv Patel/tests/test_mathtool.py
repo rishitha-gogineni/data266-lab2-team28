@@ -110,3 +110,11 @@ def test_same_value_for_two_quantities_is_rejected():
         {"name": "a", "entity": "United States", "metric": "x", "year": "2013", "value": 2.2, "source": "DOC2:Table A-3"},
         {"name": "b", "entity": "United States", "metric": "y", "year": "2013", "value": 2.2, "source": "DOC2:Table A-3"}]}]}
     assert run_calculations(plan, [], ["2.2"], [], "2013", "which was larger") == []
+
+
+def test_single_value_is_not_a_calculation():
+    from part1.mathtool import run_calculations
+    facts = [dict(entity="Euro area", measure="output growth", year=2009, value=-4.2, kind="outturn", trust="high", doc_id="DOC1", label="Table 1-3", page=7)]
+    plan = {"needed": True, "calculations": [{"expression": "a", "operands": [
+        {"name": "a", "entity": "Euro area", "metric": "output growth", "year": "2009", "value": -4.2, "source": "DOC1:Table 1-3"}]}]}
+    assert run_calculations(plan, facts, ["-4.2"], [], "2009", "How much did output change in 2009?") == []
