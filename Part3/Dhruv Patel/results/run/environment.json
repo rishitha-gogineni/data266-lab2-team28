@@ -1,0 +1,39 @@
+{
+  "commit": "5ef1f23",
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128",
+    "transformers": "5.23.0",
+    "diffusers": "0.42.1",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "langgraph": "1.2.22",
+    "gradio": "5.49.1",
+    "pydantic": "2.11.10",
+    "Pillow": "11.3.0",
+    "numpy": "2.4.6",
+    "nbclient": "0.10.2",
+    "nbformat": "5.10.4",
+    "huggingface-hub": "1.33.0"
+  },
+  "models": {
+    "vision": {
+      "repo": "Qwen/Qwen3-VL-4B-Instruct",
+      "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+    },
+    "diffusion": {
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14"
+    },
+    "adapter": {
+      "repo": "dhruv1672/data266-pokemon-lora",
+      "revision": "v2.1",
+      "commit": "0d788ddd0838be7dc4a122436b256b3deb51e5ea"
+    },
+    "clip": {
+      "repo": "openai/clip-vit-base-patch32",
+      "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"
+    }
+  },
+  "source_sha256": "2db0fee7cd2e9c55a59cdde1a2f6dd6be1c044ee451a05416f0bd20ca89cabe4"
+}

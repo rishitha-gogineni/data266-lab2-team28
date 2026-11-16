@@ -1,0 +1,36 @@
+{
+  "request_id": "bad01__with_critique",
+  "request": "Make it better.",
+  "input_path": "C:\\Users\\Dhruv\\data266\\lab2\\work\\p3\\run_v2\\fixtures\\landscape.png",
+  "questions": [
+    "What are the main objects?",
+    "What colors are visible?"
+  ],
+  "use_critique": true,
+  "status": "clarification",
+  "message": "The request 'Make it better' is vague and does not specify what should change or how, so it requires clarification rather than enhancement.",
+  "plan": {
+    "route": "clarify",
+    "reason": "The request 'Make it better' is vague and does not specify what should change or how, so it requires clarification rather than enhancement."
+  },
+  "vision": null,
+  "prompt": null,
+  "attempts": [],
+  "trace": [
+    {
+      "agent": "Planner",
+      "input": {
+        "request": "Make it better."
+      },
+      "output": {
+        "route": "clarify",
+        "reason": "The request 'Make it better' is vague and does not specify what should change or how, so it requires clarification rather than enhancement."
+      },
+      "seconds": 1.449
+    }
+  ],
+  "revision": 0,
+  "final_image": null,
+  "total_seconds": 1.45,
+  "max_revisions": 2
+}
