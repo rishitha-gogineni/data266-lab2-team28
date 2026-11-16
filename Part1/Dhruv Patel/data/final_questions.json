@@ -1,5 +1,5 @@
 {
- "description": "FINAL untouched held-out set (15). Written from the PDFs by Mana and frozen before tuning; to be scored exactly once at the end of the improvement round. Not used for selection. Separate from dev (tuning), test_questions_v2 (selection) and the course golden set (never opened).",
+ "description": "FINAL untouched held-out set (15). Written from the PDFs by an AI coding assistant and frozen before tuning; to be scored exactly once at the end of the improvement round. Not used for selection. Separate from dev (tuning), test_questions_v2 (selection) and the course golden set (never opened).",
  "created": "2026-11-14",
  "max_similarity_to_practice_questions": 0.39,
  "questions": [

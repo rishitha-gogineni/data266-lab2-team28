@@ -1,5 +1,5 @@
 {
- "description": "Track A development questions written by Mana for Dhruv Patel directly from the three PDFs, before any tuning. Not copied or paraphrased from Questions.csv (checked with a token-bigram TF-IDF similarity; max similarity recorded below). Not the golden set. Numbers in 'answer' were read from the PDF tables and printed chart labels.",
+ "description": "Track A development questions written by an AI coding assistant for Dhruv Patel directly from the three PDFs, before any tuning. Not copied or paraphrased from Questions.csv (checked with a token-bigram TF-IDF similarity; max similarity recorded below). Not the golden set. Numbers in 'answer' were read from the PDF tables and printed chart labels.",
  "created": "2026-11-14",
  "max_similarity_to_practice_questions": 0.48,
  "scoring": "answer correct = every expected_number appears in the answer within 1% and the status matches",
