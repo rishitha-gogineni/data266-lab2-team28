@@ -5,6 +5,7 @@ Settings (environment variables):
   P1_DTYPE       auto | bfloat16 | float16 | float32 (auto: bf16 when the GPU supports it, else fp16)
   P1_VLM_QUANT   none | 8bit | 4bit (bitsandbytes; default none)
   P1_VLM_MAX_SIDE  longest image side in pixels sent to the VLM (default 1280)
+  P1_LEAN_ATTENTION  1 | 0 (default 1): see lean_attention()
 No model here calls a hosted API.
 """
 from __future__ import annotations
@@ -74,6 +75,30 @@ def seed_everything(seed: int = SEED) -> None:
     torch.manual_seed(seed)
 
 
+def lean_attention() -> bool:
+    """Keep grouped-query attention on a kernel whose memory grows with the prompt length, not its square.
+
+    Qwen3 shares each key/value head among several query heads. transformers hands that to PyTorch as
+    enable_gqa=True. PyTorch's memory-efficient kernel does not accept that flag, so on a GPU without the flash
+    kernel (a T4, or any GPU under Windows) attention falls back to the kernel that builds a
+    heads x length x length matrix. Measured with Qwen3-VL-4B in float16: a 4,000-token prompt needed more than
+    5 GiB on top of the model (out of memory under a 14 GiB limit) against 0.85 GiB here, and ran three times slower.
+    With the flag off, the library takes its own other branch and repeats the keys and values per query head
+    before calling the same PyTorch function; the attention computed is the same.
+    P1_LEAN_ATTENTION=0 keeps the library default. Returns whether the setting is active.
+    """
+    if os.environ.get("P1_LEAN_ATTENTION", "1") != "1":
+        return False
+    try:
+        from transformers.integrations import sdpa_attention
+    except Exception:
+        return False
+    if not hasattr(sdpa_attention, "use_gqa_in_sdpa"):
+        return False
+    sdpa_attention.use_gqa_in_sdpa = lambda attention_mask, key, value: False
+    return True
+
+
 # ----------------------------------------------------------------------------- embeddings
 EMBED_QUERY_INSTRUCTION = ("Instruct: Given a question about three economics documents, retrieve the text "
                            "passage, table or figure that answers it\nQuery: ")
@@ -102,6 +127,7 @@ def llama_embedding():
         if "embed" not in _cache:
             from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
+            lean_attention()
             dev = os.environ.get("P1_EMBED_DEVICE") or device()
             _cache["embed"] = HuggingFaceEmbedding(
                 model_name=local_model_path(embed_model_name()), device=dev, query_instruction=EMBED_QUERY_INSTRUCTION,
@@ -122,6 +148,7 @@ class QwenReranker:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
+        lean_attention()
         model_name = local_model_path(model_name)
         self.tok = AutoTokenizer.from_pretrained(model_name, padding_side="left")
         # P1_RERANK_OFFLOAD=1 (default): weights stay in CPU memory and visit the GPU only while scoring,
@@ -212,6 +239,7 @@ class QwenVL:
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
+        self.lean_attention = lean_attention()
         model_name = local_model_path(model_name)
         quant = os.environ.get("P1_VLM_QUANT", "none")
         kw = {"dtype": dtype()}

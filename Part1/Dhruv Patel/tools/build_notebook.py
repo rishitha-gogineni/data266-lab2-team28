@@ -370,7 +370,8 @@ summary = {"questions": len(rows), "retriever": retriever.name,
            "max_seconds_per_question": seconds[-1],
            "peak_gpu_gb": max(list(stage_peak_gb.values()) + list(per_question["peak_gpu_gb"]) + [0.0]),
            "errors": int((per_question["error"] != "").sum()),
-           "dtype": os.environ.get("P1_DTYPE"), "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"}
+           "dtype": os.environ.get("P1_DTYPE"), "lean_attention": getattr(graph.vlm, "lean_attention", None),
+           "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"}
 manifest = write_manifest("submission.csv", QUESTIONS_PATH, "hybrid_rerank", {**summary, "stage_seconds": stage_seconds,
                                                                                 "stage_peak_gpu_gb": stage_peak_gb})
 per_question.to_json("submission.log.jsonl", orient="records", lines=True)

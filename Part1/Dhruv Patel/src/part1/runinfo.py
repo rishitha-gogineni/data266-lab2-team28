@@ -61,6 +61,8 @@ def write_manifest(out, questions_path, retriever: str, timing: dict | None = No
         "vlm_quantization": os.environ.get("P1_VLM_QUANT", "none"),
         "sql_agent": os.environ.get("P1_SQL", "1") == "1",
         "judge": os.environ.get("P1_JUDGE", "1") == "1",
+        "lean_attention": os.environ.get("P1_LEAN_ATTENTION", "1") == "1",
+        "dtype": os.environ.get("P1_DTYPE", "auto"),
         "switches": switches(),
         "seed": contracts.SEED,
         "finished_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
