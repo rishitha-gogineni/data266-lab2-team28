@@ -135,6 +135,12 @@ if torch.cuda.is_available():
     if os.environ.get("P1_GPU_CAP_GB"):
         torch.cuda.set_per_process_memory_fraction(min(1.0, float(os.environ["P1_GPU_CAP_GB"]) / gpu_total_gb), 0)
 
+# Only PyTorch may hold GPU memory: JAX (used by the BM25 library when it is installed) would otherwise reserve
+# most of the free GPU memory on its first call. This must be set before JAX is imported.
+os.environ.setdefault("JAX_PLATFORMS", "cpu")
+os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+os.environ.setdefault("TF_FORCE_GPU_ALLOW_GROWTH", "true")
+
 # the source code reads its settings from the environment
 os.environ["P1_DATA_DIR"] = str(DATA_DIR)
 os.environ["P1_WORK_DIR"] = str(WORK_DIR)
