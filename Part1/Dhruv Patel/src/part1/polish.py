@@ -4,11 +4,11 @@ Rules (always on):
   * rounded_note: a calculated result with more decimal places than its operands is also given at their precision;
   * trim_after_values: a false-premise answer states what the documents show and stops;
   * drop_uncited_pointers: a sentence that only points at documents and pages must agree with the citations.
-Switches (environment variables, each off by default; a run records them in its manifest):
+Switches (environment variables; a run records them in its manifest):
   * P1_EXPLAIN_REFS=none    an explanation ("why ...", "how did ...") carries no figure/table reference, pages only;
   * P1_FORECAST_SOURCE=1    when an actual replaces a forecast, the forecast's table is referenced and cited too;
   * P1_LABEL_PAGES=1        every cited figure/table label is followed by the page it is printed on;
-  * P1_TEXT_PAGES=2         an answer that rests on text only cites at most this many pages (default 3).
+  * P1_TEXT_PAGES=2         an answer that rests on text only cites at most this many pages (default 2).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from .checks import numbers
 
-SWITCHES = {"P1_EXPLAIN_REFS": "sources", "P1_FORECAST_SOURCE": "0", "P1_LABEL_PAGES": "0", "P1_TEXT_PAGES": "3"}
+SWITCHES = {"P1_EXPLAIN_REFS": "sources", "P1_FORECAST_SOURCE": "0", "P1_LABEL_PAGES": "0", "P1_TEXT_PAGES": "2"}
 
 
 def switch(name: str) -> str:

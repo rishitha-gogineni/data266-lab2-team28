@@ -43,7 +43,7 @@ def test_explanation_questions():
 def test_switches_are_off_by_default(monkeypatch):
     for k in ("P1_EXPLAIN_REFS", "P1_FORECAST_SOURCE", "P1_LABEL_PAGES", "P1_TEXT_PAGES"):
         monkeypatch.delenv(k, raising=False)
-    assert switches() == {"P1_EXPLAIN_REFS": "sources", "P1_FORECAST_SOURCE": "0", "P1_LABEL_PAGES": "0", "P1_TEXT_PAGES": "3"}
+    assert switches() == {"P1_EXPLAIN_REFS": "sources", "P1_FORECAST_SOURCE": "0", "P1_LABEL_PAGES": "0", "P1_TEXT_PAGES": "2"}
 
 
 def test_citation_conventions():

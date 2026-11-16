@@ -24,12 +24,14 @@ _cache: dict = {}
 def local_model_path(repo_id: str) -> str:
     """Resolve a model to a local directory so offline runs (Kaggle without internet) work.
 
-    Order: $P1_MODEL_DIR/<model name> (e.g. an attached Kaggle dataset), then the Hugging Face hub
-    cache (no network), then the repo id (downloads when online). LlamaIndex otherwise looks in its
-    own cache directory and does not find a model that is present in the hub cache.
+    Order: $P1_MODEL_DIR/<model name> (e.g. an attached Kaggle dataset; several folders may be given,
+    separated by the path separator), then the Hugging Face hub cache (no network), then the repo id
+    (downloads when online). LlamaIndex otherwise looks in its own cache directory and does not find a
+    model that is present in the hub cache.
     """
-    base = os.environ.get("P1_MODEL_DIR")
-    if base:
+    for base in (os.environ.get("P1_MODEL_DIR") or "").split(os.pathsep):
+        if not base:
+            continue
         for cand in (os.path.join(base, repo_id.split("/")[-1]), os.path.join(base, repo_id.replace("/", "--"))):
             if os.path.isdir(cand):
                 return cand
