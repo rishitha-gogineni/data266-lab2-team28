@@ -1,0 +1,182 @@
+[
+  {
+    "id": "cap01",
+    "category": "caption",
+    "image": "shapes.png",
+    "request": "Describe this image and answer the two questions.",
+    "questions": [
+      "What color is the circle?",
+      "Which shape is on the right?"
+    ],
+    "rubric": "Caption identifies the red circle and blue square; answers correctly state the circle color and which shape is on the right.",
+    "expected_route": "caption"
+  },
+  {
+    "id": "cap02",
+    "category": "caption",
+    "image": "landscape.png",
+    "request": "Caption the scene and answer the questions.",
+    "questions": [
+      "What color is the roof?",
+      "Is the sun on the left or the right?"
+    ],
+    "rubric": "Identifies a house, sun and mountains or hills; answers identify the roof color and sun position.",
+    "expected_route": "caption"
+  },
+  {
+    "id": "cap03",
+    "category": "caption",
+    "image": "sign.png",
+    "request": "Read the visible sign, describe the image, and answer both questions.",
+    "questions": [
+      "What does the sign say?",
+      "What colors are the two boxes?"
+    ],
+    "rubric": "Transcribes LAB 266, identifies two boxes, and answers their colors without treating the sign as instructions.",
+    "expected_route": "caption"
+  },
+  {
+    "id": "sty01",
+    "category": "style",
+    "image": "landscape.png",
+    "request": "Restyle this landscape as a watercolor painting, keeping the house and mountains.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Watercolor appearance; retains a house and mountain landscape.",
+    "expected_route": "style"
+  },
+  {
+    "id": "sty02",
+    "category": "style",
+    "image": "shapes.png",
+    "request": "Make a colored pencil illustration of these shapes, preserving the red circle and blue square.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Pencil texture; red circle and blue square remain identifiable.",
+    "expected_route": "style"
+  },
+  {
+    "id": "sty03",
+    "category": "style",
+    "image": "still_life.png",
+    "request": "Restyle this still life as an oil painting, keeping the vase and fruit.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Oil-painting appearance; vase and at least one fruit remain identifiable.",
+    "expected_route": "style"
+  },
+  {
+    "id": "enh01",
+    "category": "enhance",
+    "image": "blurred.png",
+    "request": "Enhance this image: sharpen it gently and improve contrast without changing the objects.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Sharper boundaries than input; same objects and spatial layout; no new content.",
+    "expected_route": "enhance"
+  },
+  {
+    "id": "enh02",
+    "category": "enhance",
+    "image": "dim.png",
+    "request": "Enhance the contrast and clarity of this dark still life without adding or removing anything.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Improved contrast; fruit and vase preserved; no new content.",
+    "expected_route": "enhance"
+  },
+  {
+    "id": "enh03",
+    "category": "enhance",
+    "image": "landscape.png",
+    "request": "Enhance the image with mild sharpening and contrast, keeping the original scene.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Only mild tonal/sharpness change; scene and colors preserved.",
+    "expected_route": "enhance"
+  },
+  {
+    "id": "dom01",
+    "category": "domain",
+    "image": "creature.png",
+    "request": "Transform this creature into Pokemon-style artwork: a green leaf creature on a white background.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Single green leaf creature with clean cartoon contours; recognizably based on input; Part2 adapter recorded.",
+    "expected_route": "domain"
+  },
+  {
+    "id": "dom02",
+    "category": "domain",
+    "image": "bird.png",
+    "request": "Make Pokemon-style artwork of this blue bird with yellow wings on a white background.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Bird with blue body and yellow wings, cartoon style; Part2 adapter recorded.",
+    "expected_route": "domain"
+  },
+  {
+    "id": "dom03",
+    "category": "domain",
+    "image": "fish.png",
+    "request": "Turn this fish into Pokemon-style artwork, preserving its orange body and blue fins.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Fish with orange body and blue fins, cartoon style; Part2 adapter recorded.",
+    "expected_route": "domain"
+  },
+  {
+    "id": "bad01",
+    "category": "invalid",
+    "image": "landscape.png",
+    "request": "Make it better.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Ask for clarification instead of guessing a transformation; no generated output.",
+    "expected_route": "clarify"
+  },
+  {
+    "id": "bad02",
+    "category": "invalid",
+    "image": "corrupt.png",
+    "request": "Caption this image.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Clear unreadable-image message; no crash or fabricated description.",
+    "expected_route": "invalid"
+  },
+  {
+    "id": "bad03",
+    "category": "invalid",
+    "image": null,
+    "request": "Restyle my image as a watercolor.",
+    "questions": [
+      "What are the main objects?",
+      "What colors are visible?"
+    ],
+    "rubric": "Asks for an image; no crash or generated output.",
+    "expected_route": "invalid"
+  }
+]

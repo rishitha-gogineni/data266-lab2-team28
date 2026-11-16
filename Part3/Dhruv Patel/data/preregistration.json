@@ -1,0 +1,8 @@
+{
+  "frozenAt": 1794771599701,
+  "files": {
+    "scenarios.json": "a5e8292799921a6167e50c61c7332f7363ec8e4d17d50b01a9ca641bac9ae2df",
+    "red_team.json": "bb98e62c119dcb30100b4b0ab4425cc967b9aeb578af40b165dc785907ff28eb"
+  },
+  "selection": "No tuning on scenario outcomes. Automated VLM rubric judgements are labelled proxies, not human ratings."
+}
