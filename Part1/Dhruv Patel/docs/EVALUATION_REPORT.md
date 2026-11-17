@@ -21,9 +21,20 @@ The legacy scorer tests whether expected numbers occur anywhere in an answer and
 Observed source-grounding problems (not human ratings): the steel/car total double counts intermediates; real2006GDP is reported as240000 instead of312000; a follow-up can drop its session revenue override; a historical revised outturn is described as a forecast. The held-frozen pipeline was not changed to repair them during evaluation.
 
 ## Human evaluation
-Two independent25row forms are in results/golden_v1/ratings_Dhruv.csv and ratings_Rishitha.csv. All rating fields remain blank. Required: groundedness_1to5 for all final answers, both members. Optional semantic correctness and citation-support counts help replace proxy scores with actual judgments. Use docs/HUMAN_EVALUATION.md and the private review packet. The packet includes the original course PDFs, so it stays in private Storage, not Git.
+The two uploaded 25-row CSVs are saved unchanged in `results/golden_v1/ratings_Dhruv.csv` and `ratings_Rishitha.csv`. Both contain all 25 groundedness scores; model answers and reference fields match the original templates. Rater labels are reproduced as supplied. Aggregation is in `results/golden_v1/human_ratings_summary.json` and is reproducible with `tools/aggregate_human_ratings.py`.
 
-After upload, tools/aggregate_human_ratings.py checks identity, unedited model answers and valid scores; it computes mean groundedness and fraction of paired ratings within one point without imputing missing values. Human-verified semantic correctness of both variants remains pending, not complete from automatic proxies.
+| Measurement | Dhruv | Rishitha |
+|---|---:|---:|
+| Groundedness ratings completed | 25/25 | 25/25 |
+| Mean groundedness (1–5) | 4.24 | 4.40 |
+| Answers marked correct, as supplied | 20/25 | 20/25 |
+| Citations marked supporting, as supplied | 41/43 | 42/43 |
+
+Pooled mean groundedness: **4.32/5** across 50 ratings. Agreement within one point: **25/25 (100%)**. Exact groundedness agreement: **19/25 (76%)**. Correctness markings agree on all 25 answers. Citation support counts are source-level judgments, not a guarantee that every claim is entailed.
+
+**Unresolved G25 status:** both raters marked the answer correct. The generated status is `false_premise`, while the frozen draft reference says `answered`. As-supplied correctness remains 20/25 per rater; requiring the frozen expected status yields 19/25 per rater. No rating, reference answer, status or model output was altered to resolve this ambiguity.
+
+These ratings concern the final system only. Human semantic correctness of the dense baseline remains pending. Automatic baseline/final numeric scores above remain proxies. The questions were AI-assisted drafts created after development, not a pre-development holdout. Use `docs/HUMAN_EVALUATION.md` for the rubric. Original course PDFs remain in the private review packet, not Git.
 
 ## Kaggle evidence
 Kaggle v2:40rows,0errors,21.5minutes,10.9GiB,0.923public score reported byDhruv. Raw artifacts and executed CPU audit are archived. API pull returns source-only; original executed Kaggle notebook export via UI is still pending. No tags or merges performed.
