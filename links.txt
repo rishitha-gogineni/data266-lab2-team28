@@ -13,10 +13,10 @@ Tags, all three at commit a1232e3
 Kaggle competition
   https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
 
-Kaggle final notebook, public score 0.923
+Kaggle notebook, Part 1, Dhruv Patel (final submission, Version 4), public score 0.923
   https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
 
-Kaggle second implementation, public score 0.879
+Kaggle notebook, Part 1, Rishitha Gogineni (second implementation), public score 0.879
   https://www.kaggle.com/code/rishithagogineni/p1-rag-final
 
 Hugging Face, Part 2 models
