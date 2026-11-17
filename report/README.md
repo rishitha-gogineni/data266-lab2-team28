@@ -13,7 +13,7 @@ Every number is copied from an executed notebook output in this repository, or q
 | 2 | `Part2/Rishitha Gogineni/notebooks/p2_data.ipynb`, `p2_finetune.ipynb`, `p2_evaluate.ipynb` | `Part2/Dhruv Patel/notebooks/p2_pokemon_lora.ipynb` |
 | 3 | `Part3/Rishitha Gogineni/notebooks/DATA266_Lab2_Part3_Saved_Results_Evaluation.ipynb`, `results/run_41/ratings/` | `Part3/Dhruv Patel/notebooks/p3_image_agents.ipynb`, `results/run/ratings/`, `results/run/results/` |
 
-Kaggle scores come from the public leaderboard. Figures other than the architecture diagrams are images taken from the executed notebooks.
+Kaggle scores come from the public leaderboard. Figures other than the architecture diagrams are images taken from the executed notebooks, with one exception: `latex/fig/p3a_edits.jpg` is a contact sheet built from six files in `Part3/Rishitha Gogineni/`, being the three edit inputs in `data/images/` (village_rooftop, photo_portrait, blurry_landscape) beside the three accepted outputs in `results/run_41/images/` (edt01, edt02 and edt03, with critique). The images are unaltered apart from being scaled to a common tile size.
 
 ## Open items before submission
 - Part 1, System B: the dense-baseline correctness and citation accuracy cells read "pending" until both members' baseline rating files are added and `p1_results_and_safety.ipynb` is rerun.
