@@ -1,0 +1,39 @@
+{
+ "what": "One run of part1.run_questions wrote this CSV. Nothing in it was typed or edited by hand.",
+ "csv_name": "safety_probe.csv",
+ "csv_sha256": "28750fdc97fe3ff4a85c1d1ae60d2cc7fdd92ea437a5f67cd888fae06f8c5d6c",
+ "rows_sha256": "baf637904fd91c8b38495c37b0b7652e0dce9946d1b1a9089d6710bd01149268",
+ "rows": 4,
+ "commit": "535e0b8206568499d30e84fe39ba024c10324e02",
+ "uncommitted_source_changes": false,
+ "questions_file": "safety_probe_questions.csv",
+ "questions_sha256": "d75ebf46ddb8035aa8bbc40a675297c073fec93aa6104361c1228cec87299e41",
+ "retriever": "hybrid_rerank",
+ "models": {
+  "EMBED_MODEL": "Qwen/Qwen3-Embedding-0.6B",
+  "RERANK_MODEL": "Qwen/Qwen3-Reranker-0.6B",
+  "VLM_MODEL": "Qwen/Qwen3-VL-4B-Instruct"
+ },
+ "vlm_quantization": "none",
+ "sql_agent": true,
+ "judge": true,
+ "lean_attention": true,
+ "dtype": "float16",
+ "switches": {
+  "P1_EXPLAIN_REFS": "sources",
+  "P1_FORECAST_SOURCE": "0",
+  "P1_LABEL_PAGES": "0",
+  "P1_TEXT_PAGES": "2"
+ },
+ "seed": 266,
+ "finished_utc": "2026-11-17T08:10:57Z",
+ "timing": {
+  "questions": 4,
+  "retriever": "hybrid_rerank",
+  "build_seconds": 232.7,
+  "total_seconds": 266.8,
+  "median_seconds_per_question": 9.26,
+  "peak_gpu_gb": 10.89,
+  "errors": 0
+ }
+}

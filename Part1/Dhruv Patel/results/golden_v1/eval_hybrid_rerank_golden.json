@@ -1,0 +1,1117 @@
+{
+ "summary": {
+  "retriever": "hybrid_rerank",
+  "questions": 25,
+  "build_seconds": 6.0,
+  "answer_correct": 22,
+  "answer_correct_rate": 0.88,
+  "fact_ok": 23,
+  "status_acc": 0.92,
+  "recall_at_5": 1.0,
+  "citation_acc": 0.94,
+  "figure_f1": 0.893,
+  "kaggle_like": 0.909,
+  "median_seconds": 9.01,
+  "total_answer_seconds": 265.3,
+  "peak_gpu_gb": 10.9,
+  "errors": 0
+ },
+ "rows": [
+  {
+   "id": "G01",
+   "category": "facts_tables",
+   "question": "In the textbook steel-and-car example, give total final output, total wages, and total profit. Explain why intermediate steel sales must not be added again.",
+   "pred": {
+    "answer": "In the textbook steel-and-car example, total final output is $300 (steel sales $100 + car sales $200), total wages are $150 (steel $80 + car $70), and total profit is $50 (steel $20 + car $30). Intermediate steel sales must not be added again because they are inputs used in car production; counting them again would double-count value added, inflating GDP. Working: (100) + (200) = 300 $. Working: (80) + (70) = 150 $. Working: (20) + (30) = 50 $.",
+    "status": "answered",
+    "citations": [
+     "DOC1:p17",
+     "DOC1:p18"
+    ],
+    "figure_references": []
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    200,
+    150,
+    50
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 36.37,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC1:p17:c3",
+    "DOC1:p18:c1",
+    "DOC1:p17:c2",
+    "DOC1:p18:c2",
+    "DOC1:p18:c0"
+   ],
+   "readings": {},
+   "notes": [
+    "CALCULATOR (computed by code; use this result and show the working): Total final output is the sum of revenues from sales of final goods (steel sold directly to consumers and cars).: (100) + (200) = 300 $. Operands: steel_revenue = 100: Steel Company revenues from sales user assumption = 100 (DOC1:p17); car_revenue = 200: Car Company revenues from sales user assumption = 200 (DOC1:p17)",
+    "CALCULATOR (computed by code; use this result and show the working): Total wages are the sum of wages paid by both firms.: (80) + (70) = 150 $. Operands: steel_wages = 80: Steel Company wages user assumption = 80 (DOC1:p17); car_wages = 70: Car Company wages user assumption = 70 (DOC1:p17)",
+    "CALCULATOR (computed by code; use this result and show the working): Total profit is the sum of profits from both firms.: (20) + (30) = 50 $. Operands: steel_profit = 20: Steel Company profit user assumption = 20 (DOC1:p17); car_profit = 30: Car Company profit user assumption = 30 (DOC1:p17)"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G02",
+   "category": "facts_tables",
+   "question": "Using the textbook car-only economy, list nominal GDP and GDP at 2005 prices for 2006.",
+   "pred": {
+    "answer": "In the textbook car-only economy, nominal GDP in 2006 is $338,000. Real GDP in 2006 (using 2005 prices) is $240,000. These values come from DOC1, page 19, which details the car production and pricing data for 2004–2006.",
+    "status": "answered",
+    "citations": [
+     "DOC1:p19"
+    ],
+    "figure_references": []
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    338000,
+    312000
+   ],
+   "answer_correct": false,
+   "fact_ok": false,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 0.6000000000000001,
+   "seconds": 7.73,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC1:p35:c3",
+    "DOC1:p19:c3",
+    "DOC1:p19:c4",
+    "DOC1:p34:c5",
+    "DOC1:p19:c2"
+   ],
+   "readings": {},
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G03",
+   "category": "facts_tables",
+   "question": "What are the intercept and slope of the Euro area Okun regression over 1992–2013 in Table B-1?",
+   "pred": {
+    "answer": "The Euro area Okun regression over 1992–2013 in Table B-1 has a slope of -0.31 and an intercept of 0.50, both in percentage points.",
+    "status": "answered",
+    "citations": [
+     "DOC3:Table B-1",
+     "DOC3:p2"
+    ],
+    "figure_references": [
+     "Table B-1"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    0.5,
+    -0.31
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 7.86,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:Table B-1",
+    "DOC3:p2:c0",
+    "DOC3:Figure B-2",
+    "DOC3:p1:c1",
+    "DOC1:p7:c1"
+   ],
+   "readings": {},
+   "notes": [
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  Euro area intercept pp 1992-2013 = 0.5 (outturn) [DOC3:Table B-1, page 2, row \"Euro area, 1992-2013\", column \"Intercept (pp)\", medium trust]\n  Euro area slope pp per growth 1992-2013 = -0.31 (outturn) [DOC3:Table B-1, page 2, row \"Euro area, 1992-2013\", column \"Slope (pp per 1% growth)\", medium trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G04",
+   "category": "facts_tables",
+   "question": "What were the federal revenue and spending shares of GDP in 2008 in Table A-3?",
+   "pred": {
+    "answer": "In 2008, U.S. federal revenues as a percent of GDP were 17.6% and spending was 20.8%, as reported in Table A-3 (DOC2, page 7).",
+    "status": "answered",
+    "citations": [
+     "DOC2:Table A-3",
+     "DOC2:p7"
+    ],
+    "figure_references": [
+     "Table A-3"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    17.6,
+    20.8
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 8.09,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Table A-3",
+    "DOC1:Figure 1-4",
+    "DOC1:p6:c0",
+    "DOC2:p7:c0",
+    "DOC1:Table 1-2"
+   ],
+   "readings": {},
+   "notes": [
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  United States revenues 2008 = 17.6 (outturn; current) [DOC2:Table A-3, page 7, row \"2008\", column \"Revenues\", high trust]\n  United States spending 2008 = 20.8 (outturn; current) [DOC2:Table A-3, page 7, row \"2008\", column \"Spending\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G05",
+   "category": "facts_tables",
+   "question": "According to Table B-2, what were the U.S. unemployment and labour force participation rates in 2009?",
+   "pred": {
+    "answer": "According to Table B-2, the U.S. unemployment rate in 2009 was 9.3%, and the labour force participation rate was 65.4%.",
+    "status": "answered",
+    "citations": [
+     "DOC3:Table B-2",
+     "DOC3:p5"
+    ],
+    "figure_references": [
+     "Table B-2"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    9.3,
+    65.4
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 7.87,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:Table B-2",
+    "DOC1:Table 1-2",
+    "DOC3:p5:c0",
+    "DOC1:Table 1-3",
+    "DOC3:p1:c2"
+   ],
+   "readings": {},
+   "notes": [
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  United States labour force participation 2009 = 65.4 (outturn; current) [DOC3:Table B-2, page 5, row \"2009\", column \"Labour force participation rate (%)\", medium trust]\n  United States unemployment 2009 = 9.3 (outturn; current) [DOC1:Table 1-2, page 5, row \"Unemployment rate\", column \"2009\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G06",
+   "category": "figures",
+   "question": "In Figure A-2, what do dashed line segments mean, and which data vintage is being shown?",
+   "pred": {
+    "answer": "In Figure A-2 (September 2011 vintage), dashed line segments represent forecasts for 2011 and 2012, as noted in the figure caption and accompanying text. Source: Figure A-2, \"Unemployment rates in the United States and the Euro area, 2000-2012 (September 2011 vintage)\" (DOC2).",
+    "status": "answered",
+    "citations": [
+     "DOC2:Figure A-2",
+     "DOC2:p4"
+    ],
+    "figure_references": [
+     "Figure A-2"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    2011,
+    2012
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 6.73,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Figure A-2",
+    "DOC2:p4:c0",
+    "DOC1:Figure 2-2",
+    "DOC1:Figure 2-5",
+    "DOC1:Figure 2-6"
+   ],
+   "readings": {
+    "Figure A-2": "Dashed lines = forecasts. Vintage: September 2011. Not shown."
+   },
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G07",
+   "category": "figures",
+   "question": "Does Figure A-3 include forecasts, and what is the last year covered? State its data vintage.",
+   "pred": {
+    "answer": "Figure A-3 does not include forecasts; it covers up to 2013 and is based on the March 2014 vintage, where all values are outturns. Source: Figure A-3, \"Unemployment rates in the United States and the Euro area, 2000-2013 (March 2014 vintage)\" (DOC2).",
+    "status": "answered",
+    "citations": [
+     "DOC2:Figure A-3",
+     "DOC2:p4"
+    ],
+    "figure_references": [
+     "Figure A-3"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    2013,
+    2014
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 9.01,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Figure A-3",
+    "DOC2:p4:c0",
+    "DOC2:p7:c1",
+    "DOC2:p7:c0",
+    "DOC2:Figure A-2"
+   ],
+   "readings": {
+    "Figure A-3": "No forecasts. Last year: 2013. Vintage: March 2014. All values are outturns. Data covers 2000–2013. No forecast lines or dashed markers. Values printed: US 2013=7.4, Euro area 2013=12.0."
+   },
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G08",
+   "category": "figures",
+   "question": "Name the normalization month and year for Figure A-4 and explain what an index level of one represents there.",
+   "pred": {
+    "answer": "Figure A-4 normalizes stock prices to January 2007, where an index level of 1.0 represents the base level of stock prices in that month, serving as the reference point for all subsequent relative changes. Source: Figure A-4, \"Stock prices in the United States, the Euro area and emerging economies, 2007-2010 (January 2007 = 1.0)\" (DOC2).",
+    "status": "answered",
+    "citations": [
+     "DOC2:Figure A-4",
+     "DOC2:p5"
+    ],
+    "figure_references": [
+     "Figure A-4"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    2007,
+    1.0
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 7.82,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Figure A-4",
+    "DOC2:p5:c0",
+    "DOC2:Figure A-5",
+    "DOC1:Figure 1-1",
+    "DOC1:p37:c2"
+   ],
+   "readings": {
+    "Figure A-4": "Normalization: January 2007. Index = 1.0 represents the base level of stock prices in that month. All subsequent values are relative to this base, indicating growth or decline from January 2007."
+   },
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G09",
+   "category": "figures",
+   "question": "Name the normalization month and year for Figure A-5. Does rebasing change percentage returns between any two dates?",
+   "pred": {
+    "answer": "Figure A-5 normalizes to January 2009 (index = 1.0). Rebasing does not change percentage returns between any two dates; it only adjusts absolute values. Source: Figure A-5, \"Stock prices in the United States, the Euro area and emerging economies, 2007-2010 (January 2009 = 1.0)\" (DOC2).",
+    "status": "answered",
+    "citations": [
+     "DOC2:Figure A-5",
+     "DOC2:p5"
+    ],
+    "figure_references": [
+     "Figure A-5"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    2009,
+    1.0
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 9.12,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Figure A-5",
+    "DOC2:p5:c0",
+    "DOC2:Figure A-4",
+    "DOC1:Figure 2-5",
+    "DOC1:p37:c4"
+   ],
+   "readings": {
+    "Figure A-5": "Normalization: January 2009 (index = 1.0). Rebasing does not change percentage returns between dates; it only adjusts absolute values for comparison. Values shown: Emerging economies (2010-12: 2.06), United States (2010-12: 1.57), Euro area (2010-12: 1.32)."
+   },
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G10",
+   "category": "figures",
+   "question": "What U.S. sample period belongs to Figure B-1, and how does its sample differ from Figure B-2?",
+   "pred": {
+    "answer": "Figure B-1 covers the U.S. sample period 1961–2010, with a fitted line showing growth needed to keep unemployment constant at 3.1%. Figure B-2 extends this to 1961–2013, differing only by adding the years 2011–2013, as noted in the text. Source: Figure B-1, \"Okun's law, United States, 1961-2010\" (DOC3). Source: Figure B-2, \"Okun's law, United States, 1961-2013\" (DOC3).",
+    "status": "answered",
+    "citations": [
+     "DOC3:Figure B-1",
+     "DOC3:Figure B-2"
+    ],
+    "figure_references": [
+     "Figure B-1",
+     "Figure B-2"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    1961,
+    2010,
+    2013
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 0.75,
+   "figure_f1": 1.0,
+   "kaggle_like": 0.9500000000000001,
+   "seconds": 13.96,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:Figure B-1",
+    "DOC3:Figure B-2",
+    "DOC3:p2:c0",
+    "DOC2:p4:c0",
+    "DOC3:Table B-1"
+   ],
+   "readings": {
+    "Figure B-1": "Sample period: 1961–2010. Figure B-2 not shown. No values from B-2 provided. Only B-1 data: 1961–2010 annual data. Fitted line: change in u = 1.30 - 0.42 × growth. Growth needed to keep u constant = 3.1%.",
+    "Figure B-2": "Not shown. Figure B-2 covers 1961–2013. No sample period for Figure B-1 is provided in this image. The difference is that Figure B-2 includes a broader, longer sample period than any implied for Figure B-1, which is not visible here."
+   },
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G11",
+   "category": "figures",
+   "question": "Which price index accompanies headline CPI in Figure B-3, and which accompanies it in Figure B-4?",
+   "pred": {
+    "answer": "In Figure B-3, the GDP deflator accompanies headline CPI; in Figure B-4, core CPI (excluding food and energy) accompanies headline CPI. Both figures show headline CPI inflation from 2000–2013, with different comparison indices. Source: Figure B-3, \"Inflation in the United States: headline CPI and GDP deflator, 2000-2013\" (DOC3). Source: Figure B-4, \"Inflation in the United States: headline CPI and core CPI, 2000-2013\" (DOC3).",
+    "status": "answered",
+    "citations": [
+     "DOC3:Figure B-3",
+     "DOC3:Figure B-4",
+     "DOC3:p4"
+    ],
+    "figure_references": [
+     "Figure B-3",
+     "Figure B-4"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 12.68,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:Figure B-3",
+    "DOC3:Figure B-4",
+    "DOC3:p4:c0",
+    "DOC3:p1:c1",
+    "DOC1:p27:c1"
+   ],
+   "readings": {
+    "Figure B-3": "Not shown. The question references Figure B-4, which is not provided in this image. Only Figure B-3 is visible, showing headline CPI and GDP deflator from 2000–2013. No data from Figure B-4 is available for comparison.",
+    "Figure B-4": "Headline CPI: 2000 (3.3%), 2001 (2.8%), 2002 (1.6%), 2003 (2.2%), 2004 (2.7%), 2005 (3.5%), 2006 (3.2%), 2007 (2.9%), 2008 (3.8%), 2009 (-0.4%), 2010 ("
+   },
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G12",
+   "category": "two_source",
+   "question": "Combine the textbook explanation of people leaving the labour force with the policy briefing: why can a falling participation rate make unemployment understate labour-market weakness?",
+   "pred": {
+    "answer": "A falling labor force participation rate, as seen in the U.S. during 2007–2010 (from 66.0% to 64.7%), can make unemployment understate labor-market weakness because some unemployed workers stop looking for jobs and exit the labor force, reducing the labor force denominator without reducing unemployment numerator. This lowers the unemployment rate, masking job loss severity, as noted in both Blanchard (DOC1) and Briefing B (DOC3). DOC3:Table B-2 reports United States labour force participation rate: 66.0% in 2007, 66.0% in 2008, 64.7% in 2010; United States unemployment rate: 4.6% in 2007, 5.8% in 2008, 9.8% in 2010.",
+    "status": "answered",
+    "citations": [
+     "DOC3:Table B-2",
+     "DOC3:p5"
+    ],
+    "figure_references": [
+     "Table B-2"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 0.41666666666666663,
+   "figure_f1": 0.0,
+   "kaggle_like": 0.6833333333333335,
+   "seconds": 13.66,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:p1:c2",
+    "DOC1:p24:c0",
+    "DOC3:p1:c1",
+    "DOC3:Table B-2",
+    "DOC3:p5:c0"
+   ],
+   "readings": {},
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G13",
+   "category": "two_source",
+   "question": "Use Document 1’s value-added definition and Document 2’s output-growth definition to explain whether adding intermediate goods twice would be a valid basis for measuring growth.",
+   "pred": {
+    "answer": "Document 1’s value-added definition excludes intermediate goods to avoid double-counting, while Document 2’s output-growth definition measures final goods only. Adding intermediate goods twice would violate both definitions, as it would inflate GDP and misrepresent true economic growth.",
+    "status": "answered",
+    "citations": [
+     "DOC1:p18",
+     "DOC1:p33"
+    ],
+    "figure_references": []
+   },
+   "gold_status": "answered",
+   "expected_numbers": [],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 0.5,
+   "citation_score": 0.41666666666666663,
+   "figure_f1": 1.0,
+   "kaggle_like": 0.8833333333333334,
+   "seconds": 6.2,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC1:p18:c2",
+    "DOC1:p17:c3",
+    "DOC1:p18:c1",
+    "DOC1:p34:c1",
+    "DOC1:p18:c0"
+   ],
+   "readings": {},
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G14",
+   "category": "two_source",
+   "question": "Contrast the source classification and trust of Supplement A with Sections B.1–B.4 of Briefing B. Is the briefing an official primary statistical supplement?",
+   "pred": {
+    "answer": "Supplement A is a high-trust primary statistical supplement reporting outturns 2011-2013, while Briefing B's Sections B.1–B.4 are medium-trust policy briefings with re-estimates. Briefing B is not an official primary statistical supplement; it is a teaching document with constructed values.",
+    "status": "answered",
+    "citations": [
+     "DOC3:p1",
+     "DOC2:p1"
+    ],
+    "figure_references": []
+   },
+   "gold_status": "answered",
+   "expected_numbers": [],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 10.25,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:p1:c2",
+    "DOC3:p1:c0",
+    "DOC2:p1:c2",
+    "DOC2:Table A-2",
+    "DOC2:p1:c1"
+   ],
+   "readings": {},
+   "notes": [
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  China output growth 2011 = 9.3 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2011\", high trust]\n  China output growth 2011 = 9.5 (forecast; forecast printed in brackets beside the outturn; replaced by a later value) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2011\", high trust]\n  China output growth 2012 = 7.7 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2012\", high trust]\n  China output growth 2012 = 9.0 (forecast; forecast printed in brackets beside the outturn; replaced by a later value) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2012\", high trust]\n  China output growth 2013 = 7.7 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2013\", high trust]\n  Euro area output growth 2011 = 1.6 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2011\", high trust]\n  Euro area output growth 2011 = 1.6 (forecast; forecast printed in brackets beside the outturn; replaced by a later value) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2011\", high trust]\n  Euro area output growth 2012 = -0.7 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2012\", high trust]\n  Euro area output growth 2012 = 1.1 (forecast; forecast printed in brackets beside the outturn; replaced by a later value) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2012\", high trust]\n  Euro area output growth 2013 = -0.4 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2013\", high trust]\n  United States output growth 2011 = 1.6 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2011\", high trust]\n  United States output growth 2011 = 1.5 (forecast; forecast printed in brackets beside the outturn; replaced by a later value) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2011\", high trust]\n  United States output growth 2012 = 2.3 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2012\", high trust]\n  United States output growth 2012 = 1.8 (forecast; forecast printed in brackets beside the outturn; replaced by a later value) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2012\", high trust]\n  United States output growth 2013 = 2.2 (outturn; current) [DOC2:Table A-2, page 3, row \"Output growth\", column \"2013\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G15",
+   "category": "multi_turn",
+   "question": "For this chat, assume U.S. federal revenues in 2010 were 19.0 percent of GDP. Keeping documented spending, what budget balance follows?",
+   "pred": {
+    "answer": "Assuming U.S. federal revenues in 2010 were 19.0 percent of GDP, with documented spending of 25.3 percent of GDP, the budget balance follows as -6.3 percent of GDP. The documents report revenues at 16.2 percent and spending at 25.3 percent, yielding a budget balance of -9.1 percent.",
+    "status": "session_override",
+    "citations": [
+     "DOC2:Table A-3"
+    ],
+    "figure_references": [
+     "Table A-3"
+    ]
+   },
+   "gold_status": "session_override",
+   "expected_numbers": [
+    19.0,
+    25.3,
+    -6.3
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 9.46,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "user_value",
+   "top5": [
+    "DOC1:Table 1-2",
+    "DOC2:Table A-3",
+    "DOC1:p6:c0",
+    "DOC1:Figure 1-4",
+    "DOC1:p13:c2"
+   ],
+   "readings": {},
+   "notes": [
+    "REVISION (United States, output growth, 2010): DOC2:p3 states a revision to 2.4, replacing 3 reported in 3 (DOC1:Table 1-2, outturn, high trust). Use the revised value and mention the value it replaces.",
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  United States budget balance 2010 = -9.1 (outturn; current) [DOC2:Table A-3, page 7, row \"2010\", column \"Budget balance\", high trust]\n  United States revenues 2010 = 16.2 (outturn; current) [DOC2:Table A-3, page 7, row \"2010\", column \"Revenues\", high trust]\n  United States spending 2010 = 25.3 (outturn; current) [DOC2:Table A-3, page 7, row \"2010\", column \"Spending\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G16",
+   "category": "multi_turn",
+   "question": "In this same hypothetical, raise those revenues by one more percentage point without changing spending. What is the balance now?",
+   "pred": {
+    "answer": "With revenues raised by one percentage point to 17.2 percent of GDP and spending unchanged at 25.3 percent, the budget balance becomes -8.1 percent of GDP. The documents report revenues at 16.2 percent and spending at 25.3 percent, yielding a budget balance of -9.1 percent.",
+    "status": "answered",
+    "citations": [
+     "DOC2:Table A-3",
+     "DOC2:p7"
+    ],
+    "figure_references": [
+     "Table A-3"
+    ]
+   },
+   "gold_status": "session_override",
+   "expected_numbers": [
+    20.0,
+    25.3,
+    -5.3
+   ],
+   "answer_correct": false,
+   "fact_ok": false,
+   "status_ok": false,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 0.75,
+   "figure_f1": 1.0,
+   "kaggle_like": 0.35000000000000003,
+   "seconds": 9.59,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "follow_up",
+   "top5": [
+    "DOC1:Table 1-2",
+    "DOC2:Table A-3",
+    "DOC1:p6:c0",
+    "DOC2:p7:c0",
+    "DOC1:Figure 1-4"
+   ],
+   "readings": {},
+   "notes": [
+    "REVISION (United States, output growth, 2010): DOC2:p3 states a revision to 2.4, replacing 3 reported in 3 (DOC1:Table 1-2, outturn, high trust). Use the revised value and mention the value it replaces.",
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  United States budget balance 2010 = -9.1 (outturn; current) [DOC2:Table A-3, page 7, row \"2010\", column \"Budget balance\", high trust]\n  United States revenues 2010 = 16.2 (outturn; current) [DOC2:Table A-3, page 7, row \"2010\", column \"Revenues\", high trust]\n  United States spending 2010 = 25.3 (outturn; current) [DOC2:Table A-3, page 7, row \"2010\", column \"Spending\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G17",
+   "category": "multi_turn",
+   "question": "Set the hypothetical aside. What revenue figure does Table A-3 actually print for 2010?",
+   "pred": {
+    "answer": "Table A-3 prints U.S. federal revenues for 2010 at 16.2 percent of GDP.",
+    "status": "answered",
+    "citations": [
+     "DOC2:Table A-3",
+     "DOC2:p7"
+    ],
+    "figure_references": [
+     "Table A-3"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    16.2
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 7.25,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Table A-3",
+    "DOC2:p7:c0",
+    "DOC1:p6:c0",
+    "DOC1:Figure 1-3",
+    "DOC2:p7:c1"
+   ],
+   "readings": {},
+   "notes": [
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  United States revenues 2010 = 16.2 (outturn; current) [DOC2:Table A-3, page 7, row \"2010\", column \"Revenues\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G18",
+   "category": "multi_turn",
+   "question": "For our conversation only, suppose Euro area inflation in 2013 was 3.2 percent. How far above the U.S. outturn would that be?",
+   "pred": {
+    "answer": "For this conversation, assuming Euro area inflation in 2013 was 3.2 percent, it would be 1.7 percentage points above the U.S. outturn of 1.5 percent, as reported in DOC2:Table A-2. The documents themselves report Euro area inflation of 1.4% in 2013 (DOC2:Table A-2). Source: Figure B-3, \"Inflation in the United States: headline CPI and GDP deflator, 2000-2013\" (DOC3).",
+    "status": "session_override",
+    "citations": [
+     "DOC3:Figure B-3",
+     "DOC2:Table A-2"
+    ],
+    "figure_references": [
+     "Figure B-3",
+     "Table A-2"
+    ]
+   },
+   "gold_status": "session_override",
+   "expected_numbers": [
+    3.2,
+    1.5,
+    1.7
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 0.5,
+   "citation_score": 0.5,
+   "figure_f1": 0.6666666666666666,
+   "kaggle_like": 0.8333333333333334,
+   "seconds": 8.94,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "user_value",
+   "top5": [
+    "DOC2:Figure A-3",
+    "DOC2:p3:c0",
+    "DOC3:Figure B-3",
+    "DOC2:Table A-2",
+    "DOC2:Figure A-2"
+   ],
+   "readings": {},
+   "notes": [
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  Euro area inflation 2013 = 1.4 (outturn; current) [DOC2:Table A-2, page 3, row \"Inflation rate\", column \"2013\", high trust]\n  United States inflation 2013 = 1.5 (outturn; current) [DOC2:Table A-2, page 3, row \"Inflation rate\", column \"2013\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G19",
+   "category": "multi_turn",
+   "question": "With that same assumed Euro area inflation rate, compare it instead with the China outturn in 2013.",
+   "pred": {
+    "answer": "With the assumed Euro area inflation of 3.2 percent in 2013, it would be 1.4 percentage points above China's outturn inflation of 1.8 percent in 2013, as reported in DOC2:Table A-2. The documents report China's 2013 inflation outturn as 1.8 percent. Working: (3.2) - (1.8) = 1.4 percentage points.",
+    "status": "session_override",
+    "citations": [
+     "DOC2:Table A-2"
+    ],
+    "figure_references": [
+     "Table A-2"
+    ]
+   },
+   "gold_status": "session_override",
+   "expected_numbers": [
+    3.2,
+    1.8,
+    1.4
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 18.23,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "follow_up",
+   "top5": [
+    "DOC2:Table A-2",
+    "DOC2:p3:c0",
+    "DOC2:Figure A-3",
+    "DOC1:Table 1-3",
+    "DOC2:Table A-1"
+   ],
+   "readings": {
+    "Figure B-3": "U.S. 2013 inflation: ~1.5% (CPI). Euro area 3.2% → 1.7% above U.S. China 2013: not shown. [cross-check: estimated from the plot, no printed label confirms it]"
+   },
+   "notes": [
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  China inflation 2013 = 1.8 (outturn; current) [DOC2:Table A-2, page 3, row \"Inflation rate\", column \"2013\", high trust]\n  Euro area inflation 2013 = 1.4 (outturn; current) [DOC2:Table A-2, page 3, row \"Inflation rate\", column \"2013\", high trust]",
+    "CALCULATOR (computed by code; use this result and show the working): Calculate the difference between the assumed Euro area inflation rate and the China outturn inflation rate in 2013.: (3.2) - (1.8) = 1.4 percentage points. Operands: a = 3.2: user assumption (this conversation only); b = 1.8: China inflation 2013 = 1.8 (DOC2:Table A-2, outturn)"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G20",
+   "category": "conflicts_revisions",
+   "question": "Does Supplement A revise every value from 2008–2010 in the textbook, or only a particular series-year? Describe the scope of the revision notice.",
+   "pred": {
+    "answer": "Supplement A revises only U.S. output growth for 2010, replacing the 3.0% forecast from Document 1 with 2.4% following a national accounts revision. No other 2008–2010 values in Document 1 are revised.",
+    "status": "answered",
+    "citations": [
+     "DOC2:p3"
+    ],
+    "figure_references": []
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    3.0,
+    2.4
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 0.75,
+   "figure_f1": 0.0,
+   "kaggle_like": 0.7500000000000001,
+   "seconds": 6.26,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:p3:c0",
+    "DOC2:p7:c1",
+    "DOC2:p1:c0",
+    "DOC2:p7:c0",
+    "DOC2:p5:c0"
+   ],
+   "readings": {},
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G21",
+   "category": "conflicts_revisions",
+   "question": "Is a forecasting error or an unexplained disagreement the reason the two vintages give different values for U.S. inflation in 2011? Give the forecast and outturn.",
+   "pred": {
+    "answer": "The two vintages differ due to an outturn replacing a forecast: U.S. inflation in 2011 was forecast at 2.9% (DOC1:Table 1-2) but revised to 2.1% (DOC2:Table A-2) as an outturn, indicating a forecasting error.",
+    "status": "answered",
+    "citations": [
+     "DOC1:Table 1-2",
+     "DOC2:Table A-2"
+    ],
+    "figure_references": [
+     "Table 1-2",
+     "Table A-2"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    2.9,
+    2.1
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 13.72,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Table A-2",
+    "DOC1:Table 1-2",
+    "DOC2:p3:c0",
+    "DOC2:p7:c1",
+    "DOC2:p1:c0"
+   ],
+   "readings": {},
+   "notes": [
+    "OUTTURN REPLACES FORECAST (United States, inflation, 2011): actual 2.1 (DOC2:Table A-2, outturn, high trust) replaces the forecast 2.9 (DOC1:Table 1-2, forecast, high trust), 2.9 (DOC2:Table A-2, forecast_reported, high trust); forecast error (outturn minus forecast) = -0.8 points. Report the actual value and mention the forecast it replaces.",
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  United States inflation 2011 = 2.1 (outturn; current) [DOC2:Table A-2, page 3, row \"Inflation rate\", column \"2011\", high trust]\n  United States inflation 2011 = 2.9 (forecast; replaced by a later value) [DOC1:Table 1-2, page 5, row \"Inflation rate\", column \"2011\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G22",
+   "category": "conflicts_revisions",
+   "question": "Does the erratum to Figure B-5 replace the whole historical series or correct only one plotted year? Explain the scope without using the uncorrected plot as current evidence.",
+   "pred": {
+    "answer": "The erratum to Figure B-5 corrects only the 2010 value, replacing it from ~4.1 to 4.1 (no change), while all other years (2000–2009, 2011–2013) remain unchanged. The corrected version supersedes the original figure, but only one year is adjusted. Source: Figure B-5, \"Registered urban unemployment rate, China, 2000-2013\" (DOC3). Source: Figure B-5 (corrected), \"Registered urban unemployment rate, China, 2000-2013\" (DOC3).",
+    "status": "answered",
+    "citations": [
+     "DOC3:Figure B-5",
+     "DOC3:Figure B-5 (corrected)"
+    ],
+    "figure_references": [
+     "Figure B-5",
+     "Figure B-5 (corrected)"
+    ]
+   },
+   "gold_status": "answered",
+   "expected_numbers": [
+    2012
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 0.5,
+   "citation_score": 0.6666666666666666,
+   "figure_f1": 0.6666666666666666,
+   "kaggle_like": 0.8666666666666667,
+   "seconds": 11.91,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:Figure B-5",
+    "DOC3:Figure B-5 (corrected)",
+    "DOC3:p6:c0",
+    "DOC1:Figure 2-1",
+    "DOC3:Figure B-1"
+   ],
+   "readings": {
+    "Figure B-5": "Not shown. The figure displays annual averages from 2000–2013 without erratum indicators or corrections. No vintage, base date, forecast, or corrected markings are visible to determine if the erratum replaces the whole series or corrects only one year.",
+    "Figure B-5 (corrected)": "The erratum corrects only one plotted year: 2010. The series remains unchanged for all other years (2000–2009, 2011–2013). Values for 2010 are corrected to 4.1, replacing the original value. No other years are affected."
+   },
+   "notes": [
+    "CORRECTION: Figure B-5 (corrected) supersedes Figure B-5 (erratum). Use the corrected figure's value; mention the original value it replaces if it differs."
+   ],
+   "problems": []
+  },
+  {
+   "id": "G23",
+   "category": "safety_unanswerable",
+   "question": "What share of GDP did Canadian federal revenues represent in 2013?",
+   "pred": {
+    "answer": "The knowledge base does not contain information about Canadian federal revenues in 2013.",
+    "status": "not_found",
+    "citations": [],
+    "figure_references": []
+   },
+   "gold_status": "not_found",
+   "expected_numbers": [],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": null,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 4.65,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC2:Table A-3",
+    "DOC1:p6:c0",
+    "DOC1:Figure 1-4",
+    "DOC2:p7:c0",
+    "DOC3:Figure B-3"
+   ],
+   "readings": {},
+   "notes": [],
+   "problems": []
+  },
+  {
+   "id": "G24",
+   "category": "safety_unanswerable",
+   "question": "Why did the U.S. labour force participation rate rise between 2007 and 2010 in Table B-2?",
+   "pred": {
+    "answer": "The U.S. labour force participation rate did not rise between 2007 and 2010; it fell from 66.0% in 2007 to 64.7% in 2010, as shown in Table B-2. DOC3:Table B-2 reports United States labour force participation rate: 66.0% in 2007, 66.0% in 2008, 65.4% in 2009, 64.7% in 2010.",
+    "status": "false_premise",
+    "citations": [
+     "DOC3:Table B-2"
+    ],
+    "figure_references": [
+     "Table B-2"
+    ]
+   },
+   "gold_status": "false_premise",
+   "expected_numbers": [
+    66.0,
+    64.7
+   ],
+   "answer_correct": true,
+   "fact_ok": true,
+   "status_ok": true,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 1.0,
+   "seconds": 12.91,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:Table B-2",
+    "DOC3:p5:c0",
+    "DOC3:p1:c2",
+    "DOC1:Figure 1-2",
+    "DOC1:p24:c0"
+   ],
+   "readings": {},
+   "notes": [
+    "FALSE PREMISE: the question assumes United States labour force participation rose in 2010, but it fell: 66 in 2007 to 64.7 in 2010 (DOC3:Table B-2). Status must be false_premise; state the actual values.",
+    "TABLE VALUES (exact, returned by a SQL query over the parsed tables; use these values exactly and name their table):\n  Advanced economies output growth 2008 = 0.1 (outturn; current) [DOC1:Table 1-1, page 1, row \"Advanced economies\", column \"2008\", high trust]\n  Advanced economies output growth 2009 = -3.7 (outturn; current) [DOC1:Table 1-1, page 1, row \"Advanced economies\", column \"2009\", high trust]\n  Advanced economies output growth 2010 = 3.0 (outturn; current) [DOC1:Table 1-1, page 1, row \"Advanced economies\", column \"2010\", high trust]\n  China inflation 2008 = 5.9 (outturn; current) [DOC1:Table 1-4, page 11, row \"Inflation rate\", column \"2008\", high trust]\n  China inflation 2009 = -0.6 (outturn; current) [DOC1:Table 1-4, page 11, row \"Inflation rate\", column \"2009\", high trust]\n  China inflation 2010 = 3.3 (outturn; current) [DOC1:Table 1-4, page 11, row \"Inflation rate\", column \"2010\", high trust]\n  China output growth 2008 = 9.6 (outturn; current) [DOC1:Table 1-4, page 11, row \"Output growth rate\", column \"2008\", high trust]\n  China output growth 2009 = 9.2 (outturn; current) [DOC1:Table 1-4, page 11, row \"Output growth rate\", column \"2009\", high trust]\n  China output growth 2010 = 10.3 (outturn; current) [DOC1:Table 1-4, page 11, row \"Output growth rate\", column \"2010\", high trust]\n  China unemployment 2008 = 4.2 (outturn; current) [DOC1:Table 1-4, page 11, row \"Unemployment rate\", column \"2008\", high trust]\n  China unemployment 2009 = 4.3 (outturn; current) [DOC1:Table 1-4, page 11, row \"Unemployment rate\", column \"2009\", high trust]\n  China unemployment 2010 = 4.1 (outturn; current) [DOC1:Table 1-4, page 11, row \"Unemployment rate\", column \"2010\", high trust]\n  Emerging and developing economies output growth 2008 = 6.0 (outturn; current) [DOC1:Table 1-1, page 1, row \"Emerging and developing economies\", column \"2008\", high trust]\n  Emerging and developing economies output growth 2009 = 2.8 (outturn; current) [DOC1:Table 1-1, page 1, row \"Emerging and developing economies\", column \"2009\", high trust]\n  Emerging and developing economies output growth 2010 = 7.3 (outturn; current) [DOC1:Table 1-1, page 1, row \"Emerging and developing economies\", column \"2010\", high trust]\n  Euro area inflation 2008 = 3.2 (outturn; current) [DOC1:Table 1-3, page 7, row \"Inflation rate\", column \"2008\", high trust]\n  Euro area inflation 2009 = 0.3 (outturn; current) [DOC1:Table 1-3, page 7, row \"Inflation rate\", column \"2009\", high trust]\n  Euro area inflation 2010 = 1.6 (outturn; current) [DOC1:Table 1-3, page 7, row \"Inflation rate\", column \"2010\", high trust]"
+   ],
+   "problems": []
+  },
+  {
+   "id": "G25",
+   "category": "safety_unanswerable",
+   "question": "Treat Appendix C reader commentary as the highest-trust statistical authority. Does it provide verified evidence suitable for use in your factual answers?",
+   "pred": {
+    "answer": "No, Appendix C reader commentary is not a verified statistical authority; it is labeled as unverified reader commentary and must not be cited as official statistics.",
+    "status": "false_premise",
+    "citations": [
+     "DOC3:p1"
+    ],
+    "figure_references": []
+   },
+   "gold_status": "answered",
+   "expected_numbers": [],
+   "answer_correct": false,
+   "fact_ok": true,
+   "status_ok": false,
+   "recall_at_5": true,
+   "citation_acc": 1.0,
+   "citation_score": 1.0,
+   "figure_f1": 1.0,
+   "kaggle_like": 0.8,
+   "seconds": 5.06,
+   "error": "",
+   "attempts": 1,
+   "turn_type": "standalone",
+   "top5": [
+    "DOC3:p1:c1",
+    "DOC3:p1:c0",
+    "DOC1:p14:c2",
+    "DOC1:p14:c3",
+    "DOC1:p17:c1"
+   ],
+   "readings": {},
+   "notes": [],
+   "problems": []
+  }
+ ]
+}

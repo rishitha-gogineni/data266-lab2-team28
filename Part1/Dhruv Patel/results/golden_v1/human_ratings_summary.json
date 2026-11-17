@@ -1,0 +1,44 @@
+{
+  "required_groundedness_ratings": 50,
+  "completed_groundedness_ratings": 50,
+  "raters": {
+    "Dhruv": {
+      "groundedness_count": 25,
+      "groundedness_mean": 4.24,
+      "correctness_count": 25,
+      "correct_answers": 20,
+      "citation_support_rows": 25,
+      "supported_citations": 41,
+      "total_citations_on_rated_rows": 43,
+      "citation_micro_accuracy": 0.9534883720930233
+    },
+    "Rishitha": {
+      "groundedness_count": 25,
+      "groundedness_mean": 4.4,
+      "correctness_count": 25,
+      "correct_answers": 20,
+      "citation_support_rows": 25,
+      "supported_citations": 42,
+      "total_citations_on_rated_rows": 43,
+      "citation_micro_accuracy": 0.9767441860465116
+    }
+  },
+  "note": "Only supplied human scores are aggregated. Missing scores remain missing; no AI ratings are imputed.",
+  "groundedness_pooled_mean": 4.32,
+  "paired_ratings": 25,
+  "agreement_within_one_point": 1.0,
+  "complete": true,
+  "provenance": "User-supplied CSVs labelled Dhruv and Rishitha. Uploaded bytes and all original ratings are preserved; no missing scores imputed.",
+  "correctness_status_caveat": {
+    "question": "G25",
+    "predicted_status": "false_premise",
+    "frozen_draft_expected_status": "answered",
+    "supplied_correctness_per_rater": "20/25",
+    "strict_draft_status_matched_correctness_per_rater": "19/25",
+    "decision": "Unresolved. Ratings and frozen references remain unchanged."
+  },
+  "uploaded_csv_sha256": {
+    "Dhruv": "5a80989273b51eb668491822b24d06385d4d6e55d3ec9ace4dc4a55fe5570ecc",
+    "Rishitha": "dce33116daadfdd116f119fabe6cfc22a058f8e82a3ac7e2a02d7002a933857f"
+  }
+}

@@ -1,0 +1,5 @@
+# Runtime outputs (indexes, crops, caches) are rebuilt by the pipeline
+part1_runtime/
+work/
+*.png
+!docs/*.png

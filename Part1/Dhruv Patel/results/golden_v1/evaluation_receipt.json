@@ -1,0 +1,11 @@
+{
+ "source_commit": "e211dc760de959ad7b44612abbd05b0d785ea78d",
+ "question_set_commit": "6cdea1b",
+ "human_ratings_complete": 0,
+ "sha256": {
+  "eval_hybrid_rerank_golden.json": "c539346b1804f3c7f6c0af1a4482ba355b039c63125c65dad15de23c455f5fac",
+  "eval_dense_golden.json": "bcc993a0245fab99b6f8b82e49db1ec2c7a056f582d1959cdcc4d7e4a211b340",
+  "comparison.json": "0772f2f238ee2f367cc3cdfc1f814409624c72ff2cb686b10c8685e60d50301f"
+ },
+ "note": "Question and answer JSONs are unmodified run outputs. Legacy scorer values are proxies; human scores remain blank."
+}

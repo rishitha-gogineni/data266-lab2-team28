@@ -1,0 +1,24 @@
+{
+ "notebook_version": 4,
+ "notebook_commit": "a546d64",
+ "source_commit_in_manifest": "9f88fee4f3d6772a03d1f563c59bd0975b6c223a",
+ "note": "Original Kaggle outputs of the inline-notebook run (private, Tesla T4, no submission). The manifest names commit 9f88fee because the notebook stamps the builder commit; the notebook itself was rebuilt at a546d64 (globals() binding fix) with src/part1 unchanged since e211dc7. Version 3 failed at figure descriptions because of an inlining bug fixed in a546d64; it produced no submission.",
+ "adoption_rule": "Adopt only if all 40 rows equal the scored v2 run (public 0.923).",
+ "rows_sha256": "a4399d34ea835ebbce218c1c624c578747a8f65b9d8bc748d12918e364724282",
+ "v2_rows_sha256": "a4399d34ea835ebbce218c1c624c578747a8f65b9d8bc748d12918e364724282",
+ "rows_match_v2": true,
+ "csv_bytes_identical_to_v2": true,
+ "timing": {
+  "total_minutes": 20.6,
+  "median_seconds_per_question": 15.6,
+  "peak_gpu_gb": 10.9,
+  "errors": 0,
+  "gpu": "Tesla T4"
+ },
+ "sha256": {
+  "submission.run.json": "d898f07ea68de7d061707e1845302fa27a5159b1bcdd1ae59862fec54adc9b93",
+  "submission.csv": "d95efdae14323c2b9cdf71e9b88cccb93d3c14214cdc3210e2f9bcbb3f66153e",
+  "submission.log.jsonl": "b35d82c2906ee4c3bfd37571527fa3e5bcd1efc172f67a2847848f0bf67d83a5",
+  "data266-lab2-p1-rag.log": "43c53a5f63caefe70ca417f387b7f76589b3f328910ffb85a6899403dfa98846"
+ }
+}

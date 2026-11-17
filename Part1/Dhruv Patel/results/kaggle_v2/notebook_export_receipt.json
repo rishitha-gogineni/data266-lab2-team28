@@ -1,0 +1,18 @@
+{
+  "source": "Kaggle signed-in UI: Download .ipynb, version2of2",
+  "notebook_url": "https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag",
+  "version": 2,
+  "sha256": "4c5033e092cdbce4aab5d33668d67fe7b4e0fa89f9caa68796f232888d4a0b10",
+  "bytes": 443109,
+  "code_cells": 37,
+  "executed_code_cells": 37,
+  "outputs": 53,
+  "error_cells": 0,
+  "source_commit": "e211dc760de959ad7b44612abbd05b0d785ea78d",
+  "all_cell_sources_match_scored_source": true,
+  "papermill_start_utc": "2026-11-16T23:06:47.97788+00:00",
+  "papermill_end_utc": "2026-11-16T23:28:31.42689+00:00",
+  "score": 0.923,
+  "score_provenance": "Independently observed on signed-in Kaggle notebook v2page, Nov16evening; earlier score was user-reported.",
+  "file_policy": "Unchanged original UI download. No cell, output or metadata rewritten."
+}
