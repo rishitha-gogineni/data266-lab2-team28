@@ -8,6 +8,47 @@ each can explain code written by the other.
 | Rishitha Gogineni | rishitha-gogineni |
 | Dhruv Patel | pateldhruv1672 |
 
+## How we worked
+
+We worked on all three parts together, but not by dividing each part between us. Instead, each of
+us built and ran a complete system for every part, so every part in this repository has two
+independent implementations, one under `Rishitha Gogineni/` and one under `Dhruv Patel/`. The lab
+only asks the partner who is not leading to run a working baseline, but we both wanted to be able
+to explain any part of the submission in the demo, and building the thing yourself is the surest
+way to be able to do that. The report calls them System A (Rishitha) and System B (Dhruv).
+
+For Part 1 this produced two different designs. Rishitha built a plain Python pipeline with BGE
+embeddings, a BM25 hybrid, reciprocal rank fusion, a cross-encoder reranker and a table-fact
+parser. Dhruv built LlamaIndex retrieval behind a LangGraph answer graph with a SQLite table store
+and read-only SQL. We each wrote our own 25-question golden set, which means neither system was
+tuned against the other's questions, and also means the two scores are reported side by side
+rather than compared. Only one submission counts on Kaggle, so we compared the two and submitted
+Dhruv's version 4, which scored 0.923.
+
+For Part 2 we used different datasets so that we were not running the same experiment twice.
+Rishitha fine-tuned Stable Diffusion 1.5 on Naruto captions and compared LoRA rank 4 against rank
+32, holding everything else constant so that any difference belonged to rank. Dhruv fine-tuned on
+Pokemon captions with an eight-run sweep over ranks 4 to 128 plus an alpha study, selecting on a
+validation split so the test set was used once. Both of us published our adapters and our 120
+generated images to Hugging Face.
+
+For Part 3 we each implemented all five agents rather than taking one agent each. Rishitha built a
+plain Python orchestrator over a typed shared state with 53 CPU tests against a stub backend;
+Dhruv built a LangGraph state machine where each agent is a node. Each of us drove our own Part 2
+adapter for the domain-style route, so the two parts stay connected within each member's work. We
+each wrote our own 15 scenarios with rubrics and 10 red-team cases, and committed them before
+running anything.
+
+Most of what we learned about each other's systems came from rating them. Both of us rated the
+Part 1 golden answers of both systems, both of us were raters for both Part 2 human evaluations
+alongside an outside rater, and both of us judged all 15 Part 3 scenarios in both modes for each
+system. Reading someone else's output closely enough to score it against a rubric turned out to be
+a better way of understanding their system than reading their code.
+
+Dhruv wrote the first full draft of the report, covering both implementations. Rishitha revised
+the System A passages and added the Part 3 figure showing the edit failures. The sections below
+set out who did what in each part.
+
 ## Part 1: multimodal RAG
 
 ### Rishitha Gogineni
