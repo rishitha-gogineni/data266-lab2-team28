@@ -1,0 +1,10 @@
+{
+  "scope": "Human-rating artifact integrity and arithmetic only; not a new GPU run or a rerun of the historical training audit.",
+  "checks": {
+    "three_original_upload_hashes_match": true,
+    "all_25_original_pair_ids_and_prompts_per_rater_match": true,
+    "all_150_choices_are_valid_A_or_B": true,
+    "all_pairs_have_key_entries": true,
+    "no_missing_ratings_imputed": true
+  }
+}

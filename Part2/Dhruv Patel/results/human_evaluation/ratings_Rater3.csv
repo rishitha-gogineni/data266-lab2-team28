@@ -1,0 +1,26 @@
+pair,prompt,better_domain_style,better_prompt_match,notes
+1,a cartoon of a white and gray animal,B,B,B has cleaner outlined creature design and clearly reads as a white-and-gray cartoon animal.
+2,a drawing of a blue and yellow pokemon,A,A,A has stronger classic Pokemon styling and a recognizably yellow creature with blue accents.
+3,"Three different cartoon creatures arranged in a row, a bird, a fish and a cat.",A,A,"A presents three distinct creature designs, including bird-like and aquatic features; neither exactly depicts all three requested species."
+4,A studio photograph of a blue ceramic teapot on a wooden table.,A,A,Both are photographic rather than Pokemon-like; A is slightly cleaner and shows the blue teapot prominently on wood.
+5,A blue aquatic creature below the water and an orange bird flying above the water.,B,A,B has the more cohesive Pokemon-like aquatic character; A more clearly separates the blue underwater subject from the orange one above.
+6,An oil painting of a mountain waterfall in autumn.,A,A,Neither has Pokemon styling; A has slightly more distinct forms and a clear tiered waterfall framed by autumn foliage.
+7,a cartoon character flying through the air,B,B,B is a clean outlined cartoon creature visibly airborne; A shows a cartoon cutout against a real wall.
+8,a cartoon character flying through the air,A,B,A looks more like illustrated Pokemon artwork; B makes the character visibly airborne over the landscape.
+9,An oil painting of a mountain waterfall in autumn.,A,A,Both are oil-painted landscapes; A has slightly clearer forms and prominently depicts autumn trees and falling water.
+10,a blue bird with yellow feet and a yellow beak,B,A,"B has clearer Pokemon-like illustration styling; A better captures a blue bird with yellow-toned feet, though neither has a clearly yellow beak."
+11,a cartoon of a white and gray animal,B,B,"B is a stylized white-and-gray cartoon creature, whereas A is a realistic-looking monochrome tiger portrait."
+12,a blue bird with yellow feet and a yellow beak,A,A,A is an outlined cartoon bird and more clearly displays a yellow beak and yellow feet than B.
+13,A blue aquatic creature below the water and an orange bird flying above the water.,A,B,"A has more character-focused monster illustration; B clearly shows a flying orange bird and blue fish, though the fish is above the waterline."
+14,A documentary photograph of a red tram on a rainy city street at night.,A,A,"Both are photographs; A more clearly resembles a single-deck red tram on a rain-slick street, while B resembles a bus."
+15,a cartoon character with a green leaf on his head,B,B,B has a more Pokemon-like creature design with a prominent green leaf on its headwear; A has small foliage in the hair.
+16,"Two cartoon creatures standing side by side, the left one red and the right one blue, on a plain white background.",B,B,"B renders both cartoon creatures more clearly; both reverse the requested red-left, blue-right order and A crops the blue figure heavily."
+17,a cartoon character with a crown on his head,A,A,A shows a cartoon creature wearing a large crown; B looks like a realistic human portrait.
+18,"Three different cartoon creatures arranged in a row, a bird, a fish and a cat.",B,B,"B is closer to Pokemon-style creature artwork and shows a mix of bird-like and other species, although it includes more than three."
+19,A macro photograph of dew drops on a spider web.,A,B,"Both are macro photographs rather than Pokemon art; A has stronger clean web lines, while B shows finer dew-covered strands."
+20,A studio photograph of a blue ceramic teapot on a wooden table.,A,B,"Neither is Pokemon-style; A uses a simpler teapot silhouette, while B clearly shows a blue ceramic pot against a wooden table and backdrop."
+21,An architectural drawing of a minimalist public library.,A,B,"Both are architectural drawings, not Pokemon art; A is simpler, while B communicates more of the building structure and interior."
+22,A green winged creature sitting on top of a purple cube beside a yellow sphere.,B,A,"B has a distinct illustrated monster with clean outlines; A includes the green winged creature, purple platform/cube and yellow sphere."
+23,A documentary photograph of a red tram on a rainy city street at night.,A,B,"Both are photographic; A has a slightly clearer graphic tram outline, while B emphasizes the red tram on a wet night street."
+24,A macro photograph of dew drops on a spider web.,B,A,"Both are photographs; B has a cleaner radial web pattern, but A makes the dew-covered strands more prominent."
+25,a drawing of a cartoon character wearing a green hat,B,A,"B looks more like Pokemon character artwork; A shows more green portions of the worn hat, although neither hat is entirely green."

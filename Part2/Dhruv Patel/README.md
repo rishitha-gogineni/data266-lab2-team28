@@ -5,7 +5,7 @@ Independent implementation for DATA 266 Lab 2, Part 2. Everything is in one note
 | File | What it is |
 |---|---|
 | `notebooks/p2_pokemon_lora.ipynb` | The whole part, executed with all outputs: data cleaning and split, fixed prompts, LoRA sweep, 120 images, KID / CLIP / LPIPS, safety and memorization checks, failure modes, human-evaluation sheet, versioned Hugging Face release |
-| `notebooks/p2_audit.ipynb` | Re-checks the saved run with separate code (split, prompts, equal budgets, logs, images, recomputed metrics, release). Executed: 51 PASS, 1 PENDING (human ratings) |
+| `notebooks/p2_audit.ipynb` | Re-checks the saved run with separate code (split, prompts, equal budgets, logs, images, recomputed metrics, release). Historical run: 51 PASS, 1 PENDING; later executed CPU appendix validates the received human ratings |
 | `configs/pokemon_sweep.yaml` | The experiment config used for the run (it is also embedded in the notebook) |
 | `configs/smoke.yaml` | 30-step version used to test the notebook end to end before the long run |
 | `configs/evaluation_prompts.json` | The 20 prompts fixed before training (sha256 f5c23d07...) |
@@ -38,7 +38,8 @@ Final run: rank 64, alpha 64 (lower test KID of the two finalists). Peak GPU mem
 - Earlier tags: `v2.0` (same sweep, but blacked-out images were scored, which distorted the ranking), `v1.0` (first attempt).
 
 ## Still open
-- Blinded human evaluation: 3 raters each fill `human_eval/rating_sheet.csv` on Drive and save it as `ratings_<name>.csv`; rerunning the notebook adds the win rates.
+- Human ratings are complete: three submitted files, 25 blinded pairs each. Final-model preference: **59/75 (78.7%) for domain style**, **46/75 (61.3%) for prompt match**. Third rater anonymous. See [human evaluation](docs/HUMAN_EVALUATION.md), the original CSVs and receipts under `results/human_evaluation/`, and the executed CPU appendix in both notebooks.
+- An actual 16 GB GPU validation remains pending; no GPU rerun was made for the human-rating update.
 - Why halving alpha makes the safety checker fire much more often is not investigated.
 
 ## Licenses
