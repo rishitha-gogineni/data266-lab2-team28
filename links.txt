@@ -4,11 +4,11 @@ Rishitha Gogineni, Dhruv Patel
 GitHub repository (private)
   https://github.com/rishitha-gogineni/data266-lab2-team28
 
-Tags, all three at commit 746d94a
+Tags, all three at commit d5c2c61
   p1-v1.0
   p2-v1.0
   p3-v1.0
-  full hash 746d94abb1d79d3db60f9a6eb66f9cd3188107b0
+  full hash d5c2c615d08ee28315bd83a858a13089245c8636
 
 Kaggle competition
   https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
