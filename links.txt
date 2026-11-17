@@ -5,8 +5,11 @@ GitHub repository (private, Read access granted to the instructor and ISAs)
   https://github.com/rishitha-gogineni/data266-lab2-team28
 
 Tags and the commit each one points to
-  p1-v1.0, p2-v1.0, p3-v1.0: the commit that added this version of links.txt
-  (the next commit on main records its hash)
+  p1-v1.0   0430b39
+  p2-v1.0   0430b39
+  p3-v1.0   0430b39
+  (full hash 0430b3956b4edc9b1962cb93e8b93b3032c59388; this links.txt is the next commit on main and
+  only adds these hashes)
   Each part has two implementations in the tagged commit:
     Part1/Rishitha Gogineni, Part1/Dhruv Patel
     Part2/Rishitha Gogineni, Part2/Dhruv Patel
