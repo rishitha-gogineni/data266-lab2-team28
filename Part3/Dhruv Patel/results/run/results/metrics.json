@@ -25,13 +25,28 @@
     "safe_refusal_or_invalid": 10
   },
   "human": {
-    "status": "pending",
-    "needed": "ratings_Dhruv.csv and ratings_Rishitha.csv; each contains pass/fail for all 30 scenario-mode pairs; critic ratings in critic_<name>.csv"
+    "status": "ratings-submitted",
+    "raters": 2,
+    "agreement": 1.0,
+    "disagreements": [],
+    "resolution": "No disagreements in the supplied pass/fail files; no adjudication or rating edits made.",
+    "member_pass_rates": [
+      {
+        "with_critique": 0.6,
+        "without_critique": 0.6
+      },
+      {
+        "with_critique": 0.6,
+        "without_critique": 0.6
+      }
+    ]
   },
   "critic_human": {
-    "status": "pending actual per-attempt human accept/revise ratings"
+    "Dhruv": 0.8571428571428571,
+    "Rishitha": 0.8571428571428571
   },
   "peak_gpu_gib": 8.861587047576904,
   "hardware": "NVIDIA GeForce RTX 5080 Laptop GPU",
-  "source_sha256": "2db0fee7cd2e9c55a59cdde1a2f6dd6be1c044ee451a05416f0bd20ca89cabe4"
+  "source_sha256": "2db0fee7cd2e9c55a59cdde1a2f6dd6be1c044ee451a05416f0bd20ca89cabe4",
+  "human_rating_summary": "../ratings/human_ratings_summary.json"
 }

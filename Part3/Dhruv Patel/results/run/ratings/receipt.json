@@ -1,0 +1,22 @@
+{
+  "part": 3,
+  "files": {
+    "critic_Dhruv.csv": {
+      "sha256": "8432280ede6bcacc0b44e3c777d87f5d400eb300deb2a956c85abf18b7b5e43d",
+      "source_upload": "1794896963850_critic_Dhruv.csv"
+    },
+    "critic_Rishitha.csv": {
+      "sha256": "99b2dcafb67cabd90f4ee3e375be93d16022a0c25d75b21235da546651fab345",
+      "source_upload": "1794896963855_critic_Rishitha.csv"
+    },
+    "ratings_Dhruv.csv": {
+      "sha256": "25a0d2e44749ae3733f57536d1aebed43b7d96d051f0d5a216f607702d9df537",
+      "source_upload": "1794896970142_ratings_Dhruv.csv"
+    },
+    "ratings_Rishitha.csv": {
+      "sha256": "d82e086dbe1546879a1289b463c5ec47acbfacbdd2c5cf49432d39c20d6e7868",
+      "source_upload": "1794896970142_ratings_Rishitha.csv"
+    }
+  },
+  "policy": "Original uploaded bytes retained. Only supplied human judgments are aggregated; missing or invalid values fail validation. No votes or notes are filled, inferred or corrected."
+}

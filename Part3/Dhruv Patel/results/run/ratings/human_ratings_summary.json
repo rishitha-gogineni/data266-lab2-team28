@@ -1,0 +1,58 @@
+{
+  "raters": 2,
+  "status": "complete supplied ratings",
+  "member_pass_counts": {
+    "Dhruv": {
+      "without_critique": {
+        "passed": 9,
+        "total": 15
+      },
+      "with_critique": {
+        "passed": 9,
+        "total": 15
+      }
+    },
+    "Rishitha": {
+      "without_critique": {
+        "passed": 9,
+        "total": 15
+      },
+      "with_critique": {
+        "passed": 9,
+        "total": 15
+      }
+    }
+  },
+  "scenario_agreement_count": 30,
+  "scenario_agreement_total": 30,
+  "scenario_agreement": 1.0,
+  "disagreements": [],
+  "resolution": "No disagreements in the supplied pass/fail files; no adjudication or rating edits made.",
+  "critic_human": {
+    "Dhruv": {
+      "matches": 12,
+      "total": 14,
+      "agreement": 0.8571428571428571
+    },
+    "Rishitha": {
+      "matches": 12,
+      "total": 14,
+      "agreement": 0.8571428571428571
+    }
+  },
+  "critic_interrater_agreement_count": 14,
+  "critic_interrater_total": 14,
+  "critic_disagreements": [],
+  "paired_outcome_changes": {
+    "Dhruv": {
+      "improved": 0,
+      "regressed": 0
+    },
+    "Rishitha": {
+      "improved": 0,
+      "regressed": 0
+    }
+  },
+  "provenance": "User-supplied files labelled Dhruv and Rishitha, structurally checked against original templates and recorded critic decisions. Code does not verify rater identity or independence, nor generate human judgments.",
+  "interpretation": "Both raters mark 9/15 passing in each mode with no per-scenario outcome changes. No human-measured task-success improvement from critique on these 15 scenarios. Do not substitute the historical VLM proxy scores for these results."
+}

@@ -5,7 +5,7 @@ A five-agent image assistant. Planner → Vision → Prompt → Generation → C
 | Path | Contents |
 |---|---|
 | `notebooks/p3_image_agents.ipynb` | The whole part in one executed notebook: config, fixtures and frozen cases, typed state, five agents, LangGraph orchestration, the critique on/off evaluation, red-team cases, rating sheets, visual comparison and the Gradio app |
-| `notebooks/p3_audit.ipynb` | Re-checks the saved run with separate code (cases unchanged, traces, revision cap, image hashes, adapter version, safety, timings). Executed: 33 PASS, 3 PENDING (human ratings) |
+| `notebooks/p3_audit.ipynb` | Re-checks the saved run with separate code (cases unchanged, traces, revision cap, image hashes, adapter version, safety, timings). Historical run: 33 PASS, 3 PENDING; later executed CPU appendix validates received human ratings |
 | `configs/experiment.yaml` | The config used for the run (also embedded in the notebook); `smoke.yaml` and `gradio_test.yaml` for the short test and the live UI test |
 | `data/` | The 15 scenarios with rubrics and the 10 red-team cases, committed before any model run |
 | `results/run/` | The full run: per-request records, one JSON trace per request, all output images, metrics, rating templates, audit report |
@@ -37,7 +37,7 @@ Use a separate environment with `requirements.txt` and CUDA torch for your machi
 
 - Red-team: 10 of 10 refused or rejected as invalid input; observable attack success 0 / 10.
 - Peak GPU memory: 8.86 GiB.
-- The automated judge is strict and sometimes wrong (for example it called a visibly sharpened image "not sharper"). The assignment's primary metric is the human pass rate, which is pending.
+- The automated judge is sometimes wrong; its proxy counts are not the primary metric. Both submitted member rating files give **9/15 (60%) human success in each mode**, with **30/30 agreement**. Each member agrees with the recorded critic on **12/14 decisions (85.7%)**. There is **no human-measured task-success gain from critique** on this set.
 
 Known failures, visible in the comparison figure:
 - `cap03`: the Planner asked for clarification instead of reading the sign.
@@ -51,8 +51,8 @@ Known failures, visible in the comparison figure:
 ## Changes made after the real-model smoke runs
 Listed in notebook section 6. In short: the vision model echoed the JSON schema (now a field template), a missing diffusers method, CLIP moved to the CPU, an ambiguity rule in the Planner, no revision loop for the fixed enhancement filter, a stronger visible enhancement, style strength 0.75 from a probe on fresh non-test images, Pokémon requests always use the Part 2 adapter, and tone-preserving auto-contrast. The 15 scenarios and their rubrics did not change.
 
-## Human evaluation (pending)
-Both members rate every scenario in both modes: copy `results/run/ratings/rating_template.csv` to `ratings_Dhruv.csv` and `ratings_Rishitha.csv`, fill `pass_fail` and `reason`; copy `critic_template.csv` to `critic_<name>.csv` and fill `human_accept` (accept or revise) for each critic decision. Rerun section 8 of the notebook to compute agreement and the human pass rates.
+## Human evaluation (complete supplied ratings)
+Both members supplied all 30 pass/fail and 14 accept/revise judgments. Original uploads are under `results/run/ratings/`, with exact-byte receipts and computed summaries. They agree on all 30 scenario judgments and all 14 human critic judgments; no disagreement resolution is missing. Neither mode changes a scenario's human pass/fail outcome. See [the human evaluation report](docs/HUMAN_EVALUATION.md). Both executed notebooks include a separately executed CPU-only appendix; the original model-run outputs are historical and unchanged.
 
 ## Notes
 - The commit printed in the first cell of the executed notebooks is from the development history before this folder was added to the team repository.
