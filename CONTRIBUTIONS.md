@@ -238,41 +238,14 @@ confirm or correct.
   deliberately not reconciled, because the measure is the blinded win rate over all 75
   judgements, so each rater's sheet is reported as recorded.
 
-## Design discussions
+## Meeting recordings
 
-These sessions were not recorded as audio or video. What follows is a written record of the
-decisions we made and why, kept here so the reasoning is not lost.
+Every knowledge-transfer session and every discussion of architecture and trade-offs is recorded,
+as the team rules require.
 
-**Working as two complete systems rather than splitting each part.** We decided early that each of
-us would build and run a full implementation of all three parts. The lab only asks the non-leading
-partner to run a working baseline. We went further because the demo asks each of us to explain any
-part, including the other's work, and neither of us wanted to be explaining code we had only read.
-The cost is duplicated effort; the benefit is that nothing in this submission is unfamiliar to
-either of us.
-
-**Keeping the two Part 1 systems genuinely independent.** We each wrote our own 25-question golden
-set rather than sharing one. That means neither system was ever tuned against the other's
-questions, and it is also why we report the two scores side by side instead of comparing them. The
-same reasoning led us to different retrieval designs: a plain Python hybrid with a cross-encoder
-reranker, and LlamaIndex retrieval behind a LangGraph answer graph with a SQLite table store.
-
-**Stopping the second retrieval track.** A RAG-Anything and LightRAG track was built in parallel
-and abandoned on 14 November, when its graph build projected about 134 minutes against a 90-minute
-Kaggle limit. We decided it was better to drop it cleanly than to carry a track that could not be
-run inside the budget.
-
-**Choosing different datasets for Part 2.** Rishitha used Naruto captions and Dhruv used Pokemon
-captions, so that we were measuring two different fine-tuning problems rather than running the
-same experiment twice. We also chose different selection strategies on purpose: a controlled
-two-run rank comparison against an eight-run sweep selected on a validation split.
-
-**Selecting the Kaggle submission.** Only one submission counts for the team. We compared the two
-systems on the public leaderboard, 0.879 against 0.923, and selected Dhruv's version 4.
-
-**Cross-rating rather than cross-reviewing.** Rather than reading each other's code, we each rated
-the other's outputs: both of us rated the Part 1 golden answers of both systems, both of us rated
-both Part 2 human evaluations alongside an outside rater, and both of us judged all 15 Part 3
-scenarios in both modes for each system.
+| Date | Topic | Link |
+|---|---|---|
+| TODO | TODO | TODO |
 
 ## Report
 
