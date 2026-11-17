@@ -146,10 +146,11 @@ next to Qwen3-VL-4B in 15 GB, so 0.6B stays.
 | Run | Notebook | Rows | Errors | Total min | Median s/question | Peak GB | Public score |
 |---|---|---|---|---|---|---|---|
 | v2 | 37 code cells (source written by `%%writefile` cells), source e211dc7 | 40 | 0 | 21.5 | 17.2 | 10.9 | 0.923 |
-| v4 | 20 code cells (source inline by stage), same src/part1 | 40 | 0 | 20.6 | 15.6 | 10.9 | not submitted |
+| v4 | 20 code cells (source inline by stage), same src/part1 | 40 | 0 | 20.6 | 15.6 | 10.9 | 0.923 (identical rows to v2) |
 
-v4 was run privately to check the inline notebook. Its 40 rows are identical to v2 (same row digest and a
-byte-identical `submission.csv`), so it has the same score. Outputs, receipts and the executed notebooks
+v4 is the final notebook version (the code at tag `p1-v1.0`). It was run to check the inline layout: its 40 rows are
+identical to v2 (same row digest and a byte-identical `submission.csv`), so its submission file is the same one
+that scored 0.923. Outputs, receipts and the executed notebooks
 downloaded from Kaggle are in `results/kaggle_v2`, `results/kaggle_v4`, `notebooks/p1_rag.kaggle_v2.executed.ipynb`
 and `notebooks/p1_rag.kaggle_v4.executed.ipynb`. Version 3 failed during figure descriptions because of an
 inlining bug in the builder (fixed before v4) and produced no submission.
