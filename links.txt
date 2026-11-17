@@ -7,9 +7,9 @@ Links below are grouped by member wherever there are two.
 
 # GitHub
 Repository: https://github.com/rishitha-gogineni/data266-lab2-team28
-p1-v1.0 commit: PLACEHOLDER_HASH
-p2-v1.0 commit: PLACEHOLDER_HASH
-p3-v1.0 commit: PLACEHOLDER_HASH
+p1-v1.0 commit: 7387b063d96425b275d24e16f4a93fc75e82fb38
+p2-v1.0 commit: 7387b063d96425b275d24e16f4a93fc75e82fb38
+p3-v1.0 commit: 7387b063d96425b275d24e16f4a93fc75e82fb38
 
 # Kaggle (Part 1)
 Kaggle team name: Pair_Programming_Team_28
