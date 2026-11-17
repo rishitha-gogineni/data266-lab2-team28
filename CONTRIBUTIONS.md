@@ -306,5 +306,11 @@ and the Part 3 design, results, system card and red-team notes. She also built t
 showing the three edit failures, from the inputs and the accepted outputs of her recorded run, and
 corrected the Section V wording so it matches each member's `AI_USAGE.md`.
 
-TODO: Dhruv to make the same pass over the System B passages and record here which ones he
-rewrote. C3.1 asks for each member's own words.
+The System B passages were revised on 17 November as well: the Part 1 ingestion, retrieval, answer
+graph and notebook paragraphs, the Part 2 data and method, and the Part 3 design, results,
+efficiency and system card. The Part 1 results paragraph was also extended to report the dense
+baseline comparison once both members had rated those 25 answers. No number was changed anywhere
+in that pass; every numeral in the source was compared before and after.
+
+Dhruv Patel to read the revised System B passages and confirm them as his own words before
+submission, as C3.1 requires.
