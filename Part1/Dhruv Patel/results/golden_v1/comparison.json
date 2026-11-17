@@ -1,0 +1,40 @@
+{
+ "source_commit": "e211dc760de959ad7b44612abbd05b0d785ea78d",
+ "questions_sha256": "df76ab787fde5f8432a678891d1d7c40c22d0904ffff6990eecf579e323a5361",
+ "summaries": {
+  "hybrid_rerank": {
+   "retriever": "hybrid_rerank",
+   "questions": 25,
+   "build_seconds": 6.0,
+   "answer_correct": 22,
+   "answer_correct_rate": 0.88,
+   "fact_ok": 23,
+   "status_acc": 0.92,
+   "recall_at_5": 1.0,
+   "citation_acc": 0.94,
+   "figure_f1": 0.893,
+   "kaggle_like": 0.909,
+   "median_seconds": 9.01,
+   "total_answer_seconds": 265.3,
+   "peak_gpu_gb": 10.9,
+   "errors": 0
+  },
+  "dense": {
+   "retriever": "dense",
+   "questions": 25,
+   "build_seconds": 0.1,
+   "answer_correct": 21,
+   "answer_correct_rate": 0.84,
+   "fact_ok": 22,
+   "status_acc": 0.88,
+   "recall_at_5": 0.875,
+   "citation_acc": 0.9,
+   "figure_f1": 0.8,
+   "kaggle_like": 0.851,
+   "median_seconds": 7.4,
+   "total_answer_seconds": 220.9,
+   "peak_gpu_gb": 10.9,
+   "errors": 0
+  }
+ }
+}

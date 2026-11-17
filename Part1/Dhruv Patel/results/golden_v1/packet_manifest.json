@@ -1,0 +1,11 @@
+{
+ "questions_sha256": "df76ab787fde5f8432a678891d1d7c40c22d0904ffff6990eecf579e323a5361",
+ "model_results_sha256": "c539346b1804f3c7f6c0af1a4482ba355b039c63125c65dad15de23c455f5fac",
+ "questions": 25,
+ "real_raters_required": [
+  "Dhruv",
+  "Rishitha"
+ ],
+ "ratings_complete": 0,
+ "note": "Answers are copied byte-for-byte as JSON strings from one final-system evaluation run, not authored or edited by the exporter."
+}
