@@ -131,8 +131,12 @@ the safety boundaries.
   run, and agreed on every case. The rubrics were written to be decidable, with closed object
   lists for the caption cases and numeric thresholds for the style cases, which is why agreement
   is high.
-- TODO: how the two of you resolved the cases where you disagreed, or a statement that there were
-  none and why.
+- Across the three parts there was no case that needed resolving. In Part 1 both members rated
+  groundedness on every final answer and never differed by more than one point, matching exactly
+  on 59 of 75. In Part 3 both judged all 26 rated cases and agreed on every one. In Part 2 the
+  three raters did differ on individual pairs, most often on prompt match; those ratings were
+  deliberately not reconciled, because the measure is the blinded win rate over all 75
+  judgements, so each rater's sheet is reported as recorded.
 
 ## Meeting recordings
 
@@ -145,4 +149,14 @@ as the team rules require.
 
 ## Report
 
-TODO: who wrote which sections of the report, the Part 2 model card and the Part 3 system card.
+Dhruv Patel wrote the first full draft of the report, including the LaTeX source, the Graphviz
+architecture diagrams and the figures taken from the executed notebooks. Rishitha Gogineni
+corrected the AI-use paragraph in Section V so that it states each member's declaration
+separately rather than one blanket practice.
+
+Each member wrote the cards for their own system: the Part 2 model card on each adapter's
+Hugging Face repository, and the Part 3 system card in each member's `docs/` folder, both of
+which the report summarises.
+
+TODO: both members still have to read the whole report and put it in their own words, then
+record here which sections each one rewrote.
