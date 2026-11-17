@@ -58,10 +58,6 @@ For Part 1, I used ChatGPT and Claude to understand the concepts involved in bui
 I used AI assistant to write code and run multiple experiments altogether.
 I seeked help for llamaindex  and langgraph state control management. In addition to that I used  AI assistant ChatGPT and CLuade to implement LIGHTRAG but failed.
 I used AI to create and run final kaagle notebook for converting modularized code into notebook code.
-The code in `Part1/Dhruv Patel/` was written by an AI coding assistant under Dhruv Patel's
-direction. He chose the approach (two retrieval tracks behind one answer layer, open-weight models
-only, LlamaIndex for Track A, LangGraph for control flow), set the constraints, and reviewed and
-ran the results.
 I used claude for debugging the code extensisvely  like for module imports, class inheritance and data ingetion pipeline.
 
 Models used at run time are open-weight and local (Qwen3-Embedding-0.6B, Qwen3-Reranker-0.6B,
