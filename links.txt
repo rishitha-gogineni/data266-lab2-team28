@@ -1,36 +1,37 @@
 Team: Pair_Programming_Team_28
 Members: Rishitha Gogineni (019162377), Dhruv Patel (019104579)
 
+Both members built and ran a complete system for all three parts, so each part has two
+implementations in the tagged commit, under "Rishitha Gogineni" and "Dhruv Patel".
+Links below are grouped by member wherever there are two.
+
 # GitHub
 Repository: https://github.com/rishitha-gogineni/data266-lab2-team28
-p1-v1.0 commit: 35e0666f0990dec4faffddee2e9bcc37bb50e2ca
-p2-v1.0 commit: 35e0666f0990dec4faffddee2e9bcc37bb50e2ca
-p3-v1.0 commit: 35e0666f0990dec4faffddee2e9bcc37bb50e2ca
+p1-v1.0 commit: PLACEHOLDER_HASH
+p2-v1.0 commit: PLACEHOLDER_HASH
+p3-v1.0 commit: PLACEHOLDER_HASH
 
 # Kaggle (Part 1)
 Kaggle team name: Pair_Programming_Team_28
-Final notebook: https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
+Final notebook (Dhruv Patel, the team's selected submission, public score 0.923): https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
 Notebook version used for final submission: 4
-Second notebook, Rishitha Gogineni, public score 0.879: https://www.kaggle.com/code/rishithagogineni/p1-rag-final
+Second notebook (Rishitha Gogineni, public score 0.879): https://www.kaggle.com/code/rishithagogineni/p1-rag-final
 
-# Hugging Face (Part 2)
-Model, run 1 (LoRA): https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
-Model, run 2: https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
-Generated images dataset: https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
+# Hugging Face (Part 2), Rishitha Gogineni
+Model, run 1 (LoRA rank 4): https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
+Model, run 2 (LoRA rank 32, selected as final): https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
+Generated images dataset (120 images, prompt, seed and model in the metadata): https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
+
+# Hugging Face (Part 2), Dhruv Patel
+Models, every run of the rank and alpha sweep, rank 64 selected as final (tag v2.1): https://huggingface.co/dhruv1672/data266-pokemon-lora
+Generated images dataset (120 images, prompt, seed and model in the metadata, tag v2.1): https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
+Earlier attempt, LoRA rank 4 (kept for comparison): https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
+Earlier attempt, LoRA rank 16 (kept for comparison): https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
 
 # Hugging Face (Part 3)
-Input images dataset (optional): not published to Hugging Face; committed in the tagged repository at Part3/Rishitha Gogineni/data/images/ and Part3/Dhruv Patel/data/
+Input images dataset (optional): not published to Hugging Face. Committed in the tagged repository at "Part3/Rishitha Gogineni/data/images/" and "Part3/Dhruv Patel/data/"
 Space (optional, bonus): not deployed
+Note: Dhruv Patel's Part 3 loads his Part 2 adapter above for domain-style requests; Rishitha Gogineni's loads hers.
 
 # Recordings
-Folder with meeting recordings (optional): none kept; the design decisions and the knowledge transfer are written up in CONTRIBUTIONS.md
-
-# Part 2, Dhruv Patel
-Both members built and ran a complete system for all three parts, so each part has two
-implementations in the tagged commit. The Part 2 links above are Rishitha Gogineni's.
-Dhruv Patel's are:
-
-Model, rank 64, selected as final, with every run of the sweep, tag v2.1: https://huggingface.co/dhruv1672/data266-pokemon-lora
-Model, first attempt, rank 4: https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
-Model, first attempt, rank 16: https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
-Generated images dataset, tag v2.1: https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
+Folder with meeting recordings (optional): none kept. The design decisions and the knowledge transfer are written up in CONTRIBUTIONS.md
