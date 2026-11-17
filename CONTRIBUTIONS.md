@@ -289,6 +289,13 @@ the Part 1 golden answers, took part in both Part 2 human evaluations with an ou
 judged the Part 3 scenarios in both modes for each system. Scoring an answer against a rubric
 often made us go back and ask why the system produced it.
 
+## Meeting recordings
+
+The knowledge-transfer sessions and the discussions of architecture and trade-offs are recorded
+and kept together in one folder:
+
+https://drive.google.com/drive/folders/1BRcWx-rAEnyItK6OJz0UM8Fj9gH_R6u_?usp=sharing
+
 ## Report
 
 Dhruv Patel wrote the first full draft of the report, including the LaTeX source, the Graphviz

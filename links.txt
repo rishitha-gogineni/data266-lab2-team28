@@ -34,4 +34,5 @@ Space (optional, bonus): not deployed
 Note: Dhruv Patel's Part 3 loads his Part 2 adapter above for domain-style requests; Rishitha Gogineni's loads hers.
 
 # Recordings
-Folder with meeting recordings (optional): none kept. The design decisions and the knowledge transfer are written up in CONTRIBUTIONS.md
+Folder with meeting recordings (optional): https://drive.google.com/drive/folders/1BRcWx-rAEnyItK6OJz0UM8Fj9gH_R6u_?usp=sharing
+The design decisions and the knowledge transfer are also written up in CONTRIBUTIONS.md
