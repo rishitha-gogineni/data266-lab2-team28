@@ -55,7 +55,24 @@ For Part 1, I used ChatGPT and Claude to understand the concepts involved in bui
 
 ## Dhruv Patel
 
-TODO: Dhruv to declare his own use for Part 1.
+Folded in from `Part1/Dhruv Patel/AI_USAGE.md`, which Dhruv wrote. Dhruv to confirm.
+
+The code in `Part1/Dhruv Patel/` was written by an AI coding assistant under Dhruv Patel's
+direction. He chose the approach (two retrieval tracks behind one answer layer, open-weight models
+only, LlamaIndex for Track A, LangGraph for control flow), set the constraints, and reviewed and
+ran the results.
+
+| What | AI assistant | Human role |
+|---|---|---|
+| Ingestion, table parser, figure cropping, trust handling | Wrote the code and checked crops and table parses against the PDFs | Dhruv: requirements, review |
+| Track A retriever (LlamaIndex, ChromaDB, BM25, reranker) | The assistant | Dhruv: framework choice, review |
+| LangGraph answer graph, memory, checks | The assistant | Dhruv: design decisions, review |
+| Development questions (`data/dev_questions.json`) | Wrote them from the PDFs before tuning and checked they are not copied or paraphrased from `Questions.csv` | Dhruv: review |
+| Kaggle notebook builder and the equivalence checks | Wrote the builder and checked the inline code against `src/part1`; it also introduced the bug that failed Kaggle v3, then fixed it | Dhruv: asked for the inline layout, approved the check runs and the rule that the rows must match the scored run |
+| Evaluation runs and reported numbers | Ran them on Dhruv's RTX 5080 laptop; every number comes from a saved run output | Dhruv: verification |
+
+Models used at run time are open-weight and local (Qwen3-Embedding-0.6B, Qwen3-Reranker-0.6B,
+Qwen3-VL-4B-Instruct). No hosted LLM or VLM API is called by this code.
 
 ---
 
@@ -105,7 +122,23 @@ For Part 2, I used ChatGPT and Claude to understand Stable Diffusion, LoRA fine-
 
 ## Dhruv Patel
 
-TODO: Dhruv to declare his own use for Part 2.
+Folded in from `Part2/Dhruv Patel/AI_USAGE.md`. That file had no Part 2 counterpart and was
+drafted from his own README, notebooks and configs to match his Part 1 and Part 3 declarations.
+Dhruv to confirm or correct.
+
+An AI coding assistant was used for the config-driven structure of the run, the data cleaning and
+the grouped seed-266 split, the training loop and its scheduler, EMA, min-SNR loss weighting and
+caption dropout, the sweep and selection logic, the metric implementations (KID, CLIP, LPIPS), the
+safety and memorization checks, the failure-mode selection, the figures, the Hugging Face release
+code, and the separate audit notebook. Dhruv chose the dataset, the sweep design and the
+preregistered selection rule, set the budget, and reviewed and ran everything.
+
+Training and generation use local open-weight models only: Stable Diffusion 1.5 with the LoRA
+adapters trained here, and `openai/clip-vit-base-patch32` for the CLIP and memorization
+measurements. No hosted inference API is called by this code.
+
+Every number in `results/` and in the notebook outputs came from running the pipeline, none was
+typed in, and the human evaluation was filled in by the three raters themselves.
 
 ---
 
@@ -155,4 +188,16 @@ For Part 3, I used ChatGPT and Claude to understand how a multimodal multi-agent
 
 ## Dhruv Patel
 
-TODO: Dhruv to declare his own use for Part 3.
+Folded in from `Part3/Dhruv Patel/AI_USAGE.md`, which Dhruv wrote. Dhruv to confirm.
+
+An AI coding assistant was used for reading the assignment and the teammate's Part 3 reference,
+drafting the architecture, writing and debugging the notebook code, writing the test fixtures and
+rubrics, setting up the environment, the live Gradio test and the audit notebook.
+
+The application uses local open-weight models only: `Qwen/Qwen3-VL-4B-Instruct`, Stable Diffusion
+1.5, `openai/clip-vit-base-patch32` and the Part 2 adapter `dhruv1672/data266-pokemon-lora` at tag
+`v2.1`. No hosted inference API is called.
+
+Every output, trace and number in `results/` was produced by running the pipeline, and none was
+written or edited by hand. The automated rubric judgements are labelled as automated estimates,
+and the human ratings were filled in by the team members themselves.

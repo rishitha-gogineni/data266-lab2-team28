@@ -1,6 +1,6 @@
 # Lab 2 report
 
-`Pair_Programming_Team_28_Report.pdf` is the IEEE-format report for all three parts (two-column IEEEtran, 17 pages). Part 1 takes about 5.5 pages, Part 2 about 6 and Part 3 about 4.5, under the course limit of 12 pages per part. `Pair_Programming_Team_28_Report.docx` is the same text as an editable Word file; its page breaks differ slightly from the PDF.
+`Pair_Programming_Team_28_Report.pdf` is the IEEE-format report for all three parts (two-column IEEEtran, 17 pages). Part 1 takes about 5.5 pages, Part 2 about 6 and Part 3 about 4.5, under the course limit of 12 pages per part.
 
 Each part describes both members' implementations: System A (Rishitha Gogineni) and System B (Dhruv Patel). Each part covers the task, both designs with architecture diagrams, the evaluation design, results tables (baseline vs final), an error analysis, and the safety analysis. Part 3 includes the system cards.
 
@@ -17,9 +17,11 @@ Kaggle scores come from the public leaderboard. Figures other than the architect
 
 ## Open items before submission
 - Part 1, System B: the dense-baseline correctness and citation accuracy cells read "pending" until both members' baseline rating files are added and `p1_results_and_safety.ipynb` is rerun.
-- Section V refers to `CONTRIBUTIONS.md` (meeting recordings) and `AI_USAGE.md` (tools used), which still need to be completed.
-- Both members must review the prose and edit it into their own words before submission (a course requirement).
-- The AI-use paragraph in Section V was rewritten to match each member's `AI_USAGE.md` declaration, because the two differ. `latex/report.tex` carries the change; the PDF and the Word file still need rebuilding from it.
+- The System B prose is still as first drafted. C3.1 asks for each member's own words, so Dhruv's half needs the same pass the System A passages have had.
+- Section V refers to `CONTRIBUTIONS.md` for the meeting recordings, which are not yet listed.
+
+The PDF was rebuilt on 17 November from the current `latex/report.tex` and is 18 pages. The Word
+file has been removed rather than left to disagree with it; `latex/` is the source of truth.
 
 ## Rebuilding
 `latex/report.tex` builds with `pdflatex` (run it twice) on a TeX Live installation that includes IEEEtran. The architecture diagrams are Graphviz sources (`latex/fig/*.dot`, rendered with `dot -Tpdf` and `dot -Tpng`).

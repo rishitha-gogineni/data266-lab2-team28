@@ -217,5 +217,11 @@ Each member wrote the cards for their own system: the Part 2 model card on each 
 Hugging Face repository, and the Part 3 system card in each member's `docs/` folder, both of
 which the report summarises.
 
-TODO: both members still have to read the whole report and put it in their own words, then
-record here which sections each one rewrote.
+Rishitha Gogineni revised every System A passage: the Part 1 design, results, baseline comparison
+and the two safety passages; the Part 2 data, method, results, failure modes and safety analysis;
+and the Part 3 design, results, system card and red-team notes. She also built the Part 3 figure
+showing the three edit failures, from the inputs and the accepted outputs of her recorded run, and
+corrected the Section V wording so it matches each member's `AI_USAGE.md`.
+
+TODO: Dhruv to make the same pass over the System B passages and record here which ones he
+rewrote. C3.1 asks for each member's own words.
