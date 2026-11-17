@@ -178,14 +178,14 @@ Median s / question & 9.77 & 10.35 & 10.29\\
 \toprule
 Measurement & Dense baseline & Final\\
 \midrule
-Correct / 25 (status must match) & pending$^{a}$ & \textbf{19 / 19}\\
+Correct / 25 (status must match) & 21 / 20$^{a}$ & 19 / 19\\
 Recall@5 & 0.875 & \textbf{1.0}\\
-Citation accuracy & pending$^{a}$ & 0.953 / 0.977\\
+Citation accuracy & 1.000 / 1.000$^{a}$ & 0.953 / 0.977\\
 Groundedness (1--5, pooled) & not rated$^{b}$ & 4.32\\
 Agreement within 1 pt & -- & 25/25\\
 Median s / question & \textbf{7.4} & 9.01\\
 \bottomrule
-\multicolumn{3}{@{}p{0.95\columnwidth}@{}}{\scriptsize $^{a}$The 25 baseline answers are exported for the same human check; the notebook fills these cells when the two rating files are added. An automatic proxy (expected numbers present and status right), not used as the primary metric, gives 21 vs.\ 22. $^{b}$The course asks for groundedness on the final answers only.}
+\multicolumn{3}{@{}p{0.95\columnwidth}@{}}{\scriptsize $^{a}$Both members rated the 25 dense-baseline answers independently on 17 November under the same rule used for the final answers, agreeing on 24 of the 25; the one disagreement, G14, is the difference between 21 and 20. The baseline's citation accuracy is perfect over 36 citations, against 43 for the final system, so the two are not like for like: the baseline cites less rather than better. Golden-set correctness does not separate the two systems on 25 questions. The measure that moved is Recall@5. $^{b}$The course asks for groundedness on the final answers only.}
 \end{tabular}
 \end{table}
 
