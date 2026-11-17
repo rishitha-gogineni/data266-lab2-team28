@@ -5,17 +5,18 @@ GitHub repository (private, Read access granted to the instructor and ISAs)
   https://github.com/rishitha-gogineni/data266-lab2-team28
 
 Tags and the commit each one points to
-  p1-v1.0   efb77d5
-  p2-v1.0   efb77d5
-  p3-v1.0   efb77d5
-  (full hash efb77d5441ba48c0db1abfcc22ef08db305299ad; this links.txt is the next commit on main and
-  only adds these hashes)
+  p1-v1.0   ac77e0c
+  p2-v1.0   ac77e0c
+  p3-v1.0   ac77e0c
+  (full hash ac77e0c9df6a1bbb6c4e778c812e92db0f8ee5b1, the commit that merged the report; this
+  links.txt is the next commit on main and only updates these hashes)
   Each part has two implementations in the tagged commit:
     Part1/Rishitha Gogineni, Part1/Dhruv Patel
     Part2/Rishitha Gogineni, Part2/Dhruv Patel
     Part3/Rishitha Gogineni, Part3/Dhruv Patel
   The tags used before Nov 17 (commit 3486b31) are kept as archive/p1-v1.0-3486b31,
-  archive/p2-v1.0-3486b31 and archive/p3-v1.0-3486b31.
+  archive/p2-v1.0-3486b31 and archive/p3-v1.0-3486b31. The tagged commit also carries the
+  report PDF at report/Pair_Programming_Team_28_Report.pdf.
 
 Kaggle, competition
   https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
