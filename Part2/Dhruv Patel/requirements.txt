@@ -1,0 +1,19 @@
+# Versions as recorded by the first cells of notebooks/p2_pokemon_lora.ipynb on the run that
+# produced the committed results (commit 846f67c, Python 3.13.16, NVIDIA A100-SXM4-40GB with
+# PyTorch memory capped at 15 GiB; peak use of any run was 7.44 GiB).
+# CUDA torch/torchvision come from the platform, so they are listed here for the record rather
+# than to be installed over a working runtime.
+# torch==2.14.1+cu130
+# torchvision==0.29.1+cu130
+diffusers==0.42.1
+transformers==5.22.1
+peft==0.21.2
+accelerate==1.15.0
+datasets==4.8.5
+safetensors==0.8.0
+torchmetrics==1.8.2
+torch-fidelity==0.3.0
+lpips==0.1.4
+numpy==2.4.6
+Pillow==11.3.0
+PyYAML==6.0.3

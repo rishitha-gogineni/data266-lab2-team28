@@ -65,6 +65,23 @@ tools/            build_notebook.py, verify_run.py, aggregate_human_ratings.py, 
                   export_baseline_review.py, eval_all.py, retrieval_recall.py
 ```
 
+### Which notebook to open
+
+Four notebooks here are the clean copies that the builder writes, so they carry **no saved
+outputs**. The executed copy of each sits beside it and is the one to read:
+
+| Clean copy, no outputs | Executed copy, read this one |
+|---|---|
+| `p1_rag.ipynb` | `p1_rag.kaggle_v4.executed.ipynb`, the selected submission, and `p1_rag.kaggle_v2.executed.ipynb` |
+| `p1_evaluation.ipynb` | `p1_evaluation.executed.ipynb` |
+| `p1_results_and_safety.ipynb` | `p1_results_and_safety.executed.ipynb` |
+| `p1_kaggle_v2_audit.ipynb` | `p1_kaggle_v2_audit.executed.ipynb` |
+
+The clean copies exist because `tools/build_notebook.py` regenerates them from `src/part1` and a
+test fails if they differ from what the builder produces, which is what keeps the graded notebook
+and the tested code identical. Every number quoted in the README and the report comes from the
+executed copies.
+
 ## Kaggle notebook
 `notebooks/p1_rag.ipynb` is the notebook that produces the competition submission. It is generated from
 `src/part1` by `tools/build_notebook.py`, so the notebook and the package are the same code:
