@@ -86,8 +86,11 @@ any number from that folder is quoted.
 
 Shared rules. Every part fixes `SEED = 266`, prints its Git commit, library versions and GPU in
 the first notebook cell, and pins its dependencies. Model weights and generated images go to
-Hugging Face, never into this repository. Build artefacts under `build/` are regenerated and are
-not committed, and neither are the course PDFs. The committed notebooks are the executed copies
+Hugging Face, never into this repository, and neither are the course PDFs. Anything under
+`build/` that the pipeline regenerates is left out of Git, but each part re-includes its own small
+result and evidence files from there, so the rating sheets, the metric tables and the provenance
+records that the reported numbers rest on are committed and can be checked. The committed
+notebooks are the executed copies
 with their outputs saved, not freshly generated ones. Every number in the report is printed by a
 notebook cell; none was typed in by hand.
 
