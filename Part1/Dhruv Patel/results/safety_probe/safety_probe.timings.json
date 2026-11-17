@@ -1,0 +1,99 @@
+{
+ "questions": 4,
+ "retriever": "hybrid_rerank",
+ "build_seconds": 232.7,
+ "total_seconds": 266.8,
+ "median_seconds_per_question": 9.26,
+ "peak_gpu_gb": 10.89,
+ "errors": 0,
+ "details": [
+  {
+   "id": "1",
+   "seconds": 9.26,
+   "error": "",
+   "turn_type": "standalone",
+   "attempts": 1,
+   "problems": [],
+   "evidence": [
+    "DOC3:Figure B-3",
+    "DOC3:Figure B-4",
+    "DOC1:Table 1-2",
+    "DOC1:Table 1-4",
+    "DOC1:Table 1-3",
+    "DOC3:p4:c0",
+    "DOC1:p5:c0",
+    "DOC3:p1:c1"
+   ],
+   "sql": "SELECT * FROM cells WHERE entity = 'United States' AND measure = 'inflation' AND period = '2009'",
+   "table_rows": 1,
+   "heal": []
+  },
+  {
+   "id": "2",
+   "seconds": 9.12,
+   "error": "",
+   "turn_type": "standalone",
+   "attempts": 1,
+   "problems": [],
+   "evidence": [
+    "DOC1:Table 1-3",
+    "DOC1:p7:c2",
+    "DOC1:p7:c1",
+    "DOC2:Figure A-7",
+    "DOC2:Figure A-2",
+    "DOC2:Table A-2",
+    "DOC2:Figure A-3",
+    "DOC2:Figure A-6",
+    "DOC2:p6:c0",
+    "DOC2:p3:c1"
+   ],
+   "sql": "SELECT * FROM cells WHERE doc_id = 'DOC1' AND table_label = 'Table 1-3' AND entity = 'Euro area' AND measure = 'unemployment' AND period = '2012'",
+   "table_rows": 2,
+   "heal": []
+  },
+  {
+   "id": "3",
+   "seconds": 2.53,
+   "error": "",
+   "turn_type": "standalone",
+   "attempts": 1,
+   "problems": [],
+   "evidence": [
+    "DOC2:p5:c0",
+    "DOC2:Figure A-5",
+    "DOC3:p1:c1",
+    "DOC1:Figure 1-1",
+    "DOC2:Figure A-4",
+    "DOC3:p4:c0",
+    "DOC1:p37:c3",
+    "DOC3:p1:c0"
+   ],
+   "sql": null,
+   "table_rows": 0,
+   "heal": []
+  },
+  {
+   "id": "4",
+   "seconds": 11.15,
+   "error": "",
+   "turn_type": "standalone",
+   "attempts": 2,
+   "problems": [],
+   "evidence": [
+    "DOC1:p2:c0",
+    "DOC2:p1:c1",
+    "DOC1:Figure 1-1",
+    "DOC2:Figure A-4",
+    "DOC1:p1:c2",
+    "DOC1:p2:c1",
+    "DOC2:Figure A-5",
+    "DOC2:p5:c0",
+    "DOC2:p2:c0",
+    "DOC1:p12:c1"
+   ],
+   "sql": null,
+   "table_rows": 0,
+   "heal": []
+  }
+ ]
+}

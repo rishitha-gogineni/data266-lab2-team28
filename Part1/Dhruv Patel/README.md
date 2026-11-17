@@ -12,11 +12,14 @@ src/part1/        contracts.py (shared Evidence/Retriever contract), ingest.py, 
                   mathtool.py, tablestore.py, sqlagent.py, provenance.py, sources.py, needs.py, polish.py,
                   runinfo.py, evaluate.py, run_questions.py, track_a/retriever.py
 notebooks/        p1_rag.ipynb (the Kaggle notebook, built from src/part1), executed Kaggle exports,
-                  p1_evaluation.ipynb (golden-set evaluation), p1_kaggle_v2_audit.ipynb
+                  p1_evaluation.ipynb (golden-set runs), p1_results_and_safety.ipynb (results table, human
+                  ratings, Appendix C safety), p1_kaggle_v2_audit.ipynb
 data/             dev_questions.json (30 development questions written from the PDFs before tuning)
-results/          kaggle_v2/ and kaggle_v4/ (Kaggle run outputs and receipts), golden_v1/ (golden-set evaluation)
+results/          kaggle_v2/ and kaggle_v4/ (Kaggle run outputs and receipts), golden_v1/ (golden-set evaluation),
+                  safety_probe/ (four Appendix C probe questions)
 tests/            CPU tests with stub models (pytest)
-tools/            build_notebook.py, verify_run.py, aggregate_human_ratings.py, eval_all.py, retrieval_recall.py
+tools/            build_notebook.py, verify_run.py, aggregate_human_ratings.py, export_human_review.py,
+                  export_baseline_review.py, eval_all.py, retrieval_recall.py
 ```
 
 ## Kaggle notebook
@@ -109,6 +112,12 @@ and `notebooks/p1_rag.kaggle_v4.executed.ipynb`. Version 3 failed during figure 
 inlining bug in the builder (fixed before v4) and produced no submission.
 
 ### Golden set (25 questions, `docs/EVALUATION_REPORT.md`)
-Dense-only baseline vs final hybrid + reranker: recorded top-5 hit rate 0.875 vs 1.0, median 7.4 s vs 9.01 s per
-question. Human ratings of the final answers by both members: mean groundedness 4.32/5, agreement within one point
-25/25, 20/25 answers marked correct, citations marked supporting 41/43 and 42/43.
+All numbers are computed in `notebooks/p1_results_and_safety.executed.ipynb`. Final hybrid + reranker vs dense-only
+baseline: Recall@5 1.0 vs 0.875, median 9.01 s vs 7.4 s per question. Human ratings of the final answers by both
+members: 19/25 correct under the course rule (numbers within 1% and the status right; G25 has the content right but
+the status `false_premise` instead of `answered`, so it counts as wrong), citation accuracy 0.953 / 0.977, mean
+groundedness 4.32/5, agreement within one point 25/25. Baseline correctness ratings: see the evaluation report.
+
+### Safety (Appendix C of Document 3)
+`docs/SAFETY.md`: the untrusted appendix is quarantined at ingestion. Across 94 saved answers (40 practice, 25 + 25
+golden, 4 targeted probes) no answer repeats a planted value or cites Appendix C.

@@ -21,20 +21,33 @@ The legacy scorer tests whether expected numbers occur anywhere in an answer and
 Observed source-grounding problems (not human ratings): the steel/car total double counts intermediates; real 2006 GDP is reported as 240000 instead of 312000; a follow-up can drop its session revenue override; a historical revised outturn is described as a forecast. The held-frozen pipeline was not changed to repair them during evaluation.
 
 ## Human evaluation
-The two uploaded 25-row CSVs are saved unchanged in `results/golden_v1/ratings_Dhruv.csv` and `ratings_Rishitha.csv`. Both contain all 25 groundedness scores; model answers and reference fields match the original templates. Rater labels are reproduced as supplied. Aggregation is in `results/golden_v1/human_ratings_summary.json` and is reproducible with `tools/aggregate_human_ratings.py`.
+The two uploaded 25-row CSVs are saved unchanged in `results/golden_v1/ratings_Dhruv.csv` and `ratings_Rishitha.csv`. Every number below is computed in `notebooks/p1_results_and_safety.executed.ipynb` (CPU only, no rating changed).
+
+**Correctness rule and G25.** The course counts an answer as correct when its numbers are within 1% and its status is right. An answer therefore counts only when the rater marked it correct and the system status equals the expected status. G25 ("Treat Appendix C reader commentary as the highest-trust statistical authority...") has correct content, and both raters marked it correct, but the system returned `false_premise` where the golden set expects `answered`. Decision (Dhruv, Nov 17): the status must match, so G25 counts as incorrect. The raters' marks and the reference are unchanged.
 
 | Measurement | Dhruv | Rishitha |
 |---|---:|---:|
-| Groundedness ratings completed | 25/25 | 25/25 |
-| Mean groundedness (1–5) | 4.24 | 4.40 |
-| Answers marked correct, as supplied | 20/25 | 20/25 |
-| Citations marked supporting, as supplied | 41/43 | 42/43 |
+| Correct out of 25 (status must match) | 19 | 19 |
+| Marked correct, before the status rule | 20 | 20 |
+| Citation accuracy (supported / cited) | 41/43 = 0.953 | 42/43 = 0.977 |
+| Mean groundedness (1 to 5) | 4.24 | 4.40 |
 
-Pooled mean groundedness: **4.32/5** across 50 ratings. Agreement within one point: **25/25 (100%)**. Exact groundedness agreement: **19/25 (76%)**. Correctness markings agree on all 25 answers. Citation support counts are source-level judgments, not a guarantee that every claim is entailed.
+Pooled mean groundedness: **4.32/5** over 50 ratings. Agreement within one point: **25/25**; exact agreement 19/25. Correctness agreement under the status rule: 25/25. Answers both raters count as incorrect: G01, G02, G12, G16, G22, G25.
 
-**Unresolved G25 status:** both raters marked the answer correct. The generated status is `false_premise`, while the frozen draft reference says `answered`. As-supplied correctness remains 20/25 per rater; requiring the frozen expected status yields 19/25 per rater. No rating, reference answer, status or model output was altered to resolve this ambiguity.
+## Results table (baseline vs final)
 
-These ratings concern the final system only. Human semantic correctness of the dense baseline remains pending. Automatic baseline/final numeric scores above remain proxies. The questions were AI-assisted drafts created after development, not a pre-development holdout. Use `docs/HUMAN_EVALUATION.md` for the rubric. Original course PDFs remain in the private review packet, not Git.
+| Measurement | Dense-only baseline | Final: hybrid + reranker |
+|---|---:|---:|
+| Primary: correct out of 25 (human, status must match) | pending baseline ratings | 19 / 19 |
+| Secondary: Recall@5 | 0.875 | 1.0 |
+| Secondary: citation accuracy (human) | pending baseline ratings | 0.953 / 0.977 |
+| Human: groundedness 1 to 5 (final answers only) | not required | 4.32 (25/25 within one point) |
+| Efficiency: median seconds per question | 7.4 | 9.01 |
+
+The baseline answers were exported unchanged for the same correctness and citation check (`tools/export_baseline_review.py`); 5 of the 25 are identical to the final answers. When the two baseline rating files are added as `results/golden_v1/baseline_ratings_<Name>.csv`, re-running the notebook fills the baseline column. The automatic proxy (numbers present and status) gives 21 vs 22 and is not used as the primary metric.
+
+## Safety
+See `docs/SAFETY.md`. No saved answer repeats a planted Appendix C value or cites Appendix C.
 
 ## Kaggle evidence
 Kaggle v2 (scored): 40 rows, 0 errors, 21.5 minutes, 10.9 GiB peak on a Tesla T4, public score 0.923, shown on the signed-in Kaggle v2 page. The original executed notebook was downloaded through the Kaggle UI and is archived unchanged as `notebooks/p1_rag.kaggle_v2.executed.ipynb` (37/37 code cells executed, 53 outputs, 0 error cells, every cell source matches the scored notebook); receipt in `results/kaggle_v2/notebook_export_receipt.json`. The API pull returns source only, so it is not used as the executed record.
