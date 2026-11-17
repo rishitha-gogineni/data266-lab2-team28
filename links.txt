@@ -1,60 +1,35 @@
 DATA 266 Lab 2 - Pair_Programming_Team_28
 Rishitha Gogineni, Dhruv Patel
 
-GitHub repository (private, Read access granted to the instructor and ISAs)
+GitHub repository (private)
   https://github.com/rishitha-gogineni/data266-lab2-team28
 
-Tags and the commit each one points to
-  p1-v1.0   9adc059
-  p2-v1.0   9adc059
-  p3-v1.0   9adc059
-  (full hash 9adc0597c598d59461b028c7c5402b155b433680; this links.txt is the next commit on main
-  and only updates these hashes)
-  Each part has two implementations in the tagged commit:
-    Part1/Rishitha Gogineni, Part1/Dhruv Patel
-    Part2/Rishitha Gogineni, Part2/Dhruv Patel
-    Part3/Rishitha Gogineni, Part3/Dhruv Patel
-  The tags used before Nov 17 (commit 3486b31) are kept as archive/p1-v1.0-3486b31,
-  archive/p2-v1.0-3486b31 and archive/p3-v1.0-3486b31. The tagged commit also carries the
-  report PDF at report/Pair_Programming_Team_28_Report.pdf.
+Tags
+  p1-v1.0
+  p2-v1.0
+  p3-v1.0
 
-Kaggle, competition
+Kaggle competition
   https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
 
-Kaggle, final notebook (public score 0.923)
+Kaggle final notebook, public score 0.923
   https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
-  Source in the tagged commit: Part1/Dhruv Patel/notebooks/p1_rag.ipynb (generated from
-  Part1/Dhruv Patel/src/part1). Runs with the competition data attached on a T4, reads the
-  questions from QUESTIONS_PATH (default Questions.csv) and writes submission.csv with no manual
-  step, so the hidden question set can be swapped in without a code change. Measured on Kaggle:
-  40 rows, 0 errors, about 21 minutes, 10.9 GB peak GPU memory. Version 4 (the code at
-  the tag) was submitted from the notebook on Nov 17 and scored 0.923; version 2 scored the same
-  with identical rows.
-  Executed copies: Part1/Dhruv Patel/notebooks/p1_rag.kaggle_v2.executed.ipynb and
-  p1_rag.kaggle_v4.executed.ipynb.
 
-Kaggle, other member's Part 1 notebook (Rishitha Gogineni, public score 0.879)
+Kaggle second implementation, public score 0.879
   https://www.kaggle.com/code/rishithagogineni/p1-rag-final
-  Its first cell reports commit beda27d, which is the commit the code was taken from.
 
-Hugging Face, Part 2 (Dhruv Patel, Part2/Dhruv Patel)
-  Model: adapters for every run of the rank and alpha sweep, rank 64 selected as final (tag v2.1)
-    https://huggingface.co/dhruv1672/data266-pokemon-lora
-  Image dataset: 120 generations with prompt, seed and model in the metadata (tag v2.1)
-    https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
-  First attempt, kept for comparison (LoRA ranks 4 and 16)
-    https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
-    https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
-
-Hugging Face, Part 2 (Rishitha Gogineni, Part2/Rishitha Gogineni)
-  Run 1 adapter, LoRA rank 4
-    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
-  Run 2 adapter, LoRA rank 32, selected as final
+Hugging Face, Part 2 models
+  Rank 32, selected as final (Rishitha Gogineni)
     https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
-  Image dataset: 120 generations, 40 per model, with prompt, seed and model in the metadata
-    https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
+  Rank 4 (Rishitha Gogineni)
+    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
+  Rank 64, selected as final, with every run of the sweep (Dhruv Patel, tag v2.1)
+    https://huggingface.co/dhruv1672/data266-pokemon-lora
 
-Part 3
-  Dhruv Patel's implementation (Part3/Dhruv Patel) loads its domain-style adapter from
-  https://huggingface.co/dhruv1672/data266-pokemon-lora (tag v2.1).
-  Hugging Face Space (optional bonus): not deployed.
+Hugging Face, Part 2 image datasets
+  120 generations, prompt, seed and model in the metadata (Rishitha Gogineni)
+    https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
+  120 generations, prompt, seed and model in the metadata (Dhruv Patel, tag v2.1)
+    https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
+
+Part 3 Hugging Face Space (optional bonus): not deployed
