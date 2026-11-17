@@ -7,37 +7,37 @@ did not fit the 90-minute Kaggle limit, so Track A is the submitted system.
 ```mermaid
 flowchart LR
   subgraph Ingestion["Ingestion (ingest.py, describe.py)"]
-    PDF[3 PDFs + kb_manifest.json] --> PARSE[pdfplumber layout (PyMuPDF optional):<br/>text blocks, captions, images, vectors]
-    PARSE --> TXT[Text chunks<br/>doc_id, page]
-    PARSE --> OBJ[Figure / table crops<br/>exact printed label + caption]
-    PARSE --> TAB[Table grid parser<br/>header x rows, units, * forecasts]
-    TAB --> FACTS[(facts.jsonl<br/>entity, measure, year, value,<br/>forecast / outturn / revision)]
-    PARSE --> Q[(quarantine.jsonl<br/>DOC3 Appendix C, trust low)]
-    OBJ --> VLMD[Qwen3-VL-4B<br/>figure descriptions]
-    TXT & OBJ & TAB & VLMD --> REG[(registry.jsonl<br/>contracts.Evidence)]
+    PDF["3 PDFs + kb_manifest.json"] --> PARSE["pdfplumber layout (PyMuPDF optional):<br/>text blocks, captions, images, vectors"]
+    PARSE --> TXT["Text chunks<br/>doc_id, page"]
+    PARSE --> OBJ["Figure / table crops<br/>exact printed label + caption"]
+    PARSE --> TAB["Table grid parser<br/>header x rows, units, * forecasts"]
+    TAB --> FACTS[("facts.jsonl<br/>entity, measure, year, value,<br/>forecast / outturn / revision")]
+    PARSE --> Q[("quarantine.jsonl<br/>DOC3 Appendix C, trust low")]
+    OBJ --> VLMD["Qwen3-VL-4B<br/>figure descriptions"]
+    TXT & OBJ & TAB & VLMD --> REG[("registry.jsonl<br/>contracts.Evidence")]
   end
   subgraph TrackA["Track A retrieval (track_a/retriever.py)"]
-    REG --> NODES[LlamaIndex TextNodes<br/>metadata doc_id, page, figure_id, trust_level]
-    NODES --> CH[(ChromaDB<br/>Qwen3-Embedding-0.6B)]
-    NODES --> BM[LlamaIndex BM25Retriever]
-    CH --> RRF[Reciprocal-rank fusion]
+    REG --> NODES["LlamaIndex TextNodes<br/>metadata doc_id, page, figure_id, trust_level"]
+    NODES --> CH[("ChromaDB<br/>Qwen3-Embedding-0.6B")]
+    NODES --> BM["LlamaIndex BM25Retriever"]
+    CH --> RRF["Reciprocal-rank fusion"]
     BM --> RRF
-    RRF --> RR[Qwen3-Reranker-0.6B]
-    LBL[Exact label lookup<br/>Figure B-5 / (corrected)] --> OUT[ranked Evidence]
+    RRF --> RR["Qwen3-Reranker-0.6B"]
+    LBL["Exact label lookup<br/>Figure B-5 / (corrected)"] --> OUT["ranked Evidence"]
     RR --> OUT
   end
   subgraph Graph["Answer layer (graph.py, LangGraph)"]
-    C[classify turn] --> R[retrieve]
-    R --> I[inspect figure crops<br/>Qwen3-VL]
-    I --> S[resolve sources<br/>revision > outturn > forecast,<br/>conflict -> both + higher trust]
-    S --> W[write JSON<br/>Qwen3-VL text mode]
-    W --> K{check: schema, status,<br/>labels/citations in evidence,<br/>numbers traceable}
-    K -- problems, attempts <= 2 --> R
-    K -- ok --> A[answer, status,<br/>citations, figure_references]
+    C["classify turn"] --> R["retrieve"]
+    R --> I["inspect figure crops<br/>Qwen3-VL"]
+    I --> S["resolve sources<br/>revision, then outturn, then forecast;<br/>conflict: both + higher trust"]
+    S --> W["write JSON<br/>Qwen3-VL text mode"]
+    W --> K{"check: schema, status,<br/>labels/citations in evidence,<br/>numbers traceable"}
+    K -- "problems, at most 2 retries" --> R
+    K -- "ok" --> A["answer, status,<br/>citations, figure_references"]
   end
   OUT --> R
   FACTS --> S
-  MEM[(ConversationMemory<br/>per conversation_id:<br/>turns + user values)] <--> C
+  MEM[("ConversationMemory<br/>per conversation_id:<br/>turns + user values")] <--> C
   MEM --> W
 ```
 
