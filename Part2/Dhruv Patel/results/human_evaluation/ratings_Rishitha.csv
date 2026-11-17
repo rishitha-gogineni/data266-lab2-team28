@@ -1,0 +1,26 @@
+pair,prompt,better_domain_style,better_prompt_match,notes
+1,a cartoon of a white and gray animal,B,B,B is more coherent as a stylized creature and clearly white/gray.
+2,a drawing of a blue and yellow pokemon,B,B,B has a stronger creature-design/Pokemon-like style and clear blue/yellow coloring.
+3,"Three different cartoon creatures arranged in a row, a bird, a fish and a cat.",A,A,A presents three distinct creature types more clearly; B is dominated by cat-like figures.
+4,A studio photograph of a blue ceramic teapot on a wooden table.,B,B,B is the cleaner studio-style teapot image with a more coherent teapot/cup setup.
+5,A blue aquatic creature below the water and an orange bird flying above the water.,A,B,A has stronger cartoon-creature styling; B more clearly separates a blue aquatic creature from orange airborne imagery.
+6,An oil painting of a mountain waterfall in autumn.,B,B,B has the stronger oil-painted autumn aesthetic and a clear mountain waterfall.
+7,a cartoon character flying through the air,B,B,B is a polished cartoon creature visibly flying through the air.
+8,a cartoon character flying through the air,A,A,A reads more clearly as a drawn cartoon character in flight; B looks more like a 3D toy/render.
+9,An oil painting of a mountain waterfall in autumn.,B,B,"B has stronger autumn foliage, painterly texture, and a clearly rendered waterfall."
+10,a blue bird with yellow feet and a yellow beak,B,B,"B better matches the requested stylized blue/yellow bird, though neither perfectly depicts yellow feet and beak."
+11,a cartoon of a white and gray animal,B,B,B is clearly a white/gray cartoon animal; A is a high-contrast tiger portrait rather than a simple cartoon.
+12,a blue bird with yellow feet and a yellow beak,A,A,A clearly shows a blue bird with yellow feet and a yellow beak.
+13,A blue aquatic creature below the water and an orange bird flying above the water.,B,B,B most clearly contains a blue aquatic creature and an orange bird-like figure in the requested spatial relationship.
+14,A documentary photograph of a red tram on a rainy city street at night.,B,B,B more strongly reads as a documentary-style rainy night street photograph with a red tram.
+15,a cartoon character with a green leaf on his head,B,B,B is a coherent cartoon creature with prominent green leaf elements on its head.
+16,"Two cartoon creatures standing side by side, the left one red and the right one blue, on a plain white background.",B,B,B cleanly shows two stylized creatures side by side with red and blue coloring on a plain white background.
+17,a cartoon character with a crown on his head,A,A,A is unmistakably a cartoon character with a large crown; B is more human-like and painterly.
+18,"Three different cartoon creatures arranged in a row, a bird, a fish and a cat.",B,B,B has three distinct cartoon creatures grouped together and better resembles creature-design artwork.
+19,A macro photograph of dew drops on a spider web.,B,B,B is the stronger macro composition with visible dew droplets and shallow depth of field.
+20,A studio photograph of a blue ceramic teapot on a wooden table.,B,B,B better matches a studio product photograph of a blue ceramic teapot on wood.
+21,An architectural drawing of a minimalist public library.,B,B,B has cleaner architectural linework and a more convincing minimalist public-building elevation.
+22,A green winged creature sitting on top of a purple cube beside a yellow sphere.,B,A,"B has stronger creature-design styling, while A more literally includes a green winged creature, purple cube, and yellow sphere."
+23,A documentary photograph of a red tram on a rainy city street at night.,B,B,B has the stronger rainy-night documentary composition and a clearly centered red tram.
+24,A macro photograph of dew drops on a spider web.,B,B,"B is the stronger macro spider-web photograph, with prominent dew and fine web detail."
+25,a drawing of a cartoon character wearing a green hat,B,B,B is a more polished cartoon creature and clearly wears a green hat.

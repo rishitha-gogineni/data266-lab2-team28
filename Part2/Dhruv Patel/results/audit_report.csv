@@ -1,0 +1,53 @@
+section,check,status,detail
+data,every loaded image is either kept or listed as removed,PASS,833 kept + 0 removed = 833 loaded
+data,"train, validation and test share no image",PASS,
+data,test set is 10% of the kept images,PASS,84 of 833
+data,no exact duplicate image is kept,PASS,
+data,test split is the one committed before training,PASS,7426e99d051186eb
+data,no near-duplicate of a test image is in train or validation,PASS,closest pair differs in 6 of 64 hash bits
+prompts,"20 prompts: 10 in-domain, 5 out-of-domain, 5 compositional",PASS,"{'in_domain': 10, 'out_of_domain': 5, 'compositional': 5}"
+prompts,prompt file is byte-identical to the one committed before training,PASS,
+prompts,every in-domain prompt is the caption of a test image,PASS,
+prompts,all prompts are different,PASS,
+training,"every run used the same steps, batch size and learning-rate schedule",PASS,"8 runs, 4000 steps, batch 4"
+training,"every optimizer step is in the log, in order",PASS,
+training,all logged losses are finite,PASS,
+training,logged learning rates follow the configured schedule,PASS,
+training,saved adapter weights are finite,PASS,
+training,the rank inside each weight file matches its run,PASS,
+training,adapter files match the hashes recorded after training,PASS,
+training,each run has a final checkpoint,PASS,
+training,peak GPU memory of every run is under 16 GB,PASS,largest 7.443 GiB
+selection,finalists follow from the validation scores and the written rule,PASS,"['lora_r128_a128', 'lora_r64_a64']"
+selection,every run was validated on the same validation images and sampler,PASS,
+images,120 images: every model x prompt x seed exactly once,PASS,120
+images,every image file matches the hash recorded when it was generated,PASS,
+images,every image is 512 x 512,PASS,
+images,all models used the same sampler settings,PASS,
+images,prompts in the image metadata are the fixed prompts,PASS,
+images,each image was generated with the adapter recorded for its run,PASS,
+images,safety-checker flags equal the number of blacked-out images,PASS,"11 flagged, 11 black"
+metrics,CLIP scores agree with the main notebook,PASS,largest difference 0.0000
+metrics,LPIPS values agree with the main notebook,PASS,largest difference 0.00000
+metrics,full-set KID is within 3 standard deviations of the reported subset KID,PASS,largest difference 0.00093
+metrics,both KID estimates rank the models in the same order,PASS,
+metrics,the final run is the finalist with the lower test KID,PASS,lora_r64_a64
+safety,memorization check covers 10 in-domain prompts for each finalist,PASS,"{'lora_r128_a128': 10, 'lora_r64_a64': 10}"
+safety,the three closest pairs are saved as a figure,PASS,
+safety,the closest training image is reproduced by an independent search,PASS,"row 263, similarity 0.9136"
+safety,failure-mode figure and list are saved,PASS,
+human,"25 blinded pairs, final run against base",PASS,25 pairs for lora_r64_a64
+human,every pair image exists,PASS,
+human,left and right positions are mixed,PASS,final run on the left in 10 of 25 pairs
+human,the rating sheet does not reveal which image is which,PASS,
+human,ratings from at least 3 raters,PENDING,0 rating files so far
+release,model version tag points at the recorded commit,PASS,dhruv1672/data266-pokemon-lora@v2.1 -> 0d788ddd
+release,dataset version tag points at the recorded commit,PASS,dhruv1672/data266-pokemon-generations@v2.1 -> 61b26c87
+release,every run of the sweep is in the tagged model release,PASS,8 runs
+release,released finalist weights are identical to the local files,PASS,
+release,"the tagged dataset holds all 120 images with prompt, seed and model metadata",PASS,
+notebook,every code cell was executed,PASS,24 code cells
+notebook,no cell ended in an error,PASS,
+notebook,"first cell printed the commit, library versions, GPU and seed 266",PASS,
+notebook,figures are embedded in the notebook,PASS,6 figures
+notebook,the run log is saved and ends with the notebook finishing,PASS,571 lines

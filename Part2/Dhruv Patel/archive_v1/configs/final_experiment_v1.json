@@ -1,0 +1,31 @@
+{
+  "base": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+  "base_revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+  "dataset": "reach-vb/pokemon-blip-captions",
+  "dataset_revision": "3790f29981f74ca26bf11662048342e19c5b615e",
+  "ranks": [
+    4,
+    16
+  ],
+  "steps_per_run": 1500,
+  "batch_size": 4,
+  "gradient_accumulation_steps": 1,
+  "learning_rate": 0.0001,
+  "seed": 266,
+  "resolution": 512,
+  "checkpoint_interval": 100,
+  "preprocess": "bicubic center-fit512 no flip",
+  "budget_rationale": "Pilot used about0.32seconds/update;1500updates is6000training-image draws, about8passes over749images. Same budget for both ranks; selected before quality evaluation.",
+  "inference": {
+    "sampler": "DDIM",
+    "steps": 30,
+    "guidance_scale": 7.5,
+    "seeds": [
+      0,
+      1
+    ]
+  },
+  "selection_rule": "Report KID/CLIP tradeoff and qualitative failures; select final adapter after measured comparisons, never choose per-prompt best seed. Human comparison then uses selected final vs base.",
+  "generated_images": 120,
+  "publication": "No external uploads until destination/visibility approved."
+}

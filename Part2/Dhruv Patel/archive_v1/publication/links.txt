@@ -1,0 +1,3 @@
+https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
+https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
+https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations

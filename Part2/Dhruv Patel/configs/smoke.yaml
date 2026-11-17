@@ -1,0 +1,112 @@
+experiment: smoke_test
+seed: 266
+output_root: /content/p2_smoke2/out
+work_dir: /content/p2_smoke2/work
+base_model:
+  repo: stable-diffusion-v1-5/stable-diffusion-v1-5
+  revision: 451f4fe16113bff5a5d2269ed5ad43b0592e9a14
+dataset:
+  repo: reach-vb/pokemon-blip-captions
+  revision: 3790f29981f74ca26bf11662048342e19c5b615e
+  test_fraction: 0.1
+  val_images: 8
+  near_duplicate_hamming: 4
+  preregistered_test_rows_sha256: 7426e99d051186eb3c30cea52c9b2e2fe961480aea2ba9b33831c16896554e11
+train:
+  resolution: 512
+  max_steps: 30
+  batch_size: 4
+  grad_accumulation: 1
+  learning_rate: 0.0001
+  lr_schedule: cosine
+  warmup_steps: 5
+  min_lr_ratio: 0.05
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  snr_gamma: 5.0
+  caption_dropout: 0.1
+  random_flip: true
+  ema_decay: 0.999
+  gradient_checkpointing: false
+  gpu_memory_cap_gib: 15
+  validate_every: 15
+  checkpoint_every: 15
+  log_every: 10
+  keep_checkpoints: 1
+sampling:
+  scheduler: ddim
+  steps: 6
+  guidance_scale: 7.5
+  seeds:
+  - 0
+  - 1
+prompts:
+  in_domain:
+  - prompt: a cartoon character with a green leaf on his head
+    test_source_row: 785
+  - prompt: a blue bird with yellow feet and a yellow beak
+    test_source_row: 600
+  - prompt: a cartoon of a white and gray animal
+    test_source_row: 591
+  - prompt: a cartoon character with a fork and spoon in his hand
+    test_source_row: 674
+  - prompt: a drawing of a blue and yellow pokemon
+    test_source_row: 513
+  - prompt: a drawing of a cat with red eyes
+    test_source_row: 542
+  - prompt: a cartoon character with a crown on his head
+    test_source_row: 564
+  - prompt: a drawing of a cartoon character wearing a green hat
+    test_source_row: 223
+  - prompt: a cartoon character flying through the air
+    test_source_row: 236
+  - prompt: a picture of a butterfly that is orange and green
+    test_source_row: 716
+  out_of_domain:
+  - A documentary photograph of a red tram on a rainy city street at night.
+  - An oil painting of a mountain waterfall in autumn.
+  - An architectural drawing of a minimalist public library.
+  - A macro photograph of dew drops on a spider web.
+  - A studio photograph of a blue ceramic teapot on a wooden table.
+  compositional:
+  - Two cartoon creatures standing side by side, the left one red and the right one blue, on a plain white background.
+  - A small yellow creature wearing a red scarf and holding a blue ball.
+  - Three different cartoon creatures arranged in a row, a bird, a fish and a cat.
+  - A green winged creature sitting on top of a purple cube beside a yellow sphere.
+  - A blue aquatic creature below the water and an orange bird flying above the water.
+  preregistered_sha256: f5c23d07f14132d5a91b3f966e9bb5758f06d89e6707bf239260ef85fd27a9e9
+evaluation:
+  clip_model: openai/clip-vit-base-patch32
+  clip_revision: 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268
+  kid_subsets: 50
+  kid_subset_size: 20
+  human_pairs: 25
+  grid_prompts:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 10
+  - 11
+  - 15
+  - 16
+  val_kid_subset_size: 50
+sweep:
+  ranks:
+  - 4
+  - 128
+  alpha_ratio: 1.0
+  alpha_study_ratios:
+  - 2.0
+selection:
+  sweep: lowest validation KID (images generated from validation captions against the validation images); ties broken by higher validation CLIP score
+  finalists: the best configuration, plus the best configuration that uses a different rank
+  final_run: of the two finalists, the lower KID on the test set; ties broken by higher CLIP score
+publish:
+  enabled: true
+  version: v2.1
+  previous_version: null
+  private: true
+  model_repo: dhruv1672/data266-smoke-model
+  dataset_repo: dhruv1672/data266-smoke-generations
+  history: []

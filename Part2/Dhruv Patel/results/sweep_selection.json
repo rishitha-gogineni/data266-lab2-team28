@@ -1,0 +1,32 @@
+{
+  "finalists": [
+    "lora_r128_a128",
+    "lora_r64_a64"
+  ],
+  "rules": {
+    "sweep": "lowest validation KID, then higher validation CLIP score. Images the safety checker blacked out are left out of every metric (they are not samples of the model) and their count is reported separately",
+    "finalists": "the best configuration, plus the best configuration that uses a different rank",
+    "final_run": "of the two finalists, the lower KID on the test set; ties broken by higher CLIP score"
+  },
+  "base_validation": {
+    "model": "base",
+    "adapter_sha256": null,
+    "sampling": {
+      "scheduler": "ddim",
+      "steps": 30,
+      "guidance_scale": 7.5,
+      "seeds": [
+        0,
+        1
+      ]
+    },
+    "val_rows_sha256": "bd90d702675419563ffc2208f92131b301abcc66b939760448a8ead23b32b8ed",
+    "scoring": "unflagged images only",
+    "val_kid": 0.04294,
+    "val_kid_std": 0.00297,
+    "val_clip": 33.557,
+    "nsfw_flags": 4,
+    "images": 64,
+    "scored_images": 60
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "part": 2,
+  "files": {
+    "ratings_Dhruv.csv": {
+      "sha256": "63dc11af979e99b0cbc0615d06a1a4b124161229d47294e3e5c4a4f343639c6a",
+      "source_upload": "1794896055369_ratings_Dhruv.csv"
+    },
+    "ratings_Rishitha.csv": {
+      "sha256": "0d1be1ec2030e502aff4e2cd84815a9a8436615889223bdfc38919186a1f613e",
+      "source_upload": "1794896055410_ratings_Rishitha.csv"
+    },
+    "ratings_Rater3.csv": {
+      "sha256": "9470888f5a9ab04cf9deda3989c956ec36f043a575e36b4acd823bb5b0657660",
+      "source_upload": "1794896055405_ratings_Rater3.csv"
+    }
+  },
+  "policy": "Original uploaded bytes retained. Only supplied human judgments are aggregated; missing or invalid values fail validation. No votes or notes are filled, inferred or corrected."
+}

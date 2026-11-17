@@ -19,6 +19,15 @@ Hugging Face, Part 2 image dataset
   120 generations, 40 per model, with prompt, seed and model in the metadata
     https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
 
+Hugging Face, Part 2, Dhruv Patel's implementation (Part2/Dhruv Patel)
+  Adapters for every run of the rank and alpha sweep, rank 64 selected as final (tag v2.1)
+    https://huggingface.co/dhruv1672/data266-pokemon-lora
+  120 generations with prompt, seed and model in the metadata (tag v2.1)
+    https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
+  First attempt, kept for comparison (LoRA ranks 4 and 16)
+    https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
+    https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
+
 Kaggle, competition
   https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
 

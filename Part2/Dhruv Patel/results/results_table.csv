@@ -1,0 +1,4 @@
+model,kid,kid_std,clip_score,clip_in_domain,clip_out_of_domain,clip_compositional,lpips_diversity,nsfw_flags,scored_images,seconds_per_image
+base,0.06483,0.00832,33.22,32.224,34.838,33.592,0.8412,0,40,1.557
+lora_r128_a128,0.02356,0.0059,32.024,30.454,35.118,31.491,0.7496,5,35,2.263
+lora_r64_a64,0.02031,0.00574,31.686,30.568,34.383,30.552,0.7487,6,34,2.264
