@@ -33,10 +33,35 @@ each can explain code written by the other.
 
 ### Dhruv Patel
 
-TODO: complete. Suggested areas to describe, so the split is visible rather than implied:
-ingestion and figure crops, the index, retrieval and evidence selection, conversation handling,
-the table fact layer, the golden set, independent groundedness rating, and running the pipeline
-end to end on his own copy under `Part1/Dhruv Patel/`.
+Drafted from `Part1/Dhruv Patel/README.md` and the commit history. Dhruv to confirm or correct.
+
+- Built a complete second implementation under `Part1/Dhruv Patel/`: LlamaIndex retrieval behind
+  one shared contract, with Qwen3-Embedding-0.6B dense search, BM25, reciprocal rank fusion, exact
+  label lookup and the Qwen3-Reranker-0.6B.
+- Started a second retrieval track on RAG-Anything and LightRAG and stopped it on 14 November when
+  its graph build projected about 134 minutes, over the 90-minute Kaggle limit.
+- Wrote the ingestion with pdfplumber, keeping exact figure and table labels including the
+  `(corrected)` variants, page numbers and trust levels, and quarantining Appendix C to a file
+  that never reaches the evidence registry.
+- Built the SQLite table store and the read-only SQL agent so table values are queried rather than
+  read off charts, with arithmetic computed in code.
+- Built the LangGraph answer graph: turn classification, revision over outturn over forecast
+  resolution, conflict handling by trust order, and a final checker that can send a question back
+  to retrieval at most twice.
+- Generated the Kaggle notebook from `src/part1` with the source inline by stage, and added a test
+  that fails if the notebook differs from what the builder produces, so the graded notebook and the
+  tested code cannot drift apart.
+- Diagnosed the first failed Kaggle run, where the BM25 library reserved GPU memory through JAX and
+  the models no longer fit, and fixed it in `e211dc7`.
+- Ran the graded notebook on Kaggle: version 2 scored 0.923 on a T4 in 21.5 minutes at 10.9 GiB
+  with no errors, version 3 failed on an inlining bug he found and fixed, and version 4 reproduced
+  version 2's 40 rows byte for byte. Version 4 is the team's selected final submission.
+- Wrote 30 development questions from the PDFs before tuning, and froze a 23-question selection set
+  and a 15-question final set, the latter scored once.
+- Committed his own 25-question golden set before evaluation and compared the dense baseline with
+  the final system on frozen code.
+- Rated the golden answers independently, and wrote the Appendix C safety analysis, including four
+  targeted probe questions and the scan over all 94 saved answers.
 
 ### Joint
 
@@ -69,10 +94,29 @@ end to end on his own copy under `Part1/Dhruv Patel/`.
 
 ### Dhruv Patel
 
-TODO: complete. Suggested areas to describe, so the split is visible rather than implied: the
-training loop and scheduler on his own copy under `Part2/Dhruv Patel/`, the metric
-implementations, running the pipeline end to end independently, and the review of the rank
-comparison.
+Drafted from `Part2/Dhruv Patel/README.md` and the commit history. Dhruv to confirm or correct.
+
+- Built a complete second implementation under `Part2/Dhruv Patel/` on the Pokemon BLIP captions,
+  driven by one YAML configuration, with the whole part in a single executed notebook.
+- Cleaned the dataset and split it at seed 266 into 685 training, 64 validation and 84 test images,
+  keeping each near-duplicate family on one side of the split so a test image cannot have a twin in
+  training.
+- Fixed 20 evaluation prompts before training and recorded their hash.
+- Ran an eight-run sweep: ranks 4 to 128 with alpha equal to rank, then alpha halved and doubled at
+  the best rank, every run on the same 4,000-step budget with EMA, min-SNR loss weighting, caption
+  dropout and cached latents.
+- Selected on the validation split alone, by KID and then CLIP, taking only the two finalists to the
+  test set so it was touched once. Rank 64 was selected by the preregistered rule.
+- Found during the run that images blacked out by the safety checker were still being scored, which
+  had distorted the earlier ranking, and re-released as `v2.1` scoring unflagged images only and
+  reporting the flag counts.
+- Logged GPU-hours and peak memory for every run: 0.222 GPU-hours for the final run, 1.86 for the
+  whole sweep, and a peak of 7.44 GiB.
+- Wrote a separate audit notebook that recomputes the split, the prompts, the budgets and the
+  metrics from the saved files with independent code.
+- Published the adapters and the 120 generated images to Hugging Face, keeping `v1.0` and `v2.0` as
+  tags rather than overwriting them, and kept the first attempt at ranks 4 and 16 in `archive_v1/`
+  for comparison.
 
 - Rated one of the three blinded human evaluation sheets, scoring 17 of 25 for domain style and 8
   of 25 for prompt match.
@@ -120,10 +164,25 @@ comparison.
 
 ### Dhruv Patel
 
-TODO: complete. Suggested areas to describe, so the split is visible rather than implied: running
-the pipeline end to end on his own copy under `Part3/Dhruv Patel/`, the agents or routes he
-implemented there, his independent rating of the 26 cases, and his review of the orchestration and
-the safety boundaries.
+Drafted from `Part3/Dhruv Patel/README.md` and `Part3/Dhruv Patel/CONTRIBUTIONS.md`. Dhruv to
+confirm or correct.
+
+- Built a complete second implementation under `Part3/Dhruv Patel/`: five agents as nodes of one
+  LangGraph state machine over a typed shared state, with conditional edges for the routes, a
+  counter enforcing the two-revision cap, and a JSON trace written for every request.
+- Loaded models one at a time so the whole graph fits inside a 16 GB budget.
+- Used SD 1.5 img2img for style, his own Part 2 rank-64 adapter at `v2.1` for the domain style, and
+  a non-generative enhancement filter so no object can be added or removed on that route.
+- Committed 15 scenarios with their rubrics and 10 red-team cases before any model ran, and ran
+  every scenario twice, with the critic and without, on an RTX 5080 laptop GPU.
+- Found and fixed schema echo, routing, enhancement and safety-checker problems in smoke runs
+  before the graded run.
+- Built the Gradio app and tested it with the real models through Gradio's own client on six
+  requests.
+- Wrote an audit notebook that re-checks the saved run.
+- Rated all 15 scenarios in both modes and the critic decisions independently, and read the Part 3
+  implementation in `Part3/Rishitha Gogineni/` as a reference without reusing its code, outputs,
+  scores or ratings.
 
 ### Joint
 
