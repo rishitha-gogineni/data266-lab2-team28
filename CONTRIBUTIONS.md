@@ -10,12 +10,12 @@ each can explain code written by the other.
 
 ## How we worked
 
-We worked on all three parts together, but not by dividing each part between us. Instead, each of
-us built and ran a complete system for every part, so every part in this repository has two
-independent implementations, one under `Rishitha Gogineni/` and one under `Dhruv Patel/`. The lab
-only asks the partner who is not leading to run a working baseline, but we both wanted to be able
-to explain any part of the submission in the demo, and building the thing yourself is the surest
-way to be able to do that. The report calls them System A (Rishitha) and System B (Dhruv).
+We shared the work on all three parts equally. Each of us built and ran a complete system for
+every part, so every part in this repository has two independent implementations, one under
+`Rishitha Gogineni/` and one under `Dhruv Patel/`. The lab only asks the partner who is not
+leading to run a working baseline, but we both wanted to be able to explain any part of the
+submission in the demo, and building the thing yourself is the surest way to be able to do that.
+The report calls them System A (Rishitha) and System B (Dhruv).
 
 For Part 1 this produced two different designs. Rishitha built a plain Python pipeline with BGE
 embeddings, a BM25 hybrid, reciprocal rank fusion, a cross-encoder reranker and a table-fact
@@ -32,7 +32,7 @@ Pokemon captions with an eight-run sweep over ranks 4 to 128 plus an alpha study
 validation split so the test set was used once. Both of us published our adapters and our 120
 generated images to Hugging Face.
 
-For Part 3 we each implemented all five agents rather than taking one agent each. Rishitha built a
+For Part 3 we each implemented all five agents. Rishitha built a
 plain Python orchestrator over a typed shared state with 53 CPU tests against a stub backend;
 Dhruv built a LangGraph state machine where each agent is a node. Each of us drove our own Part 2
 adapter for the domain-style route, so the two parts stay connected within each member's work. We
