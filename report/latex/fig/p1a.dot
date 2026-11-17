@@ -1,0 +1,43 @@
+digraph G { rankdir=TB; newrank=true; graph [fontname="Helvetica", fontsize=11, nodesep=0.18, ranksep=0.22, pad=0.05, dpi=300];
+ node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", color="#52525b", fontname="Helvetica", fontsize=11, margin="0.08,0.04", penwidth=0.8];
+ edge [color="#52525b", arrowsize=0.6, penwidth=0.8, fontname="Helvetica", fontsize=8.5];
+ pdf [label="3 PDFs +\nkb_manifest"];
+ ing [label="Ingest: page chunks,\n36 labelled crops, trust"];
+ q [label="DOC3 p7 (low trust):\nnot indexed or described", fillcolor="#fdecea", color="#b42318"];
+ facts [label="Table facts: forecast /\noutturn / revisions"];
+ desc [label="Qwen2.5-VL-3B:\ncrop descriptions,\nchart values"];
+ bm [label="BM25", shape=cylinder, fillcolor="#ffffff"];
+ ch [label="BGE-small\nin Chroma", shape=cylinder, fillcolor="#ffffff"];
+ rrf [label="RRF fusion\n+ BGE reranker"];
+ turn [label="Turn classifier +\nconversation memory"];
+ lab [label="Exact label filter,\ncorrected first,\nlow trust excluded"];
+ notes [label="Fact notes: conflicts,\narithmetic, premise"];
+ ans [label="Qwen2.5-VL-3B\nJSON answer", fillcolor="#e8f3ee", color="#13795b"];
+ ver [label="Verify JSON,\ncitations, status"];
+ csv [label="submission.csv"];
+ {rank=same; pdf ing q facts}
+ {rank=same; desc ch bm rrf}
+ {rank=same; turn lab notes ans}
+ {rank=same; ver csv}
+ pdf -> desc [style=invis, weight=10];
+ desc -> turn [style=invis, weight=10];
+ turn -> ver [style=invis, weight=10];
+ pdf->ing;
+ ing->q;
+ ing->facts;
+ ing->desc;
+ desc->ch;
+ ing->ch;
+ ing->bm;
+ ch->rrf;
+ bm->rrf;
+ rrf->lab;
+ turn->lab;
+ facts->notes;
+ turn->notes;
+ lab->ans;
+ notes->ans;
+ ans->ver;
+ ver->csv;
+ ver->turn [style=dashed, label="memory"];
+}

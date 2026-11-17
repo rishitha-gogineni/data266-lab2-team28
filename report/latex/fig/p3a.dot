@@ -1,0 +1,28 @@
+digraph G { rankdir=TB; newrank=true; graph [fontname="Helvetica", fontsize=11, nodesep=0.18, ranksep=0.22, pad=0.05, dpi=300];
+ node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", color="#52525b", fontname="Helvetica", fontsize=11, margin="0.08,0.04", penwidth=0.8];
+ edge [color="#52525b", arrowsize=0.6, penwidth=0.8, fontname="Helvetica", fontsize=8.5];
+ u [label="Image +\nrequest"];
+ p [label="Planner\n(rules + classifier)"];
+ x [label="Refuse or\nask to clarify", fillcolor="#fdecea", color="#b42318"];
+ v [label="Vision\n(Qwen2.5-VL-3B)"];
+ ta [label="Text answer"];
+ pe [label="Prompt\nEngineering"];
+ g [label="Generation: SD 1.5 img2img,\ninstruct-pix2pix (edit),\nPart 2 LoRA rank 32", fillcolor="#e8f3ee", color="#13795b"];
+ c [label="Critique: CLIP +\nVLM judgement + safety"];
+ out [label="Return image\n(+ trace)"];
+ {rank=same; u p x}
+ {rank=same; v ta pe}
+ {rank=same; g c out}
+ u -> v [style=invis, weight=10];
+ v -> g [style=invis, weight=10];
+ u->p;
+ p->x [label="unsafe /\nunclear"];
+ p->v;
+ v->ta [label="caption / QA"];
+ v->pe;
+ pe->g;
+ g->c;
+ c->out [label="accept / cap"];
+ c->pe [style=dashed, label="revise <= 2"];
+ c->x [label="unsafe"];
+}
