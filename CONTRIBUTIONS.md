@@ -238,14 +238,56 @@ confirm or correct.
   deliberately not reconciled, because the measure is the blinded win rate over all 75
   judgements, so each rater's sheet is reported as recorded.
 
-## Meeting recordings
+## Design choices
 
-Every knowledge-transfer session and every discussion of architecture and trade-offs is recorded,
-as the team rules require.
+For Part 1, we spent a lot of time deciding how to find the right evidence in the PDFs. Dense
+retrieval could find a passage even when a question used different wording, but exact figure
+labels, years, and table entries mattered too. That led us to combine dense retrieval with BM25
+and rerank the results. We then took different approaches to answering: one system used a direct
+Python pipeline with a table fact parser, while the other used LlamaIndex, a LangGraph answer
+flow, and a SQLite store for table values. In both, we kept document and page references with the
+evidence, calculated arithmetic in code, and kept the untrusted appendix out of the material used
+for answers. We also explored RAG-Anything and LightRAG, but dropped that track on 14 November
+when its graph build was projected to take about 134 minutes against Kaggle's 90-minute limit.
 
-| Date | Topic | Link |
-|---|---|---|
-| TODO | TODO | TODO |
+We made a deliberate choice about evaluation as well. Sharing one golden set of 25 questions would
+have been easier, but after tuning against the same questions, the two systems' scores would be
+harder to interpret. We wrote separate sets and reported the results side by side rather than
+treating them as directly comparable. Kaggle allowed one selected submission for the team, so we
+compared our best public runs, 0.879 and 0.923, and chose Dhruv's version 4.
+
+For Part 2, we chose different datasets, Naruto and Pokemon, so the two experiments would give us
+different things to investigate. Our model-selection approaches were different too. One comparison
+kept the training settings fixed and changed only the LoRA rank from 4 to 32. The other ran a
+wider rank and alpha sweep and selected a model using validation data. We also had to think
+carefully about evaluation when the safety checker blocked generated images. Those images could
+not simply be treated as ordinary outputs without affecting the metrics.
+
+For Part 3, the main design question was how to make five agents work together while keeping their
+decisions easy to follow. One version used a plain Python orchestrator with a typed shared state;
+the other used LangGraph with conditional paths between agents. Both recorded what happened to
+each request, reused our Part 2 adapters for the domain-style route, and managed model loading to
+fit the GPU budget. The lab caps the revision loop at two attempts, which matters because a critic
+can otherwise keep sending an image back for changes. We also ran scenarios with and without the
+critic rather than assuming it helped. One recorded edit reduced prompt alignment, so the
+comparison had to account for cases where the extra step made the result worse.
+
+## Knowledge transfer
+
+Once the systems were running, we walked each other through the decisions that were difficult to
+understand from code alone. Rishitha explained the table fact parser and why arithmetic is done in
+code, the typed state and backend interface that let 53 tests run on CPU, and why her Part 2
+experiment changed nothing except LoRA rank. She also explained the revision-cap problem in Part 3
+and why the original critic-agreement figure needs a caveat. Dhruv explained how his LangGraph
+answer flow returns to retrieval when a check fails, how the SQLite table store and read-only SQL
+agent handle numerical questions, and how the notebook builder keeps the Kaggle notebook aligned
+with the tested source. He also went through the eight-run sweep, the alpha study, and the
+safety-checker scoring error that led to the v2.1 release.
+
+Rating each other's outputs helped us understand the systems in a different way. We both reviewed
+the Part 1 golden answers, took part in both Part 2 human evaluations with an outside rater, and
+judged the Part 3 scenarios in both modes for each system. Scoring an answer against a rubric
+often made us go back and ask why the system produced it.
 
 ## Report
 
