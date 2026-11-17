@@ -5,8 +5,8 @@
 The notebook is self-contained, so it runs where the repository is not available (Kaggle). Section 3 holds the
 code of src/part1 directly in its cells, grouped by stage; nothing is written to disk and no package is imported.
 Because every cell shares one namespace, inline() makes four mechanical edits and nothing else:
-  * relative imports between the modules are removed (the names are already defined above), and an import that
-    renames a name (`from .models import vlm as get_vlm`) becomes the assignment `get_vlm = vlm`;
+  * relative imports between the modules are removed (the names are already defined above); one inside a function
+    becomes the equivalent local binding, e.g. `get_vlm = globals()["vlm"]` for `from .models import vlm as get_vlm`;
   * a top-level name defined in two modules keeps its name in the module the others import it from and is
     renamed in the other (RENAMES lists every case, so nothing is silently shadowed);
   * the `if __name__ == "__main__":` command-line blocks are left out (in a notebook that test is true);
@@ -258,7 +258,8 @@ the repository. A banner names the file each block comes from; a test in the rep
 Running a cell only defines functions and settings; the work happens in sections 4 to 7. Because all cells share
 one namespace, four mechanical edits were made when the notebook was built (`tools/build_notebook.py`):
 
-* imports between the modules are left out, since the names are already defined above;
+* imports between the modules are left out, since the names are already defined above; an import inside a function
+  becomes the same local binding written as `name = globals()["name"]`;
 * a name defined in two modules is renamed in one of them, as noted in that module's banner;
 * the `if __name__ == "__main__":` command-line blocks are left out;
 * the run manifest finds Git from the working folder instead of from its own file.
@@ -516,17 +517,21 @@ def inline(rel: str, text: str) -> str:
             if node.module and node.module.replace("/", ".") in NOT_CARRIED:
                 out = [f'{indent}raise ImportError("the {node.module} variant is not part of this notebook")']
             elif not node.module:                         # from . import contracts -> the contracts namespace
-                out = [f"{indent}{a.asname or a.name} = {a.name.upper()}" for a in node.names]
+                out = [f'{indent}{a.asname or a.name} = globals()["{a.name.upper()}"]  # from . import {a.name}'
+                       for a in node.names]
             else:
                 if target == "track_a.py":
                     target = "track_a/retriever.py"           # track_a/__init__.py only re-exports the retriever
                 out = []
                 for a in node.names:
                     local, final = a.asname or a.name, _final_name(target, a.name)
-                    if local != final:
+                    if node.col_offset:
+                        # inside a function an import binds a local name; globals()[...] does the same and cannot be
+                        # shadowed by a parameter of the same name (describe_all(..., vlm=None) imports models.vlm)
+                        alias = f" as {a.asname}" if a.asname else ""
+                        out.append(f'{indent}{local} = globals()["{final}"]  # from .{node.module} import {a.name}{alias}')
+                    elif local != final:
                         out.append(f"{indent}{local} = {final}")
-                if not out and node.col_offset:
-                    out = [f"{indent}pass  # {', '.join(a.name for a in node.names)}: defined above in this notebook"]
             replace[node.lineno] = (node.end_lineno, out)
     for node in tree.body:
         if (isinstance(node, ast.If) and isinstance(node.test, ast.Compare) and isinstance(node.test.left, ast.Name)
@@ -539,7 +544,8 @@ def inline(rel: str, text: str) -> str:
     if rel == "runinfo.py":
         assert text.count("Path(__file__).resolve().parent") == 2
         text = text.replace("Path(__file__).resolve().parent", "Path.cwd()")
-    assert "__file__" not in text and "from ." not in text, rel
+    assert "__file__" not in text, rel
+    assert not any(isinstance(n, ast.ImportFrom) and n.level for n in ast.walk(ast.parse(text))), rel
     return re.sub(r"\n{3,}", "\n\n\n", text).strip("\n")
 
 

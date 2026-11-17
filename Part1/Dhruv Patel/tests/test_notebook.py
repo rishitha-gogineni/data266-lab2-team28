@@ -64,7 +64,8 @@ def test_inline_edits_are_only_the_documented_ones():
     b = _builder()
     for rel in b.MODULES:
         text = b.inline(rel, (SRC / rel).read_text(encoding="utf-8"))
-        assert "from ." not in text and "__file__" not in text
+        assert "__file__" not in text
+        assert not any(isinstance(n, ast.ImportFrom) and n.level for n in ast.walk(ast.parse(text)))
         assert "if __name__" not in text
         for old, new in b.RENAMES.get(rel, {}).items():
             assert new in text, f"{rel}: {old} was not renamed"
