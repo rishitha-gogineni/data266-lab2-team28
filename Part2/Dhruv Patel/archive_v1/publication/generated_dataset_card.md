@@ -41,7 +41,7 @@ KID uses20in-domain generations/model vs84held-out images and is noisy. Spread i
 - [Rank16](https://huggingface.co/dhruv1672/data266-pokemon-lora-r16)
 - Base `stable-diffusion-v1-5/stable-diffusion-v1-5` at451f4fe16113bff5a5d2269ed5ad43b0592e9a14.
 - Training dataset `reach-vb/pokemon-blip-captions` at3790f29981f74ca26bf11662048342e19c5b615e;749train/84test,seed266,similarity-family grouping to limit leakage.
-- Independent implementation by Dhruv Patel with Mana AI assistance for DATA266 Lab2 Team28. Local preregistration52d9ceac3bb3dfedb75696f5ef0f7ac853654fc5,final-budget2099cdc,evaluation87ef886; not a claim those commits are already on GitHub.
+- Independent implementation by Dhruv Patel with help from an AI coding assistant for DATA266 Lab2 Team28. Local preregistration52d9ceac3bb3dfedb75696f5ef0f7ac853654fc5,final-budget2099cdc,evaluation87ef886; not a claim those commits are already on GitHub.
 
 ## Limitations and license
 Non-commercial educational/research only,subject to upstream model/data terms and underlying Pokémon rights. Dataset-card CC-BY-NC-SA-4.0 does not establish ownership of Pokémon characters. See LICENSE.md. Compositional attributes may be wrong; safety filtering is imperfect; nearest-neighbour checks do not prove absence of memorization. No personal photos or private user information are included.

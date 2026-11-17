@@ -17,7 +17,7 @@ tags:
 ---
 # DATA266 Pokémon LoRA, rank 4
 
-Independent Part2 implementation by Dhruv Patel with Mana AI assistance, for SJSU DATA266 Lab2 Team28. This is a UNet LoRA adapter, not a full Stable Diffusion model. Both ranks were trained and evaluated under the same budget; no teammate results are presented as ours.
+Independent Part2 implementation by Dhruv Patel with help from an AI coding assistant, for SJSU DATA266 Lab2 Team28. This is a UNet LoRA adapter, not a full Stable Diffusion model. Both ranks were trained and evaluated under the same budget; no teammate results are presented as ours.
 
 ## Base and data
 - Base SD1.5 revision `451f4fe16113bff5a5d2269ed5ad43b0592e9a14`.
