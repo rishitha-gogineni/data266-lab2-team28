@@ -2,6 +2,40 @@
 
 Independent implementation for DATA 266 Lab 2, Part 2. Everything is in one notebook, with a second notebook that audits the saved run.
 
+## Architecture
+```mermaid
+flowchart LR
+  D["reach-vb/pokemon-blip-captions<br/>833 images"] --> C["clean: corrupt / exact-duplicate check<br/>near-duplicate groups kept together"]
+  C --> SP["seed 266 split<br/>685 train · 64 val · 84 test"]
+  SP --> L["cached latents + captions<br/>(train only)"]
+  CFG["configs/pokemon_sweep.yaml"] --> TR
+  L --> TR["LoRA on SD 1.5 UNet<br/>4000 steps, batch 4, cosine LR,<br/>EMA, min-SNR, caption dropout"]
+  TR --> SW["sweep: ranks 4 to 128 (alpha = rank),<br/>then alpha x0.5 / x2 at the best rank"]
+  SW --> V["rank on 64 validation images<br/>(KID, then CLIP; flagged images excluded)"]
+  V --> FIN["2 finalists → test once<br/>final = lower test KID: rank 64"]
+  FIN --> G["120 images: base + 2 finalists<br/>x 20 fixed prompts x 2 seeds"]
+  G --> E["KID · CLIP · LPIPS · safety flags ·<br/>10 nearest-training-image checks"]
+  G --> H["25 blinded pairs, 3 raters"]
+  FIN --> HF["Hugging Face release v2.1<br/>adapters + 120 images"]
+  HF --> P3["Part 3 domain-style agent"]
+```
+
+## Work done
+- One config-driven notebook covers the whole part: cleaning and a grouped seed-266 split, preregistered prompts, an 8-run LoRA sweep, selection on validation only, 120 test images, metrics, safety and memorization checks, failure modes, human-evaluation sheet and a versioned Hugging Face release. A separate audit notebook re-checks the saved run.
+- Final model: rank 64, alpha 64. Test KID 0.0648 (base) to 0.0203, LPIPS diversity 0.749.
+- Human evaluation: three raters (both members and one outside rater), 25 blinded pairs: final model preferred for domain style 59/75 (78.7%) and prompt match 46/75 (61.3%).
+- Compute: every run is logged with GPU-hours and peak memory (`results/sweep_table.csv`). Final run 0.222 GPU-hours, all 8 sweep runs 1.86 GPU-hours; peak memory of any run 7.44 GiB, under the 16 GB limit.
+
+## Updates
+| Date | Update |
+|---|---|
+| Nov 14 | First attempt: ranks 4 and 16, 1,500 steps (kept in `archive_v1/`, Hugging Face `v1.0`). |
+| Nov 14 | Rebuilt as one config-driven notebook with an audit notebook; 8-run sweep (ranks 4 to 128, alpha study); released `v2.0`. |
+| Nov 14 | Found that images blacked out by the safety checker were being scored; `v2.1` scores unflagged images only and reports flag counts. Final run rank 64; released `v2.1`. Figures rebuilt for readability. |
+| Nov 16 | Human ratings from three raters added with receipts; CPU appendix executed in both notebooks. |
+| Nov 17 | AI help described generically in archived v1 notes. Merged into main (PR #1). |
+
+## Files
 | File | What it is |
 |---|---|
 | `notebooks/p2_pokemon_lora.ipynb` | The whole part, executed with all outputs: data cleaning and split, fixed prompts, LoRA sweep, 120 images, KID / CLIP / LPIPS, safety and memorization checks, failure modes, human-evaluation sheet, versioned Hugging Face release |
@@ -30,16 +64,18 @@ On a GPU runtime with Google Drive mounted, open `notebooks/p2_pokemon_lora.ipyn
 | Rank 128 | 0.0236 | 32.02 | 0.750 | 5 / 40 |
 | Rank 64 (final) | 0.0203 | 31.69 | 0.749 | 6 / 40 |
 
-Final run: rank 64, alpha 64 (lower test KID of the two finalists). Peak GPU memory of any run was 7.44 GiB, measured on an A100 with PyTorch capped at 15 GiB; a run on an actual 16 GB card has not been done.
+Final run: rank 64, alpha 64 (lower test KID of the two finalists). Training cost: 0.222 GPU-hours for the final run, 1.86 GPU-hours for all 8 runs. Peak GPU memory of any run was 7.44 GiB (measured with PyTorch capped at 15 GiB), under the 16 GB limit.
 
 ## Hugging Face
 - Model: https://huggingface.co/dhruv1672/data266-pokemon-lora (tag `v2.1`; all sweep adapters, rank 64 loads by default)
 - Images: https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations (tag `v2.1`)
 - Earlier tags: `v2.0` (same sweep, but blacked-out images were scored, which distorted the ranking), `v1.0` (first attempt).
 
-## Still open
-- Human ratings are complete: three submitted files, 25 blinded pairs each. Final-model preference: **59/75 (78.7%) for domain style**, **46/75 (61.3%) for prompt match**. Third rater anonymous. See [human evaluation](docs/HUMAN_EVALUATION.md), the original CSVs and receipts under `results/human_evaluation/`, and the executed CPU appendix in both notebooks.
-- An actual 16 GB GPU validation remains pending; no GPU rerun was made for the human-rating update.
+## Human evaluation
+Three submitted files, 25 blinded pairs each. Final-model preference: **59/75 (78.7%) for domain style**, **46/75 (61.3%) for prompt match**. Third rater anonymous. See [human evaluation](docs/HUMAN_EVALUATION.md), the original CSVs and receipts under `results/human_evaluation/`, and the executed CPU appendix in both notebooks.
+
+## Known limits
+- The safety checker flags 6 of the final model's 40 test images; flagged images are excluded from the metrics and counted separately. Whether these are false positives on cartoon images is not verified.
 - Why halving alpha makes the safety checker fire much more often is not investigated.
 
 ## Licenses

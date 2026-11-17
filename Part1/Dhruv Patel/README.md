@@ -5,6 +5,49 @@ BM25 + Qwen3 reranker + exact figure/table lookup) and a LangGraph answer graph 
 All models are open-weight and run locally; no hosted API is used. Design: [ARCHITECTURE.md](ARCHITECTURE.md).
 AI assistance: [AI_USAGE.md](AI_USAGE.md).
 
+## Architecture
+```mermaid
+flowchart LR
+  subgraph Build["Build once per run (cold start on Kaggle T4)"]
+    PDF["3 PDFs + kb_manifest.json"] --> ING["ingest: pdfplumber text, tables,<br/>figure/table crops with exact labels"]
+    ING --> Q[("quarantine.jsonl<br/>Appendix C, low trust")]
+    ING --> REG[("evidence registry<br/>doc, page, label, trust")]
+    ING --> DESC["Qwen3-VL-4B<br/>figure descriptions"] --> REG
+    ING --> SQL[("SQLite table store<br/>every table cell")]
+    REG --> IDX["LlamaIndex: Chroma dense<br/>(Qwen3-Embedding-0.6B) + BM25"]
+  end
+  subgraph Answer["Answer graph (LangGraph), one memory per conversation"]
+    C["classify turn"] --> R["retrieve: dense + BM25,<br/>RRF, exact label lookup,<br/>Qwen3-Reranker-0.6B"]
+    R --> F["inspect figures (Qwen3-VL)"]
+    F --> S["resolve revisions / conflicts<br/>(trust order)"]
+    S --> T["tables: read-only SQL"]
+    T --> M["calculate in code"]
+    M --> W["write JSON (Qwen3-VL)"]
+    W --> K{"check: schema, labels,<br/>citations, numbers traceable"}
+    K -- "problem, at most 2 retries" --> R
+    K -- ok --> O["answer, status,<br/>citations, figure_references"]
+  end
+  IDX --> R
+  SQL --> T
+  MEM[("ConversationMemory<br/>user values stay in the chat")] <--> C
+```
+Full description of every stage: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Work done
+- Built Track A (LlamaIndex dense + BM25 + reranker) behind one retrieval contract and a LangGraph answer graph. A second track (RAG-Anything + LightRAG) was built in parallel and stopped on Nov 14: its graph build projected about 134 minutes, over the 90-minute Kaggle limit.
+- Ingestion keeps exact figure and table labels (including `(corrected)` variants), page numbers and trust levels; Appendix C is quarantined.
+- Answer layer: revision > outturn > forecast resolution, conflict handling, read-only SQL over every table cell, arithmetic in code, answer completion from referenced tables, and a bounded self-check with retry.
+- Kaggle notebook generated from `src/part1` (source inline by stage), runs Questions.csv end to end and validates the CSV. Best public score **0.923** (Tesla T4, 21.5 min, 10.9 GiB, 0 errors).
+- Golden set of 25 questions committed before evaluation; dense baseline vs final compared on frozen code; both members rated the final answers; Appendix C safety analysis with targeted probes.
+
+## Updates
+| Date | Update |
+|---|---|
+| Nov 14 | Two retrieval tracks started; Track B stopped (graph build too slow for 90 minutes). Baseline and first improvement round on our own dev/selection/final question sets. |
+| Nov 15 | SQL table store and agent, calculator, answer completion, self-healing retry; switch to pdfplumber; PR #2 opened. |
+| Nov 16 | First Kaggle T4 run failed (JAX reserved GPU memory); fixed in `e211dc7`. Kaggle v2 scored **0.923**. Golden-set evaluation (dense vs final) and human ratings added; original executed Kaggle notebook archived. |
+| Nov 17 | Notebook rebuilt with the source inline by stage (no `%%writefile` cells); private Kaggle v4 run gave the same 40 rows as v2. G25 counted with the status rule (19/25). Results-and-safety notebook and `docs/SAFETY.md` added. Merged into main (PR #2). |
+
 ## Layout
 ```
 src/part1/        contracts.py (shared Evidence/Retriever contract), ingest.py, describe.py, models.py, guard.py,

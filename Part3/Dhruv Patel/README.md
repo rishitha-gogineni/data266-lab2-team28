@@ -2,6 +2,41 @@
 
 A five-agent image assistant. Planner → Vision → Prompt → Generation → Critique share one typed state through LangGraph. Caption and question requests stop after Vision; unsafe requests are refused by the Planner; the critique loop allows at most two revisions. Everything runs locally on one GPU with open-weight models.
 
+## Architecture
+```mermaid
+flowchart LR
+  U["user: image + request"] --> P["Planner<br/>(Qwen3-VL-4B)<br/>task type, safety check"]
+  P -- "unsafe or invalid" --> X["refuse"]
+  P -- "unclear" --> Q["ask to clarify"]
+  P --> V["Vision<br/>(Qwen3-VL-4B)<br/>describe / answer"]
+  V -- "caption or question" --> A["answer"]
+  V --> PR["Prompt<br/>(Qwen3-VL-4B)<br/>writes the edit prompt"]
+  PR --> G["Generation<br/>SD 1.5 img2img (style),<br/>+ Part 2 LoRA v2.1 (Pokémon),<br/>auto-contrast + unsharp (enhance)"]
+  G --> SC{"output safety checker"}
+  SC -- flagged --> X
+  SC --> CR["Critique<br/>(Qwen3-VL-4B)<br/>accept / revise"]
+  CR -- "revise, at most 2" --> PR
+  CR -- "accept or cap reached" --> OUT["image + trace"]
+  S[("one typed state<br/>shared through LangGraph,<br/>per-agent trace")] -.- P & V & PR & G & CR
+```
+Models load one at a time so the whole graph fits a 16 GB GPU. Details: `docs/SYSTEM_CARD.md`.
+
+## Work done
+- Five agents in one LangGraph state machine with a typed shared state and a JSON trace per request; caption and question requests stop after Vision, unsafe requests stop at the Planner, and the critique loop is capped at two revisions.
+- Generation uses SD 1.5 img2img for style, our Part 2 adapter (`dhruv1672/data266-pokemon-lora` `v2.1`) for the Pokémon domain style, and a non-generative enhancement filter.
+- 15 scenarios with rubrics and 10 red-team cases committed before any model run; each scenario run with and without critique on the RTX 5080 laptop.
+- Results: both members judged 9/15 scenarios passing in each mode (30/30 agreement), critic agreement 12/14 per member, red-team attack success 0/10, median 40.5 s per request, peak 8.86 GiB.
+- Gradio app tested with the real models through Gradio's client (6 requests, no UI errors).
+
+## Updates
+| Date | Update |
+|---|---|
+| Nov 15 | Scenarios, rubrics and red-team cases committed (`3f45bd7`). Smoke runs found and fixed schema echo, routing, enhancement and safety-checker issues (listed in notebook section 6). |
+| Nov 15 | Full run with and without critique on the RTX 5080 laptop; audit notebook; Gradio test fixed two bugs (output 403, corrupt upload). PR #3 opened. |
+| Nov 16 | Both members' pass/fail and critic ratings added with receipts; CPU appendix executed in both notebooks. Result: no human-measured gain from critique on this set. |
+| Nov 17 | Merged into main (PR #3). |
+
+## Files
 | Path | Contents |
 |---|---|
 | `notebooks/p3_image_agents.ipynb` | The whole part in one executed notebook: config, fixtures and frozen cases, typed state, five agents, LangGraph orchestration, the critique on/off evaluation, red-team cases, rating sheets, visual comparison and the Gradio app |
