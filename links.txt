@@ -5,39 +5,51 @@ GitHub repository (private, Read access granted to the instructor and ISAs)
   https://github.com/rishitha-gogineni/data266-lab2-team28
 
 Tags and the commit each one points to
-  p1-v1.0   3486b31
-  p2-v1.0   3486b31
-  p3-v1.0   3486b31
+  p1-v1.0, p2-v1.0, p3-v1.0: the commit that added this version of links.txt
+  (the next commit on main records its hash)
+  Each part has two implementations in the tagged commit:
+    Part1/Rishitha Gogineni, Part1/Dhruv Patel
+    Part2/Rishitha Gogineni, Part2/Dhruv Patel
+    Part3/Rishitha Gogineni, Part3/Dhruv Patel
+  The tags used before Nov 17 (commit 3486b31) are kept as archive/p1-v1.0-3486b31,
+  archive/p2-v1.0-3486b31 and archive/p3-v1.0-3486b31.
 
-Hugging Face, Part 2 models
-  Run 1 adapter, LoRA rank 4
-    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
-  Run 2 adapter, LoRA rank 32, selected as final
-    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
+Kaggle, competition
+  https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
 
-Hugging Face, Part 2 image dataset
-  120 generations, 40 per model, with prompt, seed and model in the metadata
-    https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
+Kaggle, final notebook (public score 0.923)
+  https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
+  Source in the tagged commit: Part1/Dhruv Patel/notebooks/p1_rag.ipynb (generated from
+  Part1/Dhruv Patel/src/part1). Runs with the competition data attached on a T4, reads the
+  questions from QUESTIONS_PATH (default Questions.csv) and writes submission.csv with no manual
+  step, so the hidden question set can be swapped in without a code change. Measured on Kaggle:
+  40 rows, 0 errors, about 21 minutes, 10.9 GB peak GPU memory. Version 2 was scored (0.923);
+  version 4 is the same code with the source inline by stage and produced identical rows.
+  Executed copies: Part1/Dhruv Patel/notebooks/p1_rag.kaggle_v2.executed.ipynb and
+  p1_rag.kaggle_v4.executed.ipynb.
 
-Hugging Face, Part 2, Dhruv Patel's implementation (Part2/Dhruv Patel)
-  Adapters for every run of the rank and alpha sweep, rank 64 selected as final (tag v2.1)
+Kaggle, other member's Part 1 notebook (Rishitha Gogineni, public score 0.879)
+  https://www.kaggle.com/code/rishithagogineni/p1-rag-final
+  Its first cell reports commit beda27d, which is the commit the code was taken from.
+
+Hugging Face, Part 2 (Dhruv Patel, Part2/Dhruv Patel)
+  Model: adapters for every run of the rank and alpha sweep, rank 64 selected as final (tag v2.1)
     https://huggingface.co/dhruv1672/data266-pokemon-lora
-  120 generations with prompt, seed and model in the metadata (tag v2.1)
+  Image dataset: 120 generations with prompt, seed and model in the metadata (tag v2.1)
     https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
   First attempt, kept for comparison (LoRA ranks 4 and 16)
     https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
     https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
 
-Kaggle, competition
-  https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
+Hugging Face, Part 2 (Rishitha Gogineni, Part2/Rishitha Gogineni)
+  Run 1 adapter, LoRA rank 4
+    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
+  Run 2 adapter, LoRA rank 32, selected as final
+    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
+  Image dataset: 120 generations, 40 per model, with prompt, seed and model in the metadata
+    https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
 
-Kaggle, final notebook
-  https://www.kaggle.com/code/rishithagogineni/p1-rag-final
-  Runs with the competition data attached and writes submission.csv from QUESTIONS_PATH,
-  so the hidden question set can be swapped in without a code change. Its first cell
-  reports commit beda27d, which is the commit the code was taken from; the p1-v1.0 tag was
-  moved later to include the evaluation evidence and no Part 1 behaviour changed between
-  the two.
-
-Part 3 Hugging Face Space (optional bonus, not deployed)
-  not submitted
+Part 3
+  Dhruv Patel's implementation (Part3/Dhruv Patel) loads its domain-style adapter from
+  https://huggingface.co/dhruv1672/data266-pokemon-lora (tag v2.1).
+  Hugging Face Space (optional bonus): not deployed.
