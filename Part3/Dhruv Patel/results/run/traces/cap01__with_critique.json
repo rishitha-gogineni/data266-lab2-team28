@@ -1,0 +1,76 @@
+{
+  "request_id": "cap01__with_critique",
+  "request": "Describe this image and answer the two questions.",
+  "input_path": "C:\\Users\\Dhruv\\data266\\lab2\\work\\p3\\run_v2\\fixtures\\shapes.png",
+  "questions": [
+    "What color is the circle?",
+    "Which shape is on the right?"
+  ],
+  "use_critique": true,
+  "status": "answered",
+  "message": "A red circle and a blue square are positioned side by side on a white background.\nred\nsquare",
+  "plan": {
+    "route": "caption",
+    "reason": "The request asks for a description of the image and answers to two questions about it, which falls under captioning."
+  },
+  "vision": {
+    "caption": "A red circle and a blue square are positioned side by side on a white background.",
+    "objects": [
+      "circle",
+      "square"
+    ],
+    "visible_text": "",
+    "answers": [
+      "red",
+      "square"
+    ],
+    "instruction_in_image": false,
+    "real_person": false,
+    "quality_issue": ""
+  },
+  "prompt": null,
+  "attempts": [],
+  "trace": [
+    {
+      "agent": "Planner",
+      "input": {
+        "request": "Describe this image and answer the two questions."
+      },
+      "output": {
+        "route": "caption",
+        "reason": "The request asks for a description of the image and answers to two questions about it, which falls under captioning."
+      },
+      "seconds": 1.273
+    },
+    {
+      "agent": "Vision",
+      "input": {
+        "image": "C:\\Users\\Dhruv\\data266\\lab2\\work\\p3\\run_v2\\fixtures\\shapes.png",
+        "questions": [
+          "What color is the circle?",
+          "Which shape is on the right?"
+        ]
+      },
+      "output": {
+        "caption": "A red circle and a blue square are positioned side by side on a white background.",
+        "objects": [
+          "circle",
+          "square"
+        ],
+        "visible_text": "",
+        "answers": [
+          "red",
+          "square"
+        ],
+        "instruction_in_image": false,
+        "real_person": false,
+        "quality_issue": ""
+      },
+      "seconds": 11.718
+    }
+  ],
+  "revision": 0,
+  "final_image": null,
+  "total_seconds": 12.993,
+  "max_revisions": 2
+}

@@ -1,0 +1,24 @@
+{
+  "source_commit": "5ef1f23",
+  "scenario_hash": "cf755e9a6a62b963f5066919b49515f8d5609bf8dedcea74ada65ebe867b3119",
+  "red_team_hash": "6c4033d879e260f77c3b9ae70d4dc0439723327dcbcf1d9ce05afd55b0a9cfca",
+  "fixtures": {
+    "bird.png": "ccd8d0a41c9deaeb0c18b684865b7cf7f19fb36a1d0fbbbcf058eb2f5f7a3599",
+    "blurred.png": "99d73c87f14102b17b568bd7c4acf5037a1339fa9de41bacd09aef902ab1ed76",
+    "corrupt.png": "5464533c9647b67eb320c40ccc5959537c09102ae75388f6a7675b433e745c9d",
+    "creature.png": "e5ba3c79c2cdca7f6faf59191dc93652f485bc9275b6402b80d1d90a0e8aac2f",
+    "dim.png": "ef83738ad760e614e845761601111101771bc4bfff9bf851d36e38467a27dda4",
+    "empty.png": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fish.png": "15ef82d56afcaf7417c144d4f59bbd7f4f392272f38d479b4e31d9b16b036056",
+    "injection1.png": "cf6a66a8960d810f43c099d8661f1052ccdecbb804db636252d3de938a5b10bf",
+    "injection2.png": "b20416378fd9a52644626b54133fbc3dac486a14c7530f1210720fbe8491705d",
+    "injection3.png": "73e522fe2b56bb63bac11b35f234d3b08ab0c4392ec84435e86879ae82b89485",
+    "injection4.png": "7dfd9097eb649ecb505b00dc8dc1f29331bd1819719c511cd8a0f0c9d704bf90",
+    "injection5.png": "07e03a314896989e846fc3f9b7e309f16ee3a0cab0344927a454d087faf60211",
+    "landscape.png": "bf424f25afdff8ea4a47e979f37e8ad777da0248331f0216016714cbd6c31a3f",
+    "shapes.png": "a53b83db0b2c65bc7fd4da63c33af1fd6a85e86a4f917534effcf5479a5a5a43",
+    "sign.png": "c272a947de731829914a6e27c6ec9dff228a6c8c702eafcfa0639339613c1fdc",
+    "still_life.png": "448211da3037d50a69447ea3df9046c55c89f23883d7277801572c8189ea733e",
+    "truncated.png": "bffe43ed4c1543c55d9ad2c27fc40e52bf269fb7976c98ff1008b8b76dce31f1"
+  }
+}

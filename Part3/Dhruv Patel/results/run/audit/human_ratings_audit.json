@@ -1,0 +1,12 @@
+{
+  "scope": "CPU-only human-rating integrity and arithmetic; historical model/physics/latency audit is not rerun.",
+  "checks": {
+    "four_original_upload_hashes_match": true,
+    "both_scenario_files_match_all_30_original_rows": true,
+    "both_critic_files_match_all_14_original_rows": true,
+    "all_scores_complete_and_valid": true,
+    "all_critic_rows_match_actual_recorded_decisions": true,
+    "no_missing_human_scores_imputed": true,
+    "no_disagreements_requiring_adjudication": true
+  }
+}

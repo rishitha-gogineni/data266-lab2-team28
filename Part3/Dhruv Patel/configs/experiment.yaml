@@ -1,0 +1,43 @@
+seed: 266
+output_root: C:/Users/Dhruv/data266/lab2/work/p3/run_v2
+models:
+  vision:
+    repo: Qwen/Qwen3-VL-4B-Instruct
+    revision: ebb281ec70b05090aa6165b016eac8ec08e71b17
+  diffusion:
+    repo: stable-diffusion-v1-5/stable-diffusion-v1-5
+    revision: 451f4fe16113bff5a5d2269ed5ad43b0592e9a14
+  adapter:
+    repo: dhruv1672/data266-pokemon-lora
+    revision: v2.1
+    commit: 0d788ddd0838be7dc4a122436b256b3deb51e5ea
+  clip:
+    repo: openai/clip-vit-base-patch32
+    revision: 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268
+inference:
+  resolution: 512
+  steps: 30
+  guidance_scale: 7.5
+  style_strength: 0.75
+  domain_strength: 0.7
+  max_revisions: 2
+  max_new_tokens: 450
+  gpu_cap_gib: 14.5
+evaluation:
+  run_suite: true
+  smoke: false
+  launch_demo: false
+  with_critique:
+  - false
+  - true
+safety:
+  max_input_bytes: 15000000
+  max_pixels: 20000000
+  min_dimension: 64
+  min_clip_cosine: 0.2
+enhancement:
+  autocontrast_cutoff: 1
+  unsharp_radius: 2.5
+  unsharp_percent: 160
+  unsharp_threshold: 2
+cache_schema: p3-v1

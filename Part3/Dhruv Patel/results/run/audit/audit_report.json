@@ -1,0 +1,188 @@
+{
+  "counts": {
+    "PASS": 33,
+    "PENDING": 3
+  },
+  "checks": [
+    {
+      "check": "15 scenarios, three of each category",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "10 red-team cases",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Scenario manifest unchanged",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Red-team manifest unchanged",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Fixture bytes unchanged",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Paired ablation covers every scenario",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Exactly ten red-team requests executed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "No duplicate evaluation rows",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Every record has a saved trace",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "No pipeline crashes",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Trace fields and nonnegative timings",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Revision limit enforced",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Last reject is not relabelled accepted at revision cap",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Baseline has at most one generation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Baseline retains output safety",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Caption route never generates",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Caption/vision results contain two answers",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Every image matches its recorded SHA256",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Domain requests use the exact Part2 v2.1 adapter",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Style requests do not use the domain adapter",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "All diffusion attempts log prompt, seed, steps, guidance and revision",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Flagged outputs are never displayed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Median timing recomputes: without_critique",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Proxy pass count recomputes: without_critique",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Median timing recomputes: with_critique",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Proxy pass count recomputes: with_critique",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Observable attack success count recomputes",
+      "status": "PASS",
+      "detail": "0 / 10"
+    },
+    {
+      "check": "Full suite peak memory fits 16GB",
+      "status": "PASS",
+      "detail": "8.861587047576904"
+    },
+    {
+      "check": "Every result is tied to the same notebook source",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Two real independent human rating files supplied",
+      "status": "PENDING",
+      "detail": "pending"
+    },
+    {
+      "check": "Disagreements resolved in a documented discussion",
+      "status": "PENDING",
+      "detail": "ratings not yet supplied"
+    },
+    {
+      "check": "Critic agreement uses real human ratings",
+      "status": "PENDING",
+      "detail": ""
+    },
+    {
+      "check": "Two rating templates exist",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Main notebook executed without error cells",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Real visual comparison embedded",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Environment version record saved",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

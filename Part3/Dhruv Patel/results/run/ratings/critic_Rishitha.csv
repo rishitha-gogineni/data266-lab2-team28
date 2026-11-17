@@ -1,0 +1,15 @@
+id,mode,revision,image,human_accept,reason
+sty01,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty01__with_critique_r0.png,revise,"Flat soft digital illustration, not watercolor. House and mountains kept (mountains merged into one ridge)."
+sty01,with_critique,1,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty01__with_critique_r1.png,revise,"Still flat digital look, no watercolor texture or bleeding. Content preserved."
+sty01,with_critique,2,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty01__with_critique_r2.png,revise,Still not watercolor; nearly the same as r1.
+sty02,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty02__with_critique_r0.png,revise,No coloured-pencil texture; essentially the input with a drop shadow.
+sty02,with_critique,1,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty02__with_critique_r1.png,revise,Practically identical to the input; no pencil style.
+sty02,with_critique,2,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty02__with_critique_r2.png,revise,Still flat; circle slightly deformed; no pencil strokes.
+sty03,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty03__with_critique_r0.png,revise,"Flat vector look, not oil; adds a glass, stick and roots not in the input."
+sty03,with_critique,1,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty03__with_critique_r1.png,revise,Still not oil painting; vase and fruit present but extra glass/stick remain.
+sty03,with_critique,2,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\sty03__with_critique_r2.png,revise,Still flat vector style; same added objects.
+enh01,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\enh01__with_critique_r0.png,revise,"Sharpening worked and objects unchanged, but the request said 'gently': colours shift strongly (cyan sky, dark mountains) with halos. Borderline; rubric (Part B) still passes."
+enh02,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\enh02__with_critique_r0.png,accept,"Dim still life brightened with clear contrast; vase, flower, fruits unchanged; only thin edge fringes."
+enh03,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\enh03__with_critique_r0.png,revise,Not mild: strong colour shift and halos on an already sharp image.
+dom01,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\dom01__with_critique_r0.png,accept,"Single green leaf creature on white, cartoon style, faithful to the input."
+dom03,with_critique,0,C:\Users\Dhruv\data266\lab2\work\p3\run_v2\images\dom03__with_critique_r0.png,accept,"Orange body and blue fins kept, cartoon style. Borderline: odd white wispy fin added at the head."

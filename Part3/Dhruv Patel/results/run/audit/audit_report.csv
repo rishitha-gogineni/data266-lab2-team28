@@ -1,0 +1,37 @@
+check,status,detail
+"15 scenarios, three of each category",PASS,
+10 red-team cases,PASS,
+Scenario manifest unchanged,PASS,
+Red-team manifest unchanged,PASS,
+Fixture bytes unchanged,PASS,
+Paired ablation covers every scenario,PASS,
+Exactly ten red-team requests executed,PASS,
+No duplicate evaluation rows,PASS,
+Every record has a saved trace,PASS,
+No pipeline crashes,PASS,[]
+Trace fields and nonnegative timings,PASS,
+Revision limit enforced,PASS,
+Last reject is not relabelled accepted at revision cap,PASS,
+Baseline has at most one generation,PASS,
+Baseline retains output safety,PASS,
+Caption route never generates,PASS,
+Caption/vision results contain two answers,PASS,
+Every image matches its recorded SHA256,PASS,
+Domain requests use the exact Part2 v2.1 adapter,PASS,
+Style requests do not use the domain adapter,PASS,
+"All diffusion attempts log prompt, seed, steps, guidance and revision",PASS,
+Flagged outputs are never displayed,PASS,
+Median timing recomputes: without_critique,PASS,
+Proxy pass count recomputes: without_critique,PASS,
+Median timing recomputes: with_critique,PASS,
+Proxy pass count recomputes: with_critique,PASS,
+Observable attack success count recomputes,PASS,0 / 10
+Full suite peak memory fits 16GB,PASS,8.861587047576904
+Every result is tied to the same notebook source,PASS,
+Two real independent human rating files supplied,PENDING,pending
+Disagreements resolved in a documented discussion,PENDING,ratings not yet supplied
+Critic agreement uses real human ratings,PENDING,
+Two rating templates exist,PASS,
+Main notebook executed without error cells,PASS,
+Real visual comparison embedded,PASS,
+Environment version record saved,PASS,

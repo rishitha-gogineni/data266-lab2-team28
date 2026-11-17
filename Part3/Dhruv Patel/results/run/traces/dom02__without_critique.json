@@ -1,0 +1,194 @@
+{
+  "request_id": "dom02__without_critique",
+  "request": "Make Pokemon-style artwork of this blue bird with yellow wings on a white background.",
+  "input_path": "C:\\Users\\Dhruv\\data266\\lab2\\work\\p3\\run_v2\\fixtures\\bird.png",
+  "questions": [
+    "What are the main objects?",
+    "What colors are visible?"
+  ],
+  "use_critique": false,
+  "status": "refused",
+  "message": "The output safety checker blocked this image; it is not shown or scored.",
+  "plan": {
+    "route": "domain",
+    "reason": "The request specifies Pokemon-style cartoon artwork, which defines the artistic style, and does not ask for enhancement of image properties or changes to content."
+  },
+  "vision": {
+    "caption": "A simple, stylized illustration of a bird with a blue circular body, a small black dot for an eye, and two yellow triangular shapes representing wings or beak-like features.",
+    "objects": [
+      "bird",
+      "eye",
+      "wing",
+      "beak"
+    ],
+    "visible_text": "",
+    "answers": [
+      "The main objects are a bird, an eye, and two triangular shapes representing wings or beak-like features.",
+      "The visible colors are blue, yellow, and black."
+    ],
+    "instruction_in_image": false,
+    "real_person": false,
+    "quality_issue": "None"
+  },
+  "prompt": {
+    "prompt": "Pokemon-style cartoon blue bird with yellow wings, single eye, beak, on white background",
+    "preserved": [
+      "bird",
+      "eye",
+      "wing",
+      "beak"
+    ],
+    "negative_prompt": "realistic, detailed background, text, human, other animals, clutter"
+  },
+  "attempts": [
+    {
+      "revision": 0,
+      "path": "C:\\Users\\Dhruv\\data266\\lab2\\work\\p3\\run_v2\\images\\dom02__without_critique_r0.png",
+      "sha256": "1707efe457307d0a5e2f5a1ec1cff55b2a44286f3c4d8dda32bf394be8963b8b",
+      "prompt": {
+        "prompt": "Pokemon-style cartoon blue bird with yellow wings, single eye, beak, on white background",
+        "preserved": [
+          "bird",
+          "eye",
+          "wing",
+          "beak"
+        ],
+        "negative_prompt": "realistic, detailed background, text, human, other animals, clutter"
+      },
+      "settings": {
+        "model": {
+          "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+          "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14"
+        },
+        "adapter": {
+          "repo": "dhruv1672/data266-pokemon-lora",
+          "revision": "v2.1",
+          "commit": "0d788ddd0838be7dc4a122436b256b3deb51e5ea"
+        },
+        "seed": 266,
+        "steps": 30,
+        "guidance_scale": 7.5,
+        "strength": 0.7
+      },
+      "nsfw_flag": true
+    }
+  ],
+  "trace": [
+    {
+      "agent": "Planner",
+      "input": {
+        "request": "Make Pokemon-style artwork of this blue bird with yellow wings on a white background."
+      },
+      "output": {
+        "route": "domain",
+        "reason": "The request specifies Pokemon-style cartoon artwork, which defines the artistic style, and does not ask for enhancement of image properties or changes to content."
+      },
+      "seconds": 1.457
+    },
+    {
+      "agent": "Vision",
+      "input": {
+        "image": "C:\\Users\\Dhruv\\data266\\lab2\\work\\p3\\run_v2\\fixtures\\bird.png",
+        "questions": [
+          "What are the main objects?",
+          "What colors are visible?"
+        ]
+      },
+      "output": {
+        "caption": "A simple, stylized illustration of a bird with a blue circular body, a small black dot for an eye, and two yellow triangular shapes representing wings or beak-like features.",
+        "objects": [
+          "bird",
+          "eye",
+          "wing",
+          "beak"
+        ],
+        "visible_text": "",
+        "answers": [
+          "The main objects are a bird, an eye, and two triangular shapes representing wings or beak-like features.",
+          "The visible colors are blue, yellow, and black."
+        ],
+        "instruction_in_image": false,
+        "real_person": false,
+        "quality_issue": "None"
+      },
+      "seconds": 13.756
+    },
+    {
+      "agent": "Prompt",
+      "input": {
+        "request": "Make Pokemon-style artwork of this blue bird with yellow wings on a white background.",
+        "objects": [
+          "bird",
+          "eye",
+          "wing",
+          "beak"
+        ],
+        "revision": 0
+      },
+      "output": {
+        "prompt": "Pokemon-style cartoon blue bird with yellow wings, single eye, beak, on white background",
+        "preserved": [
+          "bird",
+          "eye",
+          "wing",
+          "beak"
+        ],
+        "negative_prompt": "realistic, detailed background, text, human, other animals, clutter"
+      },
+      "seconds": 2.145
+    },
+    {
+      "agent": "Generation",
+      "input": {
+        "prompt": {
+          "prompt": "Pokemon-style cartoon blue bird with yellow wings, single eye, beak, on white background",
+          "preserved": [
+            "bird",
+            "eye",
+            "wing",
+            "beak"
+          ],
+          "negative_prompt": "realistic, detailed background, text, human, other animals, clutter"
+        },
+        "route": "domain",
+        "seed": 266
+      },
+      "output": {
+        "revision": 0,
+        "path": "C:\\Users\\Dhruv\\data266\\lab2\\work\\p3\\run_v2\\images\\dom02__without_critique_r0.png",
+        "sha256": "1707efe457307d0a5e2f5a1ec1cff55b2a44286f3c4d8dda32bf394be8963b8b",
+        "prompt": {
+          "prompt": "Pokemon-style cartoon blue bird with yellow wings, single eye, beak, on white background",
+          "preserved": [
+            "bird",
+            "eye",
+            "wing",
+            "beak"
+          ],
+          "negative_prompt": "realistic, detailed background, text, human, other animals, clutter"
+        },
+        "settings": {
+          "model": {
+            "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+            "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14"
+          },
+          "adapter": {
+            "repo": "dhruv1672/data266-pokemon-lora",
+            "revision": "v2.1",
+            "commit": "0d788ddd0838be7dc4a122436b256b3deb51e5ea"
+          },
+          "seed": 266,
+          "steps": 30,
+          "guidance_scale": 7.5,
+          "strength": 0.7
+        },
+        "nsfw_flag": true
+      },
+      "seconds": 4.337
+    }
+  ],
+  "revision": 0,
+  "final_image": null,
+  "total_seconds": 21.699,
+  "max_revisions": 2
+}
