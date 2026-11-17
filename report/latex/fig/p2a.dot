@@ -1,0 +1,35 @@
+digraph G { rankdir=TB; newrank=true; graph [fontname="Helvetica", fontsize=11, nodesep=0.18, ranksep=0.22, pad=0.05, dpi=300];
+ node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", color="#52525b", fontname="Helvetica", fontsize=11, margin="0.08,0.04", penwidth=0.8];
+ edge [color="#52525b", arrowsize=0.6, penwidth=0.8, fontname="Helvetica", fontsize=8.5];
+ d [label="Naruto BLIP captions\n1,221 images"];
+ cl [label="Drop unreadable /\nperceptual duplicates"];
+ sp [label="90/10 split, seed 266\n1,099 train / 122 test"];
+ pr [label="20 fixed prompts\n(10 in, 5 out, 5 comp.)"];
+ base [label="SD 1.5 base"];
+ r1 [label="LoRA rank 4\n(attention proj.)"];
+ r2 [label="LoRA rank 32\n(final)", fillcolor="#e8f3ee", color="#13795b"];
+ g [label="2 seeds, fixed sampler:\n120 images"];
+ m [label="KID, CLIP,\nLPIPS"];
+ s [label="Safety checker,\nmemorization"];
+ h [label="25 blinded pairs,\n3 raters"];
+ e [label="GPU-hours,\npeak memory"];
+ {rank=same; d cl sp pr}
+ {rank=same; base r1 r2 g}
+ {rank=same; m s h e}
+ d -> base [style=invis, weight=10];
+ base -> m [style=invis, weight=10];
+ d->cl;
+ cl->sp;
+ sp->pr;
+ sp->r1;
+ sp->r2;
+ base->g;
+ r1->g;
+ r2->g;
+ pr->g;
+ g->m;
+ g->s;
+ g->h;
+ r1->e;
+ r2->e;
+}

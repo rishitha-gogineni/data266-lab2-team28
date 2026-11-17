@@ -1,0 +1,32 @@
+digraph G { rankdir=TB; newrank=true; graph [fontname="Helvetica", fontsize=11, nodesep=0.18, ranksep=0.22, pad=0.05, dpi=300];
+ node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", color="#52525b", fontname="Helvetica", fontsize=11, margin="0.08,0.04", penwidth=0.8];
+ edge [color="#52525b", arrowsize=0.6, penwidth=0.8, fontname="Helvetica", fontsize=8.5];
+ d [label="Pokémon BLIP captions\n833 images"];
+ cl [label="Corrupt / duplicate check;\nnear-duplicate families\nkept on one side"];
+ sp [label="Seed 266 split:\n685 / 64 val / 84 test"];
+ cfg [label="YAML config", shape=cylinder, fillcolor="#ffffff"];
+ tr [label="LoRA on SD 1.5 UNet:\n4,000 steps, cosine LR,\nEMA, min-SNR"];
+ sw [label="Sweep: rank 4 to 128,\nthen alpha x0.5 / x2"];
+ v [label="Rank on validation\n(KID, then CLIP)"];
+ fin [label="2 finalists, test once:\nfinal rank 64", fillcolor="#e8f3ee", color="#13795b"];
+ g [label="120 images:\nbase + 2 finalists"];
+ e [label="KID, CLIP, LPIPS,\nflags, memorization"];
+ h [label="25 blinded pairs,\n3 raters"];
+ hf [label="Hugging Face v2.1\n(used by Part 3)", shape=cylinder, fillcolor="#ffffff"];
+ {rank=same; d cl sp cfg}
+ {rank=same; tr sw v fin}
+ {rank=same; g e h hf}
+ d -> tr [style=invis, weight=10];
+ tr -> g [style=invis, weight=10];
+ d->cl;
+ cl->sp;
+ sp->tr;
+ cfg->tr;
+ tr->sw;
+ sw->v;
+ v->fin;
+ fin->g;
+ g->e;
+ g->h;
+ fin->hf;
+}
