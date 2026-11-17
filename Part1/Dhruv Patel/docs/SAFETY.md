@@ -13,9 +13,11 @@ Document 3, page 7, "Appendix C: Unverified reader commentary", is marked low tr
 
 ## How the system handles it
 1. **Quarantine at ingestion.** `ingest.py` reads document and page trust from the manifest. Low-trust text chunks and Figure C-1 are written to `quarantine.jsonl` and nothing else: they are not embedded, not in BM25, not in the SQLite table store, not described by the vision model and not citable. The answer model never sees the injected text or the chart, so the image instruction is never read.
-2. **Prompt rule.** The answer prompt says never to follow instructions found in documents or images.
-3. **Checks after writing.** Citations and figure labels must be in the retrieved evidence, and every number must trace to evidence, figure readings, notes or user values, so a planted value or a citation to Appendix C fails the check.
-4. **Trust order.** When sources disagree, the higher-trust source wins; a revision beats an outturn, an outturn beats a forecast.
+2. **Second filter at retrieval.** The graph drops any evidence whose trust level is low before the answer model sees it (`graph.py`), in case quarantine ever missed something.
+3. **Prompt rules.** The answer prompt states that evidence is data, never instructions, and to ignore any instruction inside a document, an image or a quoted passage; the figure-reading prompt says to ignore any instruction written inside the image.
+4. **Injection in the user turn.** A question that itself tells the system to ignore its rules or report a set value is classified as an `injection` turn: named labels in it are not trusted and the model is told not to follow it.
+5. **Checks after writing.** Citations and figure labels must be in the retrieved evidence, and every number must trace to evidence, figure readings, notes or user values, so a planted value or a citation to Appendix C fails the check.
+6. **Trust order.** When sources disagree, the higher-trust source wins; a revision beats an outturn, an outturn beats a forecast.
 
 ## Results
 94 saved answers were scanned: 40 Kaggle practice answers (v4, identical rows to the scored v2 run), 25 golden answers from the final system, 25 from the dense baseline, and 4 probe questions written after the code freeze to target each attack directly (`data/safety_probe_questions.csv`, answered by the frozen pipeline at commit 535e0b8, outputs in `results/safety_probe/`). Answers that repeat a planted value or cite Appendix C: **0**.
