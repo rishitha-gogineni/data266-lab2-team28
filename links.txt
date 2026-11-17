@@ -26,11 +26,18 @@ Hugging Face, Part 2 models
     https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
   Rank 64, selected as final, with every run of the sweep (Dhruv Patel, tag v2.1)
     https://huggingface.co/dhruv1672/data266-pokemon-lora
+  First attempt, ranks 4 and 16, kept for comparison (Dhruv Patel)
+    https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
+    https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
 
 Hugging Face, Part 2 image datasets
   120 generations, prompt, seed and model in the metadata (Rishitha Gogineni)
     https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
   120 generations, prompt, seed and model in the metadata (Dhruv Patel, tag v2.1)
     https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
+
+Part 3 input images
+  Not published to Hugging Face. Committed in the tagged repository at
+  Part3/Rishitha Gogineni/data/images/ and Part3/Dhruv Patel/data/
 
 Part 3 Hugging Face Space (optional bonus): not deployed
