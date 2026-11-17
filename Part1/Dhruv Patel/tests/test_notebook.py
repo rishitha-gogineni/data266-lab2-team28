@@ -1,4 +1,4 @@
-"""The Kaggle notebook carries a copy of src/part1. These tests fail when the copy is out of date."""
+"""The Kaggle notebook carries the code of src/part1 inline. These tests fail when it is out of date."""
 import ast
 import importlib.util
 import json
@@ -18,22 +18,16 @@ def _builder():
     return mod
 
 
-def _embedded(nb) -> dict:
-    out = {}
-    for c in nb["cells"]:
-        src = "".join(c["source"])
-        if c["cell_type"] == "code" and src.startswith("%%writefile p1_src/part1/"):
-            head, body = src.split("\n", 1)
-            out[head.split("p1_src/part1/")[1].strip()] = body
-    return out
+def _code_cells(nb):
+    return ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
 
 
 def test_modules_cover_every_import_of_the_run():
     b = _builder()
-    have = {m[:-3].replace("/", ".") for m in b.MODULES} | {"track_a"}
+    have = {m[:-3].replace("/", ".") for m in b.MODULES} | {"track_a"} | b.NOT_CARRIED
     for rel in b.MODULES:
         pkg = rel[:-3].split("/")[:-1]
-        for node in ast.parse((SRC / rel).read_text(encoding="utf-8")).body:      # module-level imports only
+        for node in ast.walk(ast.parse((SRC / rel).read_text(encoding="utf-8"))):
             if isinstance(node, ast.ImportFrom) and node.level:
                 base = pkg[:len(pkg) - (node.level - 1)]
                 names = [node.module] if node.module else [a.name for a in node.names]
@@ -41,26 +35,36 @@ def test_modules_cover_every_import_of_the_run():
                     target = ".".join(base + [n])
                     assert target in have, f"{rel} imports {target}, which the notebook does not carry"
 
+
 def test_notebook_matches_the_source():
     if not NOTEBOOK.exists():
         pytest.skip("notebook not built yet")
     b = _builder()
     nb = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
-    emb = _embedded(nb)
-    assert list(emb) == b.MODULES
-    for rel, body in emb.items():
-        assert body.strip() == (SRC / rel).read_text(encoding="utf-8").replace("\r\n", "\n").strip(), f"rebuild the notebook: {rel} changed"
     files = {rel: (SRC / rel).read_text(encoding="utf-8") for rel in b.MODULES}
+    expected = [b.stage_cell(mods, files) for _, _, mods in b.STAGES]
+    found = [c for c in _code_cells(nb) if "# part1/" in c]
+    assert found == expected, "rebuild the notebook: src/part1 changed"
     assert nb["metadata"]["p1_build"]["source_sha256"] == b.source_digest(files)
-    assert b.source_digest(files) in "".join(nb["cells"][2]["source"])
+    assert nb["metadata"]["p1_build"]["layout"] == "inline"
+    assert not any(c.lstrip().startswith("%%") for c in _code_cells(nb)), "the notebook writes no files"
+    assert not any("import part1" in c or "from part1" in c for c in _code_cells(nb))
 
 
-def test_notebook_code_cells_parse():
+def test_notebook_code_cells_parse_and_names_do_not_clash():
     b = _builder()
-    nb = b.build("0" * 40)
-    for c in nb["cells"]:
-        src = "".join(c["source"])
-        if c["cell_type"] == "code" and not src.startswith("%%writefile"):
-            ast.parse(src)
-    first = "".join(nb["cells"][2]["source"])
+    nb = b.build("0" * 40)              # build() fails when two blocks bind the same name differently
+    for c in _code_cells(nb):
+        ast.parse(c)
+    first = _code_cells(nb)[0]
     assert first.startswith("# Cell 1 - run information (required)") and "SEED = 266" in first
+
+
+def test_inline_edits_are_only_the_documented_ones():
+    b = _builder()
+    for rel in b.MODULES:
+        text = b.inline(rel, (SRC / rel).read_text(encoding="utf-8"))
+        assert "from ." not in text and "__file__" not in text
+        assert "if __name__" not in text
+        for old, new in b.RENAMES.get(rel, {}).items():
+            assert new in text, f"{rel}: {old} was not renamed"
