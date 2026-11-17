@@ -1,12 +1,13 @@
 # Part 1 architecture (Dhruv Patel, Track A)
 
 Track A is LlamaIndex retrieval plus the shared LangGraph answer layer. Track B (RAG-Anything + LightRAG)
-plugs into the same answer layer through `contracts.Retriever`; only retrieval differs.
+plugged into the same answer layer through `contracts.Retriever`; it was stopped on Nov 14 because its graph build
+did not fit the 90-minute Kaggle limit, so Track A is the submitted system.
 
 ```mermaid
 flowchart LR
   subgraph Ingestion["Ingestion (ingest.py, describe.py)"]
-    PDF[3 PDFs + kb_manifest.json] --> PARSE[PyMuPDF layout:<br/>text blocks, captions, images, vectors]
+    PDF[3 PDFs + kb_manifest.json] --> PARSE[pdfplumber layout (PyMuPDF optional):<br/>text blocks, captions, images, vectors]
     PARSE --> TXT[Text chunks<br/>doc_id, page]
     PARSE --> OBJ[Figure / table crops<br/>exact printed label + caption]
     PARSE --> TAB[Table grid parser<br/>header x rows, units, * forecasts]
@@ -65,7 +66,7 @@ flowchart LR
 * `hybrid`: dense + LlamaIndex `BM25Retriever` (English stemming), reciprocal-rank fusion (k=60), plus
   exact label lookup: a question naming `Figure A-5` gets that object first, and a named figure also brings
   its `(corrected)` variant so the answer layer can apply the erratum.
-* `hybrid_rerank`: the top 24 fused candidates are re-scored by Qwen3-Reranker-0.6B (P(yes)).
+* `hybrid_rerank` (default, used on Kaggle): the top 24 fused candidates are re-scored by Qwen3-Reranker-0.6B (P(yes)).
 * `retrievers.get_retriever(name)` returns any mode, or Track B's `TrackBRetriever` for `track_b`.
 
 ## Answer layer (LangGraph)
@@ -139,3 +140,26 @@ and no rule depends on a particular question.
   evidence only). The retried draft is kept only if the judge scores it higher than the first.
 * `mathtool.py`: a law "as stated in Document N" that the plan applies as `slope * x` is completed to
   `slope * (x - level)` when Document N states the level at which the change is zero in the passage that gives the slope.
+
+## Kaggle notebook
+The submission notebook (`notebooks/p1_rag.ipynb`) contains the same modules as `src/part1`, inline, one cell per
+stage of the pipeline above:
+
+| Notebook cell | Modules |
+|---|---|
+| 3.1 | contracts, guard, labels |
+| 3.2 | models |
+| 3.3 | ingest, describe |
+| 3.4 | track_a retriever, retrievers, memory |
+| 3.5 | checks, resolve, needs, concepts, provenance, sources |
+| 3.6 | mathtool, tablestore, sqlagent |
+| 3.7 | complete, polish, graph |
+| 3.8 | runinfo |
+
+`tools/build_notebook.py` generates these cells. Because all modules share one namespace, it removes relative
+imports (a function-level import becomes `name = globals()["source"]`), renames module-level names that would
+clash (for example `ingest._norm` becomes `_ingest_norm`), drops `__main__` blocks and reads run information from
+the working folder. A symbol-table check fails the build if two modules, or a notebook cell and a module, bind the
+same name differently. Unused variants (Track B, a blog baseline) raise `ImportError` in the notebook. The later
+cells set the run options, build the indexes, answer `Questions.csv` turn by turn, validate the CSV and write the
+run manifest. A private T4 run of this notebook (v4) reproduced the 40 rows of the scored run exactly.
