@@ -11,6 +11,7 @@ p3-v1.0 commit: 2c4b8b1045102b64d090de710406fbaa04d45506
 Kaggle team name: Pair_Programming_Team_28
 Final notebook: https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
 Notebook version used for final submission: 4
+Second notebook, Rishitha Gogineni, public score 0.879: https://www.kaggle.com/code/rishithagogineni/p1-rag-final
 
 # Hugging Face (Part 2)
 Model, run 1 (LoRA): https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
@@ -24,13 +25,12 @@ Space (optional, bonus): not deployed
 # Recordings
 Folder with meeting recordings (optional): none kept; the design decisions and the knowledge transfer are written up in CONTRIBUTIONS.md
 
-# Second implementation
+# Part 2, Dhruv Patel
 Both members built and ran a complete system for all three parts, so each part has two
-implementations in the tagged commit. The lines above give the team's selected Kaggle
-submission and Rishitha Gogineni's Part 2 models. Dhruv Patel's are:
+implementations in the tagged commit. The Part 2 links above are Rishitha Gogineni's.
+Dhruv Patel's are:
 
-Part 1 notebook (Rishitha Gogineni), public score 0.879: https://www.kaggle.com/code/rishithagogineni/p1-rag-final
-Part 2 model, rank 64, selected as final, with every run of the sweep, tag v2.1: https://huggingface.co/dhruv1672/data266-pokemon-lora
-Part 2 model, first attempt, rank 4: https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
-Part 2 model, first attempt, rank 16: https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
-Part 2 generated images dataset, tag v2.1: https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
+Model, rank 64, selected as final, with every run of the sweep, tag v2.1: https://huggingface.co/dhruv1672/data266-pokemon-lora
+Model, first attempt, rank 4: https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
+Model, first attempt, rank 16: https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
+Generated images dataset, tag v2.1: https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
