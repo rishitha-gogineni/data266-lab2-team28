@@ -1,0 +1,13 @@
+{
+ "notebook_version": 2,
+ "notebook_commit": "239f25f4ba424b6c175b7b511aa37307cad57d25",
+ "source_commit": "e211dc760de959ad7b44612abbd05b0d785ea78d",
+ "public_score_user_reported": 0.923,
+ "note": "Original Kaggle outputs; kernel pull returns source without outputs; archive excludes executed .ipynb. Actual executed notebook export still pending. No fake or log-reconstructed notebook execution outputs.",
+ "sha256": {
+  "submission.run.json": "797d1e90b8fa541376b519b138ff637c85c7f291c8df64a7630e91c30ab8d983",
+  "submission.csv": "d95efdae14323c2b9cdf71e9b88cccb93d3c14214cdc3210e2f9bcbb3f66153e",
+  "submission.log.jsonl": "3941507a5e7f36db3b69a7f20f9b4eaa28b43d3dfe742d04ecbb76dcb32fe6c2",
+  "data266-lab2-p1-rag.log": "ab18fc845ad3909b01de4a90580ee66f890c1bc874bf783ceb77efa05591e1e1"
+ }
+}
