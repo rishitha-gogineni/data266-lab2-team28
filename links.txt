@@ -1,43 +1,36 @@
-DATA 266 Lab 2 - Pair_Programming_Team_28
-Rishitha Gogineni, Dhruv Patel
+Team: Pair_Programming_Team_28
+Members: Rishitha Gogineni (019162377), Dhruv Patel (019104579)
 
-GitHub repository (private)
-  https://github.com/rishitha-gogineni/data266-lab2-team28
+# GitHub
+Repository: https://github.com/rishitha-gogineni/data266-lab2-team28
+p1-v1.0 commit: d5c2c615d08ee28315bd83a858a13089245c8636
+p2-v1.0 commit: d5c2c615d08ee28315bd83a858a13089245c8636
+p3-v1.0 commit: d5c2c615d08ee28315bd83a858a13089245c8636
 
-Tags, all three at commit d5c2c61
-  p1-v1.0
-  p2-v1.0
-  p3-v1.0
-  full hash d5c2c615d08ee28315bd83a858a13089245c8636
+# Kaggle (Part 1)
+Kaggle team name: Pair_Programming_Team_28
+Final notebook: https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
+Notebook version used for final submission: 4
 
-Kaggle competition
-  https://www.kaggle.com/competitions/data-266-fall-2026-lab-2-part-1-multimodal-rag
+# Hugging Face (Part 2)
+Model, run 1 (LoRA): https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
+Model, run 2: https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
+Generated images dataset: https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
 
-Kaggle notebook, Part 1, Dhruv Patel (final submission, Version 4), public score 0.923
-  https://www.kaggle.com/code/dhruvpatelsjsu/data266-lab2-p1-rag
+# Hugging Face (Part 3)
+Input images dataset (optional): not published to Hugging Face; committed in the tagged repository at Part3/Rishitha Gogineni/data/images/ and Part3/Dhruv Patel/data/
+Space (optional, bonus): not deployed
 
-Kaggle notebook, Part 1, Rishitha Gogineni (second implementation), public score 0.879
-  https://www.kaggle.com/code/rishithagogineni/p1-rag-final
+# Recordings
+Folder with meeting recordings (optional): none kept; the design decisions and the knowledge transfer are written up in CONTRIBUTIONS.md
 
-Hugging Face, Part 2 models
-  Rank 32, selected as final (Rishitha Gogineni)
-    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run2
-  Rank 4 (Rishitha Gogineni)
-    https://huggingface.co/Rishitha05479/data266-lab2-sd15-lora-run1
-  Rank 64, selected as final, with every run of the sweep (Dhruv Patel, tag v2.1)
-    https://huggingface.co/dhruv1672/data266-pokemon-lora
-  First attempt, ranks 4 and 16, kept for comparison (Dhruv Patel)
-    https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
-    https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
+# Second implementation
+Both members built and ran a complete system for all three parts, so each part has two
+implementations in the tagged commit. The lines above give the team's selected Kaggle
+submission and Rishitha Gogineni's Part 2 models. Dhruv Patel's are:
 
-Hugging Face, Part 2 image datasets
-  120 generations, prompt, seed and model in the metadata (Rishitha Gogineni)
-    https://huggingface.co/datasets/Rishitha05479/data266-lab2-part2-generations
-  120 generations, prompt, seed and model in the metadata (Dhruv Patel, tag v2.1)
-    https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
-
-Part 3 input images
-  Not published to Hugging Face. Committed in the tagged repository at
-  Part3/Rishitha Gogineni/data/images/ and Part3/Dhruv Patel/data/
-
-Part 3 Hugging Face Space (optional bonus): not deployed
+Part 1 notebook (Rishitha Gogineni), public score 0.879: https://www.kaggle.com/code/rishithagogineni/p1-rag-final
+Part 2 model, rank 64, selected as final, with every run of the sweep, tag v2.1: https://huggingface.co/dhruv1672/data266-pokemon-lora
+Part 2 model, first attempt, rank 4: https://huggingface.co/dhruv1672/data266-pokemon-lora-r4
+Part 2 model, first attempt, rank 16: https://huggingface.co/dhruv1672/data266-pokemon-lora-r16
+Part 2 generated images dataset, tag v2.1: https://huggingface.co/datasets/dhruv1672/data266-pokemon-generations
