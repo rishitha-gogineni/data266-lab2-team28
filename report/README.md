@@ -19,6 +19,7 @@ Kaggle scores come from the public leaderboard. Figures other than the architect
 - Part 1, System B: the dense-baseline correctness and citation accuracy cells read "pending" until both members' baseline rating files are added and `p1_results_and_safety.ipynb` is rerun.
 - Section V refers to `CONTRIBUTIONS.md` (meeting recordings) and `AI_USAGE.md` (tools used), which still need to be completed.
 - Both members must review the prose and edit it into their own words before submission (a course requirement).
+- The AI-use paragraph in Section V was rewritten to match each member's `AI_USAGE.md` declaration, because the two differ. `latex/report.tex` carries the change; the PDF and the Word file still need rebuilding from it.
 
 ## Rebuilding
 `latex/report.tex` builds with `pdflatex` (run it twice) on a TeX Live installation that includes IEEEtran. The architecture diagrams are Graphviz sources (`latex/fig/*.dot`, rendered with `dot -Tpdf` and `dot -Tpng`).
