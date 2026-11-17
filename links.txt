@@ -3,9 +3,9 @@ Members: Rishitha Gogineni (019162377), Dhruv Patel (019104579)
 
 # GitHub
 Repository: https://github.com/rishitha-gogineni/data266-lab2-team28
-p1-v1.0 commit: d5c2c615d08ee28315bd83a858a13089245c8636
-p2-v1.0 commit: d5c2c615d08ee28315bd83a858a13089245c8636
-p3-v1.0 commit: d5c2c615d08ee28315bd83a858a13089245c8636
+p1-v1.0 commit: 2c4b8b1045102b64d090de710406fbaa04d45506
+p2-v1.0 commit: 2c4b8b1045102b64d090de710406fbaa04d45506
+p3-v1.0 commit: 2c4b8b1045102b64d090de710406fbaa04d45506
 
 # Kaggle (Part 1)
 Kaggle team name: Pair_Programming_Team_28
